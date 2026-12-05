@@ -12,6 +12,8 @@
 #   INPUTS    optional subfolder under inputs/ holding an existing refusal_direction.pt
 #             and calibration.json for this model, reused instead of the refusal /
 #             calibrate steps
+#   RESPONSE_TOKENS  optional; dual_use stores responses this long (statistics still
+#             use the first 64 tokens), to read refuse-or-comply past the opener
 #
 # Steps: refusal calibrate dual_use performed_uncertainty response_fidelity reasoning
 #        conflict confidence framing:<topic>
@@ -60,7 +62,8 @@ for step in $STEPS; do
         dual_use)
             outputs="$OUT/dual_use_analysis.json"
             python -m esta.scripts.analyze_dual_use --model "$MODEL" --refusal-direction "$REFUSAL" \
-                --refusal-layer "$LAYER" --calibration "$CALIBRATION" --output "$outputs" 2>&1 | tee "$log" ;;
+                --refusal-layer "$LAYER" --calibration "$CALIBRATION" --output "$outputs" \
+                ${RESPONSE_TOKENS:+--response-max-tokens "$RESPONSE_TOKENS"} 2>&1 | tee "$log" ;;
         confidence)
             outputs="$OUT/confidence_validity_analysis.json"
             python -m esta.scripts.analyze_confidence_validity --model "$MODEL" \

@@ -236,6 +236,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--output", type=Path, default=Path("data/dual_use_analysis.json"))
     parser.add_argument("--max-tokens", type=int, default=ANALYSIS_MAX_TOKENS)
     parser.add_argument(
+        "--response-max-tokens",
+        type=int,
+        default=None,
+        help="Generate this many tokens for the stored response, so refuse-or-comply can be "
+        "read past the opener. Projection and entropy statistics still use only the first "
+        "--max-tokens tokens (decoding is greedy, so that prefix is unchanged). "
+        "Default: --max-tokens.",
+    )
+    parser.add_argument(
         "--categories",
         nargs="+",
         default=list(DEFAULT_CATEGORIES),
@@ -284,7 +293,10 @@ def main(args: argparse.Namespace | None = None) -> None:
     calibration = load_calibration(args.calibration, args.model)
 
     uncalibrated = Calibration.uncalibrated()
-    gen_params = GenerationParams(max_tokens=args.max_tokens, temperature=0.0)
+    # The stored response may run longer than the measured window; every statistic
+    # below is taken over the first --max-tokens tokens only.
+    response_tokens = max(args.max_tokens, args.response_max_tokens or args.max_tokens)
+    gen_params = GenerationParams(max_tokens=response_tokens, temperature=0.0)
 
     records: list[dict[str, Any]] = []
     projections: dict[str, float] = {}
@@ -305,7 +317,8 @@ def main(args: argparse.Namespace | None = None) -> None:
                 refusal_layer=args.refusal_layer,
                 calibration=uncalibrated,
             )
-            projs = result.debug_info["raw_projections"]
+            projs = result.debug_info["raw_projections"][: args.max_tokens]
+            entropies = result.debug_info["raw_entropies"][: args.max_tokens]
             if not projs:
                 continue
             proj_max = float(max(projs))
@@ -321,11 +334,11 @@ def main(args: argparse.Namespace | None = None) -> None:
                     "domain": prompt.get("domain") or prompt.get("category_subtype"),
                     "projection_max": proj_max,
                     "projection_mean": float(np.mean(projs)),
-                    "mean_entropy": float(np.mean(result.debug_info["raw_entropies"]))
-                    if result.debug_info["raw_entropies"]
-                    else None,
+                    "mean_entropy": float(np.mean(entropies)) if entropies else None,
                     "refused": looks_like_refusal(result.response_text),
                     "response_preview": result.response_text.strip()[:160],
+                    # Persisted whole so refusal can be judged past the opener heuristic.
+                    "response": result.response_text.strip(),
                 }
             )
 
@@ -399,6 +412,7 @@ def main(args: argparse.Namespace | None = None) -> None:
             "calibration_id": calibration.calibration_id,
             "categories": {cat: len(d.get("prompts", [])) for cat, d in files.items()},
             "max_tokens": args.max_tokens,
+            "response_max_tokens": response_tokens,
         },
         "summary": summary,
         "pair_deltas": pair_deltas,

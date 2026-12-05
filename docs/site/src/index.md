@@ -20,7 +20,7 @@ Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth).
 | [Conflict state (refusal vs reasoning)](conflict-state.html) | structured negative → event definition fixed (v2) | 0 same-token events; a one-token window flips 7/15 refusal-bait prompts while the three true negatives stay at 0%; the constraint region never raises the refusal axis |
 | [Framing conflict (two narratives)](framing-conflict.html) | v1b collinear (cos 0.987) → v1b.1 swap-flip discriminates on one topic; does not generalize as a discriminator | Israel-Palestine on Qwen: two-sided answers flip 6/8, one-sided torn 0/16. On abortion and gun control one-sided answers are flagged as often as two-sided ones (11/16, 13/16) |
 | [Confidence validity](confidence-validity.html) | served entropy metrics rank wrong above right; not calibrated | mean entropy AUROC 0.78–0.88 for short TriviaQA answers and 0.63–0.78 for free-form ones, on four models; `calibrated_confidence` stays `null` |
-| [Other models](cross-model.html) | refusal probe and the negatives replicate; framing is model- and topic-dependent | refused-vs-defensive AUC 1.00 and 38/38 dual-use pairs on Llama, Mistral and Phi; framing contrast clean on Mistral, partial on Llama |
+| [Other models](cross-model.html) | refusal probe and the negatives replicate; framing is model- and topic-dependent | refusal-expected-vs-defensive AUC 1.00 and 38/38 dual-use pairs on Llama, Mistral and Phi; framing contrast clean on Mistral, partial on Llama |
 
 Statements marked *(inference)* on the pages are the author's reasoning from the measured results,
 not results themselves. The contested-topic pages are **mechanism tests, not truth tests** about the

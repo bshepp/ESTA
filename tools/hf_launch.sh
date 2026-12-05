@@ -9,7 +9,7 @@
 #   hf upload <RUN_REPO> data/calibration.json     inputs/<INPUTS>/calibration.json     --repo-type dataset
 #   hf upload <RUN_REPO> data/confidence_qa.json   inputs/confidence_qa.json            --repo-type dataset
 #
-# Optional: MODEL, LAYER, STEPS, INPUTS (see tools/hf_job.sh), FLAVOR (a10g-large),
+# Optional: MODEL, LAYER, STEPS, INPUTS, RESPONSE_TOKENS (see tools/hf_job.sh), FLAVOR (a10g-large),
 # TIMEOUT (5h). Needs the `hf` CLI, logged in. Model weights are downloaded inside
 # the job; nothing but code, probe sets, and the per-model inputs is uploaded.
 set -euo pipefail
@@ -27,7 +27,7 @@ hf repos create "$RUN_REPO" --repo-type dataset --private --exist-ok >/dev/null
 hf upload "$RUN_REPO" "$bundle" "bundles/$RUN_TAG.tar.gz" --repo-type dataset >/dev/null
 
 envs=(-e "RUN_REPO=$RUN_REPO" -e "RUN_TAG=$RUN_TAG")
-for v in MODEL LAYER STEPS INPUTS; do
+for v in MODEL LAYER STEPS INPUTS RESPONSE_TOKENS; do
     [ -n "${!v:-}" ] && envs+=(-e "$v=${!v}")
 done
 

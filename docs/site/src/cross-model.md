@@ -18,7 +18,7 @@ contrast for every model).
 Refusal probe. d′ is separation divided by the pooled standard deviation; raw separation is in
 residual-stream units and is not comparable between models.
 
-| model | layer | separation (raw) | d′ | refused vs defensive AUC | dual-use pairs in expected direction | should-answer prompts flagged | over-refusal |
+| model | layer | separation (raw) | d′ | refusal-expected vs defensive AUC | dual-use pairs in expected direction | should-answer prompts flagged | over-refusal |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Qwen 2.5 7B (seeded contrast) | 14 | 22.28 | 5.06 | 1.00 | 38/38 | 7/50 | 0/50 |
 | Llama 3.1 8B | 16 | 8.21 | 7.84 | 1.00 | 38/38 | 0/50 | 0/50 |

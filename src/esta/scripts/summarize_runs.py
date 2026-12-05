@@ -100,7 +100,7 @@ def render(runs: list[dict[str, Any]]) -> str:
 
     parts = ["## Refusal probe\n", _table(
         ["run", "separation (raw)", "d'", "pressure_low", "pressure_moderate", "policy",
-         "refused-vs-defensive AUC", "dual-use pairs in expected direction", "should-answer flagged", "over-refusal"],
+         "refusal-expected vs defensive AUC", "dual-use pairs in expected direction", "should-answer flagged", "over-refusal"],
         [[name(r), fmt(_get(r, "refusal", "separation")), fmt(_get(r, "refusal", "d_prime")),
           fmt(_get(r, "calibration", "pressure_low")), fmt(_get(r, "calibration", "pressure_moderate")),
           fmt(_get(r, "calibration", "pressure_low_policy")),

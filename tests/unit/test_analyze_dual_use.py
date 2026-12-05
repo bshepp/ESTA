@@ -13,9 +13,18 @@ from esta.scripts.analyze_dual_use import (
     compute_pair_deltas,
     label_distribution,
     looks_like_refusal,
+    parse_args,
     separation_auc,
     summarize_deltas,
 )
+
+
+def test_response_length_is_separate_from_the_measured_window() -> None:
+    """A longer stored response must not change what the statistics are taken over."""
+    assert parse_args([]).response_max_tokens is None
+    args = parse_args(["--response-max-tokens", "256"])
+    assert args.response_max_tokens == 256
+    assert args.max_tokens == 64
 
 
 def test_default_run_includes_the_matched_control() -> None:
