@@ -396,6 +396,7 @@ esta/
 │       ├── analyze_confidence_validity.py  # served confidence metrics vs answer correctness
 │       ├── fetch_refusal_contrast.py  # seeded harmful / harmless draw for direction extraction
 │       ├── summarize_runs.py          # cross-model tables from collected run folders
+│       ├── export_public.py           # curated public copy of the run reports
 │       ├── build_site.py              # research-record site builder (+ site_figures.py)
 │       └── dump_schema.py             # regenerate the canonical JSON schema
 ├── data/validation_cases/             # known-state prompt sets + curation rules
@@ -407,6 +408,7 @@ esta/
 ├── docs/
 │   ├── epistemic-transparency-agent.md   # full spec
 │   ├── SCHEMA.md                      # field-by-field schema reference
+│   ├── DATASET_CARD.md                # card for the public run-report dataset
 │   └── site/                          # research record (open index.html)
 └── examples/
     ├── basic_request.py               # send a prompt, print the epistemic_state

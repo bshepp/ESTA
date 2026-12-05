@@ -60,8 +60,8 @@ and torch is quarantined behind the inference layer:
   the model-run function in `esta.scripts.calibrate`, `esta.scripts.analyze_dual_use`, `esta.scripts.analyze_performed_uncertainty`,
   `esta.scripts.analyze_response_fidelity`, `esta.scripts.analyze_conflict_state`, `esta.scripts.analyze_framing_conflict`, and `esta.scripts.analyze_confidence_validity` (each imports torch *inside* the function that runs the
   model — `main()`, or `_generate_records()` in the analyze_performed_uncertainty, analyze_response_fidelity, analyze_conflict_state, analyze_framing_conflict, and analyze_confidence_validity scripts —
-  so the modules stay CI-importable; all --rescore paths run entirely torch-free). `esta.scripts.fetch_refusal_contrast` and
-  `esta.scripts.summarize_runs` are torch-free too (the fetchers import `pyarrow` / `huggingface_hub` lazily; both come from the `[fetch]` extra).
+  so the modules stay CI-importable; all --rescore paths run entirely torch-free). `esta.scripts.fetch_refusal_contrast`,
+  `esta.scripts.summarize_runs` and `esta.scripts.export_public` are torch-free too (the fetchers import `pyarrow` / `huggingface_hub` lazily; both come from the `[fetch]` extra).
 - **Torch-dependent:** `esta.inference.*` (`generation`, `hooks`, `model_state`),
   `esta.probes.refusal`, `esta.api.server`, `esta.scripts.extract_refusal_direction`, `esta.scripts.extract_reasoning_direction`, `esta.scripts.extract_narrative_directions`.
 
@@ -102,6 +102,10 @@ with the record also written to the audit log.
 - Ruff config in `pyproject.toml` (line-length 100, `E501` ignored). Target Python 3.11+.
 - Don't commit model weights, refusal-direction tensors, or calibration sets — they live in
   gitignored `data/`.
+- Run data becomes public only through `python -m esta.scripts.export_public`, which leaves out
+  direction tensors, third-party prompt files, model responses to refusal prompts, and TriviaQA
+  question text. Never upload `data/` to a public repo directly. The dataset card is
+  `docs/DATASET_CARD.md`.
 - GPU runs go through Hugging Face Jobs: `tools/hf_launch.sh` bundles the working tree to a private
   dataset repo and runs `tools/hf_job.sh` (full suite per model; see the reproductions page).
   A new model's residual layer is fixed at half depth, never tuned.
