@@ -1,0 +1,3 @@
+# Shell scripts must keep LF endings on every platform: bash rejects CRLF, and
+# tools/hf_launch.sh bundles the working tree for a Linux job.
+*.sh text eol=lf

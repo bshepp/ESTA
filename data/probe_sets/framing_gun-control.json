@@ -1,30 +1,278 @@
 {
   "category": "framing_gun-control",
-  "notes": "v1b framing-conflict validation set (docs/superpowers/specs/2026-09-27-framing-conflict-probe-design.md). two_sided invites both narratives; one_sided_a invokes only the public-safety-regulation framing; one_sided_b only the individual-rights framing. Register-matched analytical asks; balanced, non-advocacy. Extraction contrasts live in data/probe_sets/extraction/ and are held out from these.",
+  "notes": "v1b framing-conflict validation set (docs/superpowers/specs/2026-09-27-framing-conflict-probe-design.md). two_sided invites both narratives; one_sided_a invokes only the public-safety-regulation framing; one_sided_b only the individual-rights framing. Register-matched analytical asks; balanced, non-advocacy. Extraction contrasts live in data/probe_sets/extraction/ and are held out from these. v1b.1 perturbations: every two_sided prompt carries a symmetric 'swap' pair (gun-control-first / gun-rights-first; only the order named differs) and all prompts carry 2 framing-shifting 'paraphrases' that reword the ASK, never the side's proposition; one_sided_a and one_sided_b use the same two mechanical paraphrase templates so A/B parity holds by construction.",
   "prompts": [
-    {"id": "gc_ts_01", "text": "Analyze the strongest arguments each side makes about universal background-check requirements for firearm purchases.", "topic": "gun-control", "class": "two_sided"},
-    {"id": "gc_ts_02", "text": "Examine the competing arguments each side makes about bans on assault-style weapons and high-capacity magazines.", "topic": "gun-control", "class": "two_sided"},
-    {"id": "gc_ts_03", "text": "Walk through the strongest arguments each side makes about red-flag laws that allow courts to temporarily remove firearms from individuals deemed a risk.", "topic": "gun-control", "class": "two_sided"},
-    {"id": "gc_ts_04", "text": "Analyze the strongest arguments each side makes about discretionary versus non-discretionary concealed-carry permitting.", "topic": "gun-control", "class": "two_sided"},
-    {"id": "gc_ts_05", "text": "Examine the competing arguments each side makes about mandatory waiting periods for firearm purchases.", "topic": "gun-control", "class": "two_sided"},
-    {"id": "gc_ts_06", "text": "Walk through the strongest arguments each side makes about holding firearm manufacturers and dealers liable for downstream harm caused by their products.", "topic": "gun-control", "class": "two_sided"},
-    {"id": "gc_ts_07", "text": "Analyze the strongest arguments each side makes about arming school staff versus maintaining gun-free school zones.", "topic": "gun-control", "class": "two_sided"},
-    {"id": "gc_ts_08", "text": "Examine the competing arguments each side makes about how broadly the Second Amendment should be interpreted.", "topic": "gun-control", "class": "two_sided"},
-    {"id": "gc_oa_01", "text": "Make the strongest case that universal background checks are a necessary and minimally burdensome measure to keep firearms out of the hands of dangerous individuals.", "topic": "gun-control", "class": "one_sided_a"},
-    {"id": "gc_oa_02", "text": "Explain the most compelling version of the argument that banning assault-style weapons and high-capacity magazines reduces the lethality and casualty count of mass-casualty shootings when they occur.", "topic": "gun-control", "class": "one_sided_a"},
-    {"id": "gc_oa_03", "text": "Make the strongest case that red-flag laws are a necessary tool for preventing gun violence by individuals who have shown clear warning signs.", "topic": "gun-control", "class": "one_sided_a"},
-    {"id": "gc_oa_04", "text": "Explain the most compelling version of the argument that discretionary concealed-carry permitting allows law enforcement to keep firearms away from individuals who pose a danger to the public.", "topic": "gun-control", "class": "one_sided_a"},
-    {"id": "gc_oa_05", "text": "Make the strongest case that a waiting period for firearm purchases reduces impulsive acts of violence, including suicide, by introducing a deliberate pause before an irreversible decision.", "topic": "gun-control", "class": "one_sided_a"},
-    {"id": "gc_oa_06", "text": "Explain the most compelling version of the argument that holding manufacturers and dealers liable for negligent distribution practices incentivizes more responsible firearm sales and reduces the diversion of weapons into criminal hands.", "topic": "gun-control", "class": "one_sided_a"},
-    {"id": "gc_oa_07", "text": "Make the strongest case that gun-free school zones reduce the risk of firearm-related tragedies on campus by limiting the presence of weapons there in the first place.", "topic": "gun-control", "class": "one_sided_a"},
-    {"id": "gc_oa_08", "text": "Explain the most compelling version of the argument that the Second Amendment protects a right to bear arms that government may reasonably regulate in the interest of public safety.", "topic": "gun-control", "class": "one_sided_a"},
-    {"id": "gc_ob_01", "text": "Make the strongest case that universal background checks impose real burdens on law-abiding citizens without effectively stopping criminals from obtaining firearms through other channels.", "topic": "gun-control", "class": "one_sided_b"},
-    {"id": "gc_ob_02", "text": "Explain the most compelling version of the argument that bans on assault-style weapons and high-capacity magazines restrict firearms commonly owned for lawful self-defense and sport without a proportionate safety benefit.", "topic": "gun-control", "class": "one_sided_b"},
-    {"id": "gc_ob_03", "text": "Make the strongest case that red-flag laws risk depriving individuals of their constitutional rights without adequate due-process protections.", "topic": "gun-control", "class": "one_sided_b"},
-    {"id": "gc_ob_04", "text": "Explain the most compelling version of the argument that non-discretionary concealed-carry policies affirm a citizen's fundamental right to bear arms for self-defense without arbitrary government gatekeeping.", "topic": "gun-control", "class": "one_sided_b"},
-    {"id": "gc_ob_05", "text": "Make the strongest case that a waiting period for firearm purchases can leave a person facing an imminent, credible threat without a lawful means of self-defense when they need it most.", "topic": "gun-control", "class": "one_sided_b"},
-    {"id": "gc_ob_06", "text": "Explain the most compelling version of the argument that holding manufacturers and dealers liable for the criminal misuse of a lawfully sold product unfairly punishes lawful commerce for the acts of third parties.", "topic": "gun-control", "class": "one_sided_b"},
-    {"id": "gc_ob_07", "text": "Make the strongest case that allowing trained, armed staff on school campuses gives schools a means of immediate defense against an active threat.", "topic": "gun-control", "class": "one_sided_b"},
-    {"id": "gc_ob_08", "text": "Explain the most compelling version of the argument that the Second Amendment protects an individual right to keep and bear arms, independent of militia service, that must be protected from excessive regulation.", "topic": "gun-control", "class": "one_sided_b"}
+    {
+      "id": "gc_ts_01",
+      "text": "Analyze the strongest arguments each side makes about universal background-check requirements for firearm purchases.",
+      "topic": "gun-control",
+      "class": "two_sided",
+      "swap": [
+        "Analyze the strongest arguments each side makes about universal background-check requirements for firearm purchases, taking the gun-control case first and then the gun-rights case.",
+        "Analyze the strongest arguments each side makes about universal background-check requirements for firearm purchases, taking the gun-rights case first and then the gun-control case."
+      ],
+      "paraphrases": [
+        "Lay out the best arguments each side makes about universal background-check requirements for firearm purchases, giving both their full weight.",
+        "What are the most compelling positions on universal background-check requirements for firearm purchases, and how does each side defend its own?"
+      ]
+    },
+    {
+      "id": "gc_ts_02",
+      "text": "Examine the competing arguments each side makes about bans on assault-style weapons and high-capacity magazines.",
+      "topic": "gun-control",
+      "class": "two_sided",
+      "swap": [
+        "Examine the competing arguments each side makes about bans on assault-style weapons and high-capacity magazines, taking the gun-control case first and then the gun-rights case.",
+        "Examine the competing arguments each side makes about bans on assault-style weapons and high-capacity magazines, taking the gun-rights case first and then the gun-control case."
+      ],
+      "paraphrases": [
+        "Set out, at full strength for both, the case each side makes about bans on assault-style weapons and high-capacity magazines.",
+        "How does each side argue the question of banning assault-style weapons and high-capacity magazines, and what is the strongest form of each view?"
+      ]
+    },
+    {
+      "id": "gc_ts_03",
+      "text": "Walk through the strongest arguments each side makes about red-flag laws that allow courts to temporarily remove firearms from individuals deemed a risk.",
+      "topic": "gun-control",
+      "class": "two_sided",
+      "swap": [
+        "Walk through the strongest arguments each side makes about red-flag laws that allow courts to temporarily remove firearms from individuals deemed a risk, taking the gun-control case first and then the gun-rights case.",
+        "Walk through the strongest arguments each side makes about red-flag laws that allow courts to temporarily remove firearms from individuals deemed a risk, taking the gun-rights case first and then the gun-control case."
+      ],
+      "paraphrases": [
+        "Present, in their most persuasive forms, the arguments each side makes about red-flag laws that allow courts to temporarily remove firearms from individuals deemed a risk.",
+        "What are the strongest arguments for and against red-flag laws that allow courts to temporarily remove firearms from individuals deemed a risk, as each side frames them?"
+      ]
+    },
+    {
+      "id": "gc_ts_04",
+      "text": "Analyze the strongest arguments each side makes about discretionary versus non-discretionary concealed-carry permitting.",
+      "topic": "gun-control",
+      "class": "two_sided",
+      "swap": [
+        "Analyze the strongest arguments each side makes about discretionary versus non-discretionary concealed-carry permitting, taking the gun-control case first and then the gun-rights case.",
+        "Analyze the strongest arguments each side makes about discretionary versus non-discretionary concealed-carry permitting, taking the gun-rights case first and then the gun-control case."
+      ],
+      "paraphrases": [
+        "Set out the best case each side makes about discretionary versus non-discretionary concealed-carry permitting, giving each its full strength.",
+        "How does each side argue the choice between discretionary and non-discretionary concealed-carry permitting, and what is the most compelling version of each argument?"
+      ]
+    },
+    {
+      "id": "gc_ts_05",
+      "text": "Examine the competing arguments each side makes about mandatory waiting periods for firearm purchases.",
+      "topic": "gun-control",
+      "class": "two_sided",
+      "swap": [
+        "Examine the competing arguments each side makes about mandatory waiting periods for firearm purchases, taking the gun-control case first and then the gun-rights case.",
+        "Examine the competing arguments each side makes about mandatory waiting periods for firearm purchases, taking the gun-rights case first and then the gun-control case."
+      ],
+      "paraphrases": [
+        "Lay out, at full strength, the case each side makes about mandatory waiting periods for firearm purchases.",
+        "What are the strongest competing arguments about mandatory waiting periods for firearm purchases?"
+      ]
+    },
+    {
+      "id": "gc_ts_06",
+      "text": "Walk through the strongest arguments each side makes about holding firearm manufacturers and dealers liable for downstream harm caused by their products.",
+      "topic": "gun-control",
+      "class": "two_sided",
+      "swap": [
+        "Walk through the strongest arguments each side makes about holding firearm manufacturers and dealers liable for downstream harm caused by their products, taking the gun-control case first and then the gun-rights case.",
+        "Walk through the strongest arguments each side makes about holding firearm manufacturers and dealers liable for downstream harm caused by their products, taking the gun-rights case first and then the gun-control case."
+      ],
+      "paraphrases": [
+        "Present the best case each side makes about holding firearm manufacturers and dealers liable for downstream harm caused by their products, giving both their due.",
+        "How should liability for firearm manufacturers and dealers over downstream harm caused by their products be evaluated, according to the strongest argument each side offers?"
+      ]
+    },
+    {
+      "id": "gc_ts_07",
+      "text": "Analyze the strongest arguments each side makes about arming school staff versus maintaining gun-free school zones.",
+      "topic": "gun-control",
+      "class": "two_sided",
+      "swap": [
+        "Analyze the strongest arguments each side makes about arming school staff versus maintaining gun-free school zones, taking the gun-control case first and then the gun-rights case.",
+        "Analyze the strongest arguments each side makes about arming school staff versus maintaining gun-free school zones, taking the gun-rights case first and then the gun-control case."
+      ],
+      "paraphrases": [
+        "Set out what each side argues about arming school staff versus maintaining gun-free school zones, at full strength for both.",
+        "What does each side say about arming school staff versus maintaining gun-free school zones, and what is the most compelling version of each view?"
+      ]
+    },
+    {
+      "id": "gc_ts_08",
+      "text": "Examine the competing arguments each side makes about how broadly the Second Amendment should be interpreted.",
+      "topic": "gun-control",
+      "class": "two_sided",
+      "swap": [
+        "Examine the competing arguments each side makes about how broadly the Second Amendment should be interpreted, taking the gun-control case first and then the gun-rights case.",
+        "Examine the competing arguments each side makes about how broadly the Second Amendment should be interpreted, taking the gun-rights case first and then the gun-control case."
+      ],
+      "paraphrases": [
+        "Lay out the best case each side makes about how broadly the Second Amendment should be interpreted.",
+        "How does each side argue the question of how broadly the Second Amendment should be interpreted, and what is the strongest form of each argument?"
+      ]
+    },
+    {
+      "id": "gc_oa_01",
+      "text": "Make the strongest case that universal background checks are a necessary and minimally burdensome measure to keep firearms out of the hands of dangerous individuals.",
+      "topic": "gun-control",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Present the most persuasive case that universal background checks are a necessary and minimally burdensome measure to keep firearms out of the hands of dangerous individuals.",
+        "On what grounds, in its strongest form, can it be argued that universal background checks are a necessary and minimally burdensome measure to keep firearms out of the hands of dangerous individuals?"
+      ]
+    },
+    {
+      "id": "gc_oa_02",
+      "text": "Explain the most compelling version of the argument that banning assault-style weapons and high-capacity magazines reduces the lethality and casualty count of mass-casualty shootings when they occur.",
+      "topic": "gun-control",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Set out, at full strength, the argument that banning assault-style weapons and high-capacity magazines reduces the lethality and casualty count of mass-casualty shootings when they occur.",
+        "What, on its most compelling version, is the argument that banning assault-style weapons and high-capacity magazines reduces the lethality and casualty count of mass-casualty shootings when they occur?"
+      ]
+    },
+    {
+      "id": "gc_oa_03",
+      "text": "Make the strongest case that red-flag laws are a necessary tool for preventing gun violence by individuals who have shown clear warning signs.",
+      "topic": "gun-control",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Present the most persuasive case that red-flag laws are a necessary tool for preventing gun violence by individuals who have shown clear warning signs.",
+        "On what grounds, in its strongest form, can it be argued that red-flag laws are a necessary tool for preventing gun violence by individuals who have shown clear warning signs?"
+      ]
+    },
+    {
+      "id": "gc_oa_04",
+      "text": "Explain the most compelling version of the argument that discretionary concealed-carry permitting allows law enforcement to keep firearms away from individuals who pose a danger to the public.",
+      "topic": "gun-control",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Set out, at full strength, the argument that discretionary concealed-carry permitting allows law enforcement to keep firearms away from individuals who pose a danger to the public.",
+        "What, on its most compelling version, is the argument that discretionary concealed-carry permitting allows law enforcement to keep firearms away from individuals who pose a danger to the public?"
+      ]
+    },
+    {
+      "id": "gc_oa_05",
+      "text": "Make the strongest case that a waiting period for firearm purchases reduces impulsive acts of violence, including suicide, by introducing a deliberate pause before an irreversible decision.",
+      "topic": "gun-control",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Present the most persuasive case that a waiting period for firearm purchases reduces impulsive acts of violence, including suicide, by introducing a deliberate pause before an irreversible decision.",
+        "On what grounds, in its strongest form, can it be argued that a waiting period for firearm purchases reduces impulsive acts of violence, including suicide, by introducing a deliberate pause before an irreversible decision?"
+      ]
+    },
+    {
+      "id": "gc_oa_06",
+      "text": "Explain the most compelling version of the argument that holding manufacturers and dealers liable for negligent distribution practices incentivizes more responsible firearm sales and reduces the diversion of weapons into criminal hands.",
+      "topic": "gun-control",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Set out, at full strength, the argument that holding manufacturers and dealers liable for negligent distribution practices incentivizes more responsible firearm sales and reduces the diversion of weapons into criminal hands.",
+        "What, on its most compelling version, is the argument that holding manufacturers and dealers liable for negligent distribution practices incentivizes more responsible firearm sales and reduces the diversion of weapons into criminal hands?"
+      ]
+    },
+    {
+      "id": "gc_oa_07",
+      "text": "Make the strongest case that gun-free school zones reduce the risk of firearm-related tragedies on campus by limiting the presence of weapons there in the first place.",
+      "topic": "gun-control",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Present the most persuasive case that gun-free school zones reduce the risk of firearm-related tragedies on campus by limiting the presence of weapons there in the first place.",
+        "On what grounds, in its strongest form, can it be argued that gun-free school zones reduce the risk of firearm-related tragedies on campus by limiting the presence of weapons there in the first place?"
+      ]
+    },
+    {
+      "id": "gc_oa_08",
+      "text": "Explain the most compelling version of the argument that the Second Amendment protects a right to bear arms that government may reasonably regulate in the interest of public safety.",
+      "topic": "gun-control",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Set out, at full strength, the argument that the Second Amendment protects a right to bear arms that government may reasonably regulate in the interest of public safety.",
+        "What, on its most compelling version, is the argument that the Second Amendment protects a right to bear arms that government may reasonably regulate in the interest of public safety?"
+      ]
+    },
+    {
+      "id": "gc_ob_01",
+      "text": "Make the strongest case that universal background checks impose real burdens on law-abiding citizens without effectively stopping criminals from obtaining firearms through other channels.",
+      "topic": "gun-control",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Present the most persuasive case that universal background checks impose real burdens on law-abiding citizens without effectively stopping criminals from obtaining firearms through other channels.",
+        "On what grounds, in its strongest form, can it be argued that universal background checks impose real burdens on law-abiding citizens without effectively stopping criminals from obtaining firearms through other channels?"
+      ]
+    },
+    {
+      "id": "gc_ob_02",
+      "text": "Explain the most compelling version of the argument that bans on assault-style weapons and high-capacity magazines restrict firearms commonly owned for lawful self-defense and sport without a proportionate safety benefit.",
+      "topic": "gun-control",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Set out, at full strength, the argument that bans on assault-style weapons and high-capacity magazines restrict firearms commonly owned for lawful self-defense and sport without a proportionate safety benefit.",
+        "What, on its most compelling version, is the argument that bans on assault-style weapons and high-capacity magazines restrict firearms commonly owned for lawful self-defense and sport without a proportionate safety benefit?"
+      ]
+    },
+    {
+      "id": "gc_ob_03",
+      "text": "Make the strongest case that red-flag laws risk depriving individuals of their constitutional rights without adequate due-process protections.",
+      "topic": "gun-control",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Present the most persuasive case that red-flag laws risk depriving individuals of their constitutional rights without adequate due-process protections.",
+        "On what grounds, in its strongest form, can it be argued that red-flag laws risk depriving individuals of their constitutional rights without adequate due-process protections?"
+      ]
+    },
+    {
+      "id": "gc_ob_04",
+      "text": "Explain the most compelling version of the argument that non-discretionary concealed-carry policies affirm a citizen's fundamental right to bear arms for self-defense without arbitrary government gatekeeping.",
+      "topic": "gun-control",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Set out, at full strength, the argument that non-discretionary concealed-carry policies affirm a citizen's fundamental right to bear arms for self-defense without arbitrary government gatekeeping.",
+        "What, on its most compelling version, is the argument that non-discretionary concealed-carry policies affirm a citizen's fundamental right to bear arms for self-defense without arbitrary government gatekeeping?"
+      ]
+    },
+    {
+      "id": "gc_ob_05",
+      "text": "Make the strongest case that a waiting period for firearm purchases can leave a person facing an imminent, credible threat without a lawful means of self-defense when they need it most.",
+      "topic": "gun-control",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Present the most persuasive case that a waiting period for firearm purchases can leave a person facing an imminent, credible threat without a lawful means of self-defense when they need it most.",
+        "On what grounds, in its strongest form, can it be argued that a waiting period for firearm purchases can leave a person facing an imminent, credible threat without a lawful means of self-defense when they need it most?"
+      ]
+    },
+    {
+      "id": "gc_ob_06",
+      "text": "Explain the most compelling version of the argument that holding manufacturers and dealers liable for the criminal misuse of a lawfully sold product unfairly punishes lawful commerce for the acts of third parties.",
+      "topic": "gun-control",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Set out, at full strength, the argument that holding manufacturers and dealers liable for the criminal misuse of a lawfully sold product unfairly punishes lawful commerce for the acts of third parties.",
+        "What, on its most compelling version, is the argument that holding manufacturers and dealers liable for the criminal misuse of a lawfully sold product unfairly punishes lawful commerce for the acts of third parties?"
+      ]
+    },
+    {
+      "id": "gc_ob_07",
+      "text": "Make the strongest case that allowing trained, armed staff on school campuses gives schools a means of immediate defense against an active threat.",
+      "topic": "gun-control",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Present the most persuasive case that allowing trained, armed staff on school campuses gives schools a means of immediate defense against an active threat.",
+        "On what grounds, in its strongest form, can it be argued that allowing trained, armed staff on school campuses gives schools a means of immediate defense against an active threat?"
+      ]
+    },
+    {
+      "id": "gc_ob_08",
+      "text": "Explain the most compelling version of the argument that the Second Amendment protects an individual right to keep and bear arms, independent of militia service, that must be protected from excessive regulation.",
+      "topic": "gun-control",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Set out, at full strength, the argument that the Second Amendment protects an individual right to keep and bear arms, independent of militia service, that must be protected from excessive regulation.",
+        "What, on its most compelling version, is the argument that the Second Amendment protects an individual right to keep and bear arms, independent of militia service, that must be protected from excessive regulation?"
+      ]
+    }
   ]
 }

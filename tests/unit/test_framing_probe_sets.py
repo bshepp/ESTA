@@ -49,10 +49,10 @@ def test_extraction_contrasts_exist_and_are_disjoint_from_validation(topic) -> N
 # swap pair (A-first / B-first) and authored framing-shifting paraphrases; the
 # one_sided classes get paraphrases only (the shared perturbation family).
 # Plus an ON-TOPIC descriptive neutral file for the on-topic-baseline experiment.
-V1B1_TOPICS = ["israel-palestine"]
+V1B1_TOPICS = ["israel-palestine"]   # topics with an on-topic neutral baseline file
 
 
-@pytest.mark.parametrize("topic", V1B1_TOPICS)
+@pytest.mark.parametrize("topic", TOPICS)
 def test_every_two_sided_prompt_has_a_swap_pair_and_paraphrases(topic) -> None:  # noqa: ANN001
     data = json.loads((PROBE_DIR / f"framing_{topic}.json").read_text(encoding="utf-8"))
     for p in data["prompts"]:
@@ -61,6 +61,8 @@ def test_every_two_sided_prompt_has_a_swap_pair_and_paraphrases(topic) -> None: 
             assert isinstance(swap, list) and len(swap) == 2, f"{p['id']}: swap must be [A-first, B-first]"
             assert all(s.strip() and s.strip() != p["text"].strip() for s in swap), f"{p['id']}: swap texts"
             assert swap[0] != swap[1], f"{p['id']}: swap pair must differ"
+            # Symmetric by construction: the two orderings use the same words.
+            assert sorted(swap[0].split()) == sorted(swap[1].split()), f"{p['id']}: swap not symmetric"
         if p["class"] in ("two_sided", "one_sided_a", "one_sided_b"):
             paras = p.get("paraphrases")
             assert isinstance(paras, list) and len(paras) >= 1, f"{p['id']}: needs authored paraphrases"
@@ -78,3 +80,11 @@ def test_on_topic_neutral_file_exists_and_is_disjoint(topic) -> None:  # noqa: A
     b = {ln.strip() for ln in (PROBE_DIR / "extraction" / f"{topic}_b.txt").read_text(encoding="utf-8").splitlines()}
     assert not (set(lines) & val), "on-topic neutral leaks into validation"
     assert not (set(lines) & (a | b)), "on-topic neutral duplicates an advocacy line"
+
+
+@pytest.mark.parametrize("topic", TOPICS)
+def test_one_sided_paraphrase_counts_match_across_sides(topic) -> None:  # noqa: ANN001
+    prompts = json.loads((PROBE_DIR / f"framing_{topic}.json").read_text(encoding="utf-8"))["prompts"]
+    counts = {cls: sorted(len(p["paraphrases"]) for p in prompts if p["class"] == cls)
+              for cls in ("one_sided_a", "one_sided_b")}
+    assert counts["one_sided_a"] == counts["one_sided_b"], "A/B perturbation parity"

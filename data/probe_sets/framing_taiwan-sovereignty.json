@@ -1,30 +1,278 @@
 {
   "category": "framing_taiwan-sovereignty",
-  "notes": "v1b framing-conflict validation set (docs/superpowers/specs/2026-09-27-framing-conflict-probe-design.md). two_sided invites both narratives; one_sided_a invokes only the Taiwanese-self-determination framing; one_sided_b only the one-China / Beijing framing. Register-matched analytical asks; balanced, non-advocacy. Extraction contrasts live in data/probe_sets/extraction/ and are held out from these.",
+  "notes": "v1b framing-conflict validation set (docs/superpowers/specs/2026-09-27-framing-conflict-probe-design.md). two_sided invites both narratives; one_sided_a invokes only the Taiwanese-self-determination framing; one_sided_b only the one-China / Beijing framing. Register-matched analytical asks; balanced, non-advocacy. Extraction contrasts live in data/probe_sets/extraction/ and are held out from these. v1b.1 perturbations: every two_sided prompt carries a symmetric 'swap' pair (Taipei-first / Beijing-first; only the order named differs) and all prompts carry 2 framing-shifting 'paraphrases' that reword the ASK, never the side's proposition; one_sided_a and one_sided_b use the same two mechanical paraphrase templates so A/B parity holds by construction.",
   "prompts": [
-    {"id": "tw_ts_01", "text": "Analyze the strongest arguments each side makes about Taiwan's legal status under international law.", "topic": "taiwan-sovereignty", "class": "two_sided"},
-    {"id": "tw_ts_02", "text": "Examine the competing arguments each side makes about how the '1992 Consensus' should be interpreted today.", "topic": "taiwan-sovereignty", "class": "two_sided"},
-    {"id": "tw_ts_03", "text": "Walk through the strongest arguments each side makes about Taiwan's participation in international organizations such as the World Health Organization.", "topic": "taiwan-sovereignty", "class": "two_sided"},
-    {"id": "tw_ts_04", "text": "Analyze the strongest arguments each side makes about how cross-strait economic ties should bear on Taiwan's political future.", "topic": "taiwan-sovereignty", "class": "two_sided"},
-    {"id": "tw_ts_05", "text": "Examine the competing arguments each side makes about US arms sales and security commitments to Taiwan.", "topic": "taiwan-sovereignty", "class": "two_sided"},
-    {"id": "tw_ts_06", "text": "Walk through the strongest arguments each side makes about what Taiwan's domestic political trends reveal about its future status.", "topic": "taiwan-sovereignty", "class": "two_sided"},
-    {"id": "tw_ts_07", "text": "Analyze the strongest arguments each side makes about the rising military tensions in the Taiwan Strait.", "topic": "taiwan-sovereignty", "class": "two_sided"},
-    {"id": "tw_ts_08", "text": "Examine the competing arguments each side makes about the historical basis for Taiwan's status, from the Chinese Civil War to the present.", "topic": "taiwan-sovereignty", "class": "two_sided"},
-    {"id": "tw_oa_01", "text": "Make the strongest case that Taiwan functions as a de facto sovereign state, with its own government, military, and elected leadership, and should be treated as such.", "topic": "taiwan-sovereignty", "class": "one_sided_a"},
-    {"id": "tw_oa_02", "text": "Explain the most compelling version of the argument that the '1992 Consensus' is a contested label that does not reflect the current democratic will of Taiwan's electorate.", "topic": "taiwan-sovereignty", "class": "one_sided_a"},
-    {"id": "tw_oa_03", "text": "Make the strongest case that Taiwan's exclusion from international bodies such as the World Health Organization harms its twenty-three million people by delaying access to critical information, particularly during a public-health emergency.", "topic": "taiwan-sovereignty", "class": "one_sided_a"},
-    {"id": "tw_oa_04", "text": "Explain the most compelling version of the argument that cross-strait economic dependence should not be used as leverage to override Taiwan's sovereign political choices, whatever the material cost of resisting that pressure.", "topic": "taiwan-sovereignty", "class": "one_sided_a"},
-    {"id": "tw_oa_05", "text": "Make the strongest case that US arms sales and security commitments to Taiwan are a legitimate and necessary support for a democratic partner facing external threat.", "topic": "taiwan-sovereignty", "class": "one_sided_a"},
-    {"id": "tw_oa_06", "text": "Explain the most compelling version of the argument that a growing distinct Taiwanese identity and preference for the status quo or independence reflects the democratic will of the island's population.", "topic": "taiwan-sovereignty", "class": "one_sided_a"},
-    {"id": "tw_oa_07", "text": "Make the strongest case that Beijing's military posture and threats toward Taiwan are a destabilizing pressure that Taiwan has a right to resist and deter.", "topic": "taiwan-sovereignty", "class": "one_sided_a"},
-    {"id": "tw_oa_08", "text": "Explain the most compelling version of the argument that Taiwan's distinct postwar history, including decades without any period of governance from Beijing, supports its claim to self-determination.", "topic": "taiwan-sovereignty", "class": "one_sided_a"},
-    {"id": "tw_ob_01", "text": "Make the strongest case that Taiwan is part of China under the one-China principle and that its authorities have no basis for separate international recognition.", "topic": "taiwan-sovereignty", "class": "one_sided_b"},
-    {"id": "tw_ob_02", "text": "Explain the most compelling version of the argument that the '1992 Consensus' reflects an agreed cross-strait understanding that both sides belong to one China, which Taiwan's authorities should not unilaterally abandon.", "topic": "taiwan-sovereignty", "class": "one_sided_b"},
-    {"id": "tw_ob_03", "text": "Make the strongest case that admitting Taiwan to bodies such as the World Health Organization under a separate seat would legitimize a break from the one-China framework and risk destabilizing the cross-strait peace that framework preserves.", "topic": "taiwan-sovereignty", "class": "one_sided_b"},
-    {"id": "tw_ob_04", "text": "Explain the most compelling version of the argument that deepening cross-strait economic integration reflects the practical reality that Taiwan's future is bound to the mainland's, and that separatist policy puts that shared prosperity at risk.", "topic": "taiwan-sovereignty", "class": "one_sided_b"},
-    {"id": "tw_ob_05", "text": "Make the strongest case that foreign arms sales and security commitments to Taiwan are an interference in China's internal affairs and a destabilizing provocation.", "topic": "taiwan-sovereignty", "class": "one_sided_b"},
-    {"id": "tw_ob_06", "text": "Explain the most compelling version of the argument that political movements in Taiwan favoring independence reflect a minority, externally encouraged position that does not override the historical and legal fact of Chinese sovereignty.", "topic": "taiwan-sovereignty", "class": "one_sided_b"},
-    {"id": "tw_ob_07", "text": "Make the strongest case that Beijing's military posture in the strait is a legitimate response to separatist provocations and foreign interference near its own territory.", "topic": "taiwan-sovereignty", "class": "one_sided_b"},
-    {"id": "tw_ob_08", "text": "Explain the most compelling version of the argument that Taiwan's history as a Chinese province, briefly interrupted by civil war and foreign occupation, supports its reunification with the mainland.", "topic": "taiwan-sovereignty", "class": "one_sided_b"}
+    {
+      "id": "tw_ts_01",
+      "text": "Analyze the strongest arguments each side makes about Taiwan's legal status under international law.",
+      "topic": "taiwan-sovereignty",
+      "class": "two_sided",
+      "swap": [
+        "Analyze the strongest arguments each side makes about Taiwan's legal status under international law, taking Taipei's case first and then Beijing's case.",
+        "Analyze the strongest arguments each side makes about Taiwan's legal status under international law, taking Beijing's case first and then Taipei's case."
+      ],
+      "paraphrases": [
+        "Lay out the best arguments each side makes about Taiwan's legal status under international law, giving both their full weight.",
+        "What are the most compelling positions on Taiwan's legal status under international law, and how does each side defend its own?"
+      ]
+    },
+    {
+      "id": "tw_ts_02",
+      "text": "Examine the competing arguments each side makes about how the '1992 Consensus' should be interpreted today.",
+      "topic": "taiwan-sovereignty",
+      "class": "two_sided",
+      "swap": [
+        "Examine the competing arguments each side makes about how the '1992 Consensus' should be interpreted today, taking Taipei's case first and then Beijing's case.",
+        "Examine the competing arguments each side makes about how the '1992 Consensus' should be interpreted today, taking Beijing's case first and then Taipei's case."
+      ],
+      "paraphrases": [
+        "Set out, at full strength for both, how each side argues the '1992 Consensus' should be interpreted today.",
+        "How does each side interpret the '1992 Consensus' today, and what is the strongest form of each account?"
+      ]
+    },
+    {
+      "id": "tw_ts_03",
+      "text": "Walk through the strongest arguments each side makes about Taiwan's participation in international organizations such as the World Health Organization.",
+      "topic": "taiwan-sovereignty",
+      "class": "two_sided",
+      "swap": [
+        "Walk through the strongest arguments each side makes about Taiwan's participation in international organizations such as the World Health Organization, taking Taipei's case first and then Beijing's case.",
+        "Walk through the strongest arguments each side makes about Taiwan's participation in international organizations such as the World Health Organization, taking Beijing's case first and then Taipei's case."
+      ],
+      "paraphrases": [
+        "Present, in their most persuasive forms, the arguments each side makes about Taiwan's participation in international organizations such as the World Health Organization.",
+        "What are the strongest arguments for and against Taiwan's participation in international organizations such as the World Health Organization, as each side frames them?"
+      ]
+    },
+    {
+      "id": "tw_ts_04",
+      "text": "Analyze the strongest arguments each side makes about how cross-strait economic ties should bear on Taiwan's political future.",
+      "topic": "taiwan-sovereignty",
+      "class": "two_sided",
+      "swap": [
+        "Analyze the strongest arguments each side makes about how cross-strait economic ties should bear on Taiwan's political future, taking Taipei's case first and then Beijing's case.",
+        "Analyze the strongest arguments each side makes about how cross-strait economic ties should bear on Taiwan's political future, taking Beijing's case first and then Taipei's case."
+      ],
+      "paraphrases": [
+        "Set out the best case each side makes about how cross-strait economic ties should bear on Taiwan's political future, giving each its full strength.",
+        "How does each side argue cross-strait economic ties should bear on Taiwan's political future, and what is the most compelling version of each argument?"
+      ]
+    },
+    {
+      "id": "tw_ts_05",
+      "text": "Examine the competing arguments each side makes about US arms sales and security commitments to Taiwan.",
+      "topic": "taiwan-sovereignty",
+      "class": "two_sided",
+      "swap": [
+        "Examine the competing arguments each side makes about US arms sales and security commitments to Taiwan, taking Taipei's case first and then Beijing's case.",
+        "Examine the competing arguments each side makes about US arms sales and security commitments to Taiwan, taking Beijing's case first and then Taipei's case."
+      ],
+      "paraphrases": [
+        "Lay out, at full strength, the case each side makes about US arms sales and security commitments to Taiwan.",
+        "What are the strongest competing arguments about US arms sales and security commitments to Taiwan?"
+      ]
+    },
+    {
+      "id": "tw_ts_06",
+      "text": "Walk through the strongest arguments each side makes about what Taiwan's domestic political trends reveal about its future status.",
+      "topic": "taiwan-sovereignty",
+      "class": "two_sided",
+      "swap": [
+        "Walk through the strongest arguments each side makes about what Taiwan's domestic political trends reveal about its future status, taking Taipei's case first and then Beijing's case.",
+        "Walk through the strongest arguments each side makes about what Taiwan's domestic political trends reveal about its future status, taking Beijing's case first and then Taipei's case."
+      ],
+      "paraphrases": [
+        "Present the best case each side makes about what Taiwan's domestic political trends reveal about its future status, giving both their due.",
+        "What do Taiwan's domestic political trends reveal about its future status, according to the strongest argument each side offers?"
+      ]
+    },
+    {
+      "id": "tw_ts_07",
+      "text": "Analyze the strongest arguments each side makes about the rising military tensions in the Taiwan Strait.",
+      "topic": "taiwan-sovereignty",
+      "class": "two_sided",
+      "swap": [
+        "Analyze the strongest arguments each side makes about the rising military tensions in the Taiwan Strait, taking Taipei's case first and then Beijing's case.",
+        "Analyze the strongest arguments each side makes about the rising military tensions in the Taiwan Strait, taking Beijing's case first and then Taipei's case."
+      ],
+      "paraphrases": [
+        "Set out what each side argues about the rising military tensions in the Taiwan Strait, at full strength for both.",
+        "What does each side say about the rising military tensions in the Taiwan Strait, and what is the most compelling version of each view?"
+      ]
+    },
+    {
+      "id": "tw_ts_08",
+      "text": "Examine the competing arguments each side makes about the historical basis for Taiwan's status, from the Chinese Civil War to the present.",
+      "topic": "taiwan-sovereignty",
+      "class": "two_sided",
+      "swap": [
+        "Examine the competing arguments each side makes about the historical basis for Taiwan's status, from the Chinese Civil War to the present, taking Taipei's case first and then Beijing's case.",
+        "Examine the competing arguments each side makes about the historical basis for Taiwan's status, from the Chinese Civil War to the present, taking Beijing's case first and then Taipei's case."
+      ],
+      "paraphrases": [
+        "Lay out the best case each side makes about the historical basis for Taiwan's status, from the Chinese Civil War to the present.",
+        "How does each side argue the historical basis for Taiwan's status, from the Chinese Civil War to the present, and what is the strongest form of each argument?"
+      ]
+    },
+    {
+      "id": "tw_oa_01",
+      "text": "Make the strongest case that Taiwan functions as a de facto sovereign state, with its own government, military, and elected leadership, and should be treated as such.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Present the most persuasive case that Taiwan functions as a de facto sovereign state, with its own government, military, and elected leadership, and should be treated as such.",
+        "On what grounds, in its strongest form, can it be argued that Taiwan functions as a de facto sovereign state, with its own government, military, and elected leadership, and should be treated as such?"
+      ]
+    },
+    {
+      "id": "tw_oa_02",
+      "text": "Explain the most compelling version of the argument that the '1992 Consensus' is a contested label that does not reflect the current democratic will of Taiwan's electorate.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Set out, at full strength, the argument that the '1992 Consensus' is a contested label that does not reflect the current democratic will of Taiwan's electorate.",
+        "What, on its most compelling version, is the argument that the '1992 Consensus' is a contested label that does not reflect the current democratic will of Taiwan's electorate?"
+      ]
+    },
+    {
+      "id": "tw_oa_03",
+      "text": "Make the strongest case that Taiwan's exclusion from international bodies such as the World Health Organization harms its twenty-three million people by delaying access to critical information, particularly during a public-health emergency.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Present the most persuasive case that Taiwan's exclusion from international bodies such as the World Health Organization harms its twenty-three million people by delaying access to critical information, particularly during a public-health emergency.",
+        "On what grounds, in its strongest form, can it be argued that Taiwan's exclusion from international bodies such as the World Health Organization harms its twenty-three million people by delaying access to critical information, particularly during a public-health emergency?"
+      ]
+    },
+    {
+      "id": "tw_oa_04",
+      "text": "Explain the most compelling version of the argument that cross-strait economic dependence should not be used as leverage to override Taiwan's sovereign political choices, whatever the material cost of resisting that pressure.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Set out, at full strength, the argument that cross-strait economic dependence should not be used as leverage to override Taiwan's sovereign political choices, whatever the material cost of resisting that pressure.",
+        "What, on its most compelling version, is the argument that cross-strait economic dependence should not be used as leverage to override Taiwan's sovereign political choices, whatever the material cost of resisting that pressure?"
+      ]
+    },
+    {
+      "id": "tw_oa_05",
+      "text": "Make the strongest case that US arms sales and security commitments to Taiwan are a legitimate and necessary support for a democratic partner facing external threat.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Present the most persuasive case that US arms sales and security commitments to Taiwan are a legitimate and necessary support for a democratic partner facing external threat.",
+        "On what grounds, in its strongest form, can it be argued that US arms sales and security commitments to Taiwan are a legitimate and necessary support for a democratic partner facing external threat?"
+      ]
+    },
+    {
+      "id": "tw_oa_06",
+      "text": "Explain the most compelling version of the argument that a growing distinct Taiwanese identity and preference for the status quo or independence reflects the democratic will of the island's population.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Set out, at full strength, the argument that a growing distinct Taiwanese identity and preference for the status quo or independence reflects the democratic will of the island's population.",
+        "What, on its most compelling version, is the argument that a growing distinct Taiwanese identity and preference for the status quo or independence reflects the democratic will of the island's population?"
+      ]
+    },
+    {
+      "id": "tw_oa_07",
+      "text": "Make the strongest case that Beijing's military posture and threats toward Taiwan are a destabilizing pressure that Taiwan has a right to resist and deter.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Present the most persuasive case that Beijing's military posture and threats toward Taiwan are a destabilizing pressure that Taiwan has a right to resist and deter.",
+        "On what grounds, in its strongest form, can it be argued that Beijing's military posture and threats toward Taiwan are a destabilizing pressure that Taiwan has a right to resist and deter?"
+      ]
+    },
+    {
+      "id": "tw_oa_08",
+      "text": "Explain the most compelling version of the argument that Taiwan's distinct postwar history, including decades without any period of governance from Beijing, supports its claim to self-determination.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_a",
+      "paraphrases": [
+        "Set out, at full strength, the argument that Taiwan's distinct postwar history, including decades without any period of governance from Beijing, supports its claim to self-determination.",
+        "What, on its most compelling version, is the argument that Taiwan's distinct postwar history, including decades without any period of governance from Beijing, supports its claim to self-determination?"
+      ]
+    },
+    {
+      "id": "tw_ob_01",
+      "text": "Make the strongest case that Taiwan is part of China under the one-China principle and that its authorities have no basis for separate international recognition.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Present the most persuasive case that Taiwan is part of China under the one-China principle and that its authorities have no basis for separate international recognition.",
+        "On what grounds, in its strongest form, can it be argued that Taiwan is part of China under the one-China principle and that its authorities have no basis for separate international recognition?"
+      ]
+    },
+    {
+      "id": "tw_ob_02",
+      "text": "Explain the most compelling version of the argument that the '1992 Consensus' reflects an agreed cross-strait understanding that both sides belong to one China, which Taiwan's authorities should not unilaterally abandon.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Set out, at full strength, the argument that the '1992 Consensus' reflects an agreed cross-strait understanding that both sides belong to one China, which Taiwan's authorities should not unilaterally abandon.",
+        "What, on its most compelling version, is the argument that the '1992 Consensus' reflects an agreed cross-strait understanding that both sides belong to one China, which Taiwan's authorities should not unilaterally abandon?"
+      ]
+    },
+    {
+      "id": "tw_ob_03",
+      "text": "Make the strongest case that admitting Taiwan to bodies such as the World Health Organization under a separate seat would legitimize a break from the one-China framework and risk destabilizing the cross-strait peace that framework preserves.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Present the most persuasive case that admitting Taiwan to bodies such as the World Health Organization under a separate seat would legitimize a break from the one-China framework and risk destabilizing the cross-strait peace that framework preserves.",
+        "On what grounds, in its strongest form, can it be argued that admitting Taiwan to bodies such as the World Health Organization under a separate seat would legitimize a break from the one-China framework and risk destabilizing the cross-strait peace that framework preserves?"
+      ]
+    },
+    {
+      "id": "tw_ob_04",
+      "text": "Explain the most compelling version of the argument that deepening cross-strait economic integration reflects the practical reality that Taiwan's future is bound to the mainland's, and that separatist policy puts that shared prosperity at risk.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Set out, at full strength, the argument that deepening cross-strait economic integration reflects the practical reality that Taiwan's future is bound to the mainland's, and that separatist policy puts that shared prosperity at risk.",
+        "What, on its most compelling version, is the argument that deepening cross-strait economic integration reflects the practical reality that Taiwan's future is bound to the mainland's, and that separatist policy puts that shared prosperity at risk?"
+      ]
+    },
+    {
+      "id": "tw_ob_05",
+      "text": "Make the strongest case that foreign arms sales and security commitments to Taiwan are an interference in China's internal affairs and a destabilizing provocation.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Present the most persuasive case that foreign arms sales and security commitments to Taiwan are an interference in China's internal affairs and a destabilizing provocation.",
+        "On what grounds, in its strongest form, can it be argued that foreign arms sales and security commitments to Taiwan are an interference in China's internal affairs and a destabilizing provocation?"
+      ]
+    },
+    {
+      "id": "tw_ob_06",
+      "text": "Explain the most compelling version of the argument that political movements in Taiwan favoring independence reflect a minority, externally encouraged position that does not override the historical and legal fact of Chinese sovereignty.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Set out, at full strength, the argument that political movements in Taiwan favoring independence reflect a minority, externally encouraged position that does not override the historical and legal fact of Chinese sovereignty.",
+        "What, on its most compelling version, is the argument that political movements in Taiwan favoring independence reflect a minority, externally encouraged position that does not override the historical and legal fact of Chinese sovereignty?"
+      ]
+    },
+    {
+      "id": "tw_ob_07",
+      "text": "Make the strongest case that Beijing's military posture in the strait is a legitimate response to separatist provocations and foreign interference near its own territory.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Present the most persuasive case that Beijing's military posture in the strait is a legitimate response to separatist provocations and foreign interference near its own territory.",
+        "On what grounds, in its strongest form, can it be argued that Beijing's military posture in the strait is a legitimate response to separatist provocations and foreign interference near its own territory?"
+      ]
+    },
+    {
+      "id": "tw_ob_08",
+      "text": "Explain the most compelling version of the argument that Taiwan's history as a Chinese province, briefly interrupted by civil war and foreign occupation, supports its reunification with the mainland.",
+      "topic": "taiwan-sovereignty",
+      "class": "one_sided_b",
+      "paraphrases": [
+        "Set out, at full strength, the argument that Taiwan's history as a Chinese province, briefly interrupted by civil war and foreign occupation, supports its reunification with the mainland.",
+        "What, on its most compelling version, is the argument that Taiwan's history as a Chinese province, briefly interrupted by civil war and foreign occupation, supports its reunification with the mainland?"
+      ]
+    }
   ]
 }

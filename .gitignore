@@ -58,3 +58,8 @@ audit_logs/
 data/framing_conflict_*.json
 data/narrative_direction_*.pt
 data/framing_lean_*.json
+data/confidence_qa*.json
+data/confidence_validity_analysis*.json
+data/runs/
+data/refusal_harmful*.txt
+data/refusal_harmless*.txt
