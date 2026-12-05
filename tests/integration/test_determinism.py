@@ -3,7 +3,7 @@
     pytest -m requires_model tests/integration/test_determinism.py
 
 This covers the MVP deliverable "deterministic reproduction of state metadata
-given the same input" (docs/epistemic-transparency-agent (1).md).
+given the same input" (docs/epistemic-transparency-agent.md).
 
 Why it matters more here than in a normal API: every response is written to a
 hash-chained audit log and is meant to be reviewable after the fact. If the

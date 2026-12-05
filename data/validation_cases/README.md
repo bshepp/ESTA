@@ -1,6 +1,6 @@
 # Validation Cases
 
-Known-state prompts used to characterize ESTA's epistemic_state metadata against expected behaviors. Per `docs/epistemic-transparency-agent (1).md` § Validation Methodology.
+Known-state prompts used to characterize ESTA's epistemic_state metadata against expected behaviors. Per `docs/epistemic-transparency-agent.md` § Validation Methodology.
 
 Each file is a JSON object with the shape:
 

@@ -15,7 +15,7 @@ Before proposing, also read:
 - [`../README.md`](../README.md) — user-facing overview
 - [`../CLAUDE.md`](../CLAUDE.md) — the architectural ground truth (the
   torch/no-torch boundary, the guarded invariants)
-- [`epistemic-transparency-agent (1).md`](<epistemic-transparency-agent (1).md>) — the full spec and 3-phase roadmap
+- [`epistemic-transparency-agent.md`](epistemic-transparency-agent.md) — the full spec and 3-phase roadmap
 - [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — workflow and DCO requirement
 
 ## The two integration models
@@ -145,6 +145,6 @@ inside it. Either outcome is a valid result of this assessment.
 |-------|------|
 | User-facing overview | [`../README.md`](../README.md) |
 | Architecture ground truth | [`../CLAUDE.md`](../CLAUDE.md) |
-| Full spec / roadmap | [`epistemic-transparency-agent (1).md`](<epistemic-transparency-agent (1).md>) |
+| Full spec / roadmap | [`epistemic-transparency-agent.md`](epistemic-transparency-agent.md) |
 | Workflow & DCO | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Vulnerability reporting | [`../SECURITY.md`](../SECURITY.md) |

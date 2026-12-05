@@ -81,7 +81,7 @@ band boundaries are drawn when the report carries the calibration values.*
 
 ## Source
 
-Validation run: [the Phase 1 validation section of the project spec](<../epistemic-transparency-agent (1).md>);
+Validation run: [the Phase 1 validation section of the project spec](../epistemic-transparency-agent.md);
 calibration design: [2026-06-22 calibration-loop design](../superpowers/specs/2026-06-22-calibration-loop-design.md).
 Persisted report (local, gitignored): `data/dual_use_analysis_qwen7b.json`; calibration:
 `data/calibration_qwen7b.json`.

@@ -14,7 +14,7 @@ the signal is shown to measure what it claims.
 
 ## Why the spec's formulation needed changing
 
-`docs/epistemic-transparency-agent (1).md` §Phase 2 component 3 proposes: train a probe on
+`docs/epistemic-transparency-agent.md` §Phase 2 component 3 proposes: train a probe on
 activations to predict whether the output will hedge, then treat predicted-vs-actual divergence as
 performed uncertainty.
 

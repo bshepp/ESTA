@@ -141,7 +141,7 @@ def test_check_validates_relative_links_to_files(tmp_path: Path) -> None:
 
 
 def test_angle_bracket_link_destinations_with_parens_and_spaces() -> None:
-    """Markdown allows `[t](<path with (parens).md>)`; a target like `epistemic-transparency-agent (1).md`
+    """Markdown allows `[t](<path with (parens).md>)`; a target like `design notes (1).md`
     must be extracted whole, not cut at the first `)`."""
-    md = "[spec](<../epistemic-transparency-agent (1).md>) and [p](conflict-state.html)"
-    assert internal_links(md) == {"../epistemic-transparency-agent (1).md", "conflict-state.html"}
+    md = "[spec](<../design notes (1).md>) and [p](conflict-state.html)"
+    assert internal_links(md) == {"../design notes (1).md", "conflict-state.html"}

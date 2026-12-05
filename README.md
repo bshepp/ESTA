@@ -40,7 +40,7 @@ SAE-based feature attribution has not been started. The token-confidence block h
 
 **Phase 3 (Federal Integration)** — Shelved as of 2026-12-05; no work is planned. Its scope (domain calibration, NARA-compliant audit retention, multi-model ensemble) stays in the spec for reference.
 
-See [docs/epistemic-transparency-agent (1).md](<docs/epistemic-transparency-agent (1).md>) for the full spec.
+See [docs/epistemic-transparency-agent.md](docs/epistemic-transparency-agent.md) for the full spec.
 
 ## Quick start
 
@@ -405,7 +405,7 @@ esta/
 │   └── integration/                   # requires_model marker; opt-in
 ├── tools/                             # Hugging Face Jobs launcher (hf_launch.sh) + in-job runner (hf_job.sh)
 ├── docs/
-│   ├── epistemic-transparency-agent (1).md   # full spec
+│   ├── epistemic-transparency-agent.md   # full spec
 │   ├── SCHEMA.md                      # field-by-field schema reference
 │   └── site/                          # research record (open index.html)
 └── examples/

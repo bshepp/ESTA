@@ -8,7 +8,7 @@ A local, self-hosted wrapper around an open-weights LLM that returns the usual O
 chat completion **plus** an `epistemic_state` block describing the internal state under which the
 response was generated (token confidence, refusal-direction projection, provenance). It does not
 block, filter, or modify responses — it only exposes state. The full spec is
-`docs/epistemic-transparency-agent (1).md`; the README is the user-facing overview.
+`docs/epistemic-transparency-agent.md`; the README is the user-facing overview.
 
 ## Commands
 
