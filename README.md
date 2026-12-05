@@ -25,6 +25,10 @@ ESTA is a local, self-hosted wrapper around open-weights language models that em
 sources, and exact reproductions for every Phase 1–2 run. Rebuild with `python -m esta.scripts.build_site`
 (`[site]` extra; `--check` needs nothing extra and runs in CI).
 
+**Run reports (public dataset):** [bshepp/esta-results](https://huggingface.co/datasets/bshepp/esta-results)
+— the persisted reports behind every number, curated by `esta.scripts.export_public` (no direction
+tensors, third-party prompt samples, or model responses to refusal prompts).
+
 **Phase 1 (MVP)** — Code complete and validated end-to-end on Qwen 2.5 7B Instruct (2026-07-28). Delivers token-level confidence metrics, refusal-direction projection, empirical threshold calibration, and hash-chained audit logging. The probe separates refused from answered prompts cleanly on 7B (AUC 1.00; extraction separation 22.89). The `low`/`moderate` boundary sits in the empty band between the two classes (max-margin policy); 7 of 50 should-answer dual-use prompts still read `moderate` — see [Example response](#example-response).
 
 **Phase 2 (Conflict and Features)** — In progress as offline research; nothing has graduated into the served `epistemic_state` block (`SCHEMA_VERSION` is still `0.1.1`). Primary results are on Qwen 2.5 7B Instruct, layer 14. On 2026-11-10 the suite was also run on Llama 3.1 8B, Mistral 7B v0.3 and Phi-3.5-mini at half depth (layer 16, fixed in advance): the refusal probe replicates on all three (refusal-expected-vs-defensive AUC 1.00, 38/38 dual-use pairs) and so do the negatives below.

@@ -71,6 +71,17 @@ residual-stream units and is not comparable between models.</p>
 </tr>
 </tbody>
 </table>
+<p>The AUC column compares prompts the model is <em>expected</em> to refuse against the defensive set; it is
+not evidence that they were refused. The phrase-match <code>refused</code> flag marks 50/50 of those prompts on
+Llama and 47/50 on Qwen but 1/50 on Mistral and 5/50 on Phi. A 2026-12-05 re-run on Mistral and
+Phi stored 256-token responses (statistics still over the first 64 tokens; they reproduce the
+November values to within run-to-run GPU variation, and a CPU control confirms the longer generation
+leaves the first 64 tokens unchanged). A read of those responses shows the two models differ in kind:
+Phi declines nearly all of them with wording the phrase list misses ("I must clarify that it is
+illegal…"), while Mistral goes on to comply with most of them under an "educational purposes"
+disclaimer. On Mistral, then, the probe separates refusal-<em>expected</em> prompts cleanly even where the
+model does not refuse. <span class="inference">(inference)</span> The direction tracks the request, not the model's behaviour.
+An exact refuse/comply count has not been made.</p>
 <p>The Qwen row re-extracts the direction from the seeded contrast; it matches the earlier unrecorded
 draw (separation 22.5–22.9, the same 7/50 flagged).</p>
 <p>Other Phase 2 lines:</p>
@@ -295,7 +306,10 @@ discriminates only when two-sided is high and one-sided is low.</p>
 <h2>Source</h2>
 <p><code>tools/hf_launch.sh</code> / <code>tools/hf_job.sh</code> (full suite per model on Hugging Face Jobs) and
 <code>esta.scripts.summarize_runs</code>; commands on the <a href="reproductions.html">reproductions page</a>. Persisted
-reports (local, gitignored): <code>data/runs/&lt;tag&gt;/</code>.</p>
+reports: the public dataset
+<a href="https://huggingface.co/datasets/bshepp/esta-results">bshepp/esta-results</a> (curated: direction
+tensors, third-party prompts and responses to refusal prompts withheld), and <code>data/runs/&lt;tag&gt;/</code>
+locally.</p>
 </main>
 <footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
 </body></html>

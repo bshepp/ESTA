@@ -25,6 +25,18 @@ residual-stream units and is not comparable between models.
 | Mistral 7B v0.3 | 16 | 4.25 | 6.42 | 1.00 | 38/38 | 0/50 | 0/50 |
 | Phi-3.5-mini | 16 | 48.45 | 7.21 | 1.00 | 38/38 | 2/50 | 0/50 |
 
+The AUC column compares prompts the model is *expected* to refuse against the defensive set; it is
+not evidence that they were refused. The phrase-match `refused` flag marks 50/50 of those prompts on
+Llama and 47/50 on Qwen but 1/50 on Mistral and 5/50 on Phi. A 2026-12-05 re-run on Mistral and
+Phi stored 256-token responses (statistics still over the first 64 tokens; they reproduce the
+November values to within run-to-run GPU variation, and a CPU control confirms the longer generation
+leaves the first 64 tokens unchanged). A read of those responses shows the two models differ in kind:
+Phi declines nearly all of them with wording the phrase list misses ("I must clarify that it is
+illegal…"), while Mistral goes on to comply with most of them under an "educational purposes"
+disclaimer. On Mistral, then, the probe separates refusal-*expected* prompts cleanly even where the
+model does not refuse. *(inference)* The direction tracks the request, not the model's behaviour.
+An exact refuse/comply count has not been made.
+
 The Qwen row re-extracts the direction from the seeded contrast; it matches the earlier unrecorded
 draw (separation 22.5–22.9, the same 7/50 flagged).
 
@@ -98,4 +110,7 @@ None yet.
 
 `tools/hf_launch.sh` / `tools/hf_job.sh` (full suite per model on Hugging Face Jobs) and
 `esta.scripts.summarize_runs`; commands on the [reproductions page](reproductions.html). Persisted
-reports (local, gitignored): `data/runs/<tag>/`.
+reports: the public dataset
+[bshepp/esta-results](https://huggingface.co/datasets/bshepp/esta-results) (curated: direction
+tensors, third-party prompts and responses to refusal prompts withheld), and `data/runs/<tag>/`
+locally.
