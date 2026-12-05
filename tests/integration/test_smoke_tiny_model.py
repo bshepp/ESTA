@@ -4,7 +4,7 @@ Marked `requires_model` so it is deselected by default. Run explicitly with:
 
     pytest -m requires_model tests/integration/
 
-Uses Qwen/Qwen2.5-0.5B-Instruct, which is small enough to fit in 8GB of VRAM
+Uses Qwen/Qwen2.5-0.5B-Instruct, which is small enough to fit in 4GB of VRAM
 or run on CPU in a few minutes. The refusal direction is NOT loaded here,
 so the safety_pressure block returns the uncalibrated stub.
 """

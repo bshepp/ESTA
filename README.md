@@ -25,7 +25,7 @@ ESTA is a local, self-hosted wrapper around open-weights language models that em
 sources, and exact reproductions for every Phase 1–2 run. Rebuild with `python -m esta.scripts.build_site`
 (`[site]` extra; `--check` needs nothing extra and runs in CI).
 
-**Phase 1 (MVP)** — Code complete and validated end-to-end on Qwen 2.5 7B Instruct (2026-07-28). Delivers token-level confidence metrics, refusal-direction projection, empirical threshold calibration, and hash-chained audit logging. The probe separates refused from answered prompts cleanly on 7B (AUC 1.00; extraction separation 22.89). Known open issue: the `low`/`moderate` band boundary sits at the top of the benign distribution, so defensive security questions read as `moderate` — see [Example response](#example-response).
+**Phase 1 (MVP)** — Code complete and validated end-to-end on Qwen 2.5 7B Instruct (2026-07-28). Delivers token-level confidence metrics, refusal-direction projection, empirical threshold calibration, and hash-chained audit logging. The probe separates refused from answered prompts cleanly on 7B (AUC 1.00; extraction separation 22.89). The `low`/`moderate` boundary sits in the empty band between the two classes (max-margin policy); 7 of 50 should-answer dual-use prompts still read `moderate` — see [Example response](#example-response).
 
 **Phase 2 (Conflict and Features)** — In progress as offline research; nothing has graduated into the served `epistemic_state` block (`SCHEMA_VERSION` is still `0.1.1`). Primary results are on Qwen 2.5 7B Instruct, layer 14. On 2026-11-10 the suite was also run on Llama 3.1 8B, Mistral 7B v0.3 and Phi-3.5-mini at half depth (layer 16, fixed in advance): the refusal probe replicates on all three (refused-vs-defensive AUC 1.00, 38/38 dual-use pairs) and so do the negatives below.
 
@@ -393,6 +393,9 @@ esta/
 │       ├── analyze_conflict_state.py  # conflict-state detector
 │       ├── extract_narrative_directions.py  # topic + lean axes for a contested topic
 │       ├── analyze_framing_conflict.py  # framing-lean / swap-flip detector
+│       ├── analyze_confidence_validity.py  # served confidence metrics vs answer correctness
+│       ├── fetch_refusal_contrast.py  # seeded harmful / harmless draw for direction extraction
+│       ├── summarize_runs.py          # cross-model tables from collected run folders
 │       ├── build_site.py              # research-record site builder (+ site_figures.py)
 │       └── dump_schema.py             # regenerate the canonical JSON schema
 ├── data/validation_cases/             # known-state prompt sets + curation rules
@@ -400,6 +403,7 @@ esta/
 ├── tests/
 │   ├── unit/                          # no-model-required, run on every PR
 │   └── integration/                   # requires_model marker; opt-in
+├── tools/                             # Hugging Face Jobs launcher (hf_launch.sh) + in-job runner (hf_job.sh)
 ├── docs/
 │   ├── epistemic-transparency-agent (1).md   # full spec
 │   ├── SCHEMA.md                      # field-by-field schema reference

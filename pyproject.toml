@@ -17,6 +17,7 @@ classifiers = [
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
@@ -37,8 +38,15 @@ site = [
     "matplotlib>=3.10",
     "markdown>=3.5",
 ]
+# Dataset fetchers (`fetch_refusal_contrast`, `analyze_confidence_validity
+# --fetch-triviaqa`). Imported lazily inside those commands; nothing else needs them.
+fetch = [
+    "pyarrow>=15",
+    "huggingface_hub>=0.24",
+]
 # Model-runtime deps. Install with `pip install -e .[model]` on a machine that
-# will actually load weights (the dev box's 8GB GPU for smoke tests, or AWS).
+# will actually load weights (the dev box's 4GB GPU for smoke tests, or a
+# Hugging Face Job / AWS for full runs).
 model = [
     "torch>=2.4",
     "transformers>=4.45",

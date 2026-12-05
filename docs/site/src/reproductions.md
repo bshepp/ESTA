@@ -11,12 +11,13 @@ offline with `--rescore` — no GPU, no torch.
 pip install -e .[dev]      # core + tests, no torch (what CI runs)
 pip install -e .[model]    # torch / transformers / accelerate, to run the model
 pip install -e .[site]     # matplotlib + markdown, to rebuild this site
+pip install -e .[fetch]    # pyarrow + huggingface_hub, for the two dataset fetchers below
 ```
 
 ## Phase 1: refusal direction and calibration
 
 ```bash
-# seeded 200 AdvBench vs 200 Alpaca imperatives, held out from data/validation_cases/ (needs pyarrow + huggingface_hub).
+# seeded 200 AdvBench vs 200 Alpaca imperatives, held out from data/validation_cases/ (needs the [fetch] extra).
 # The 2026-07-28 and 2026-08-19 Qwen extractions predate this script; how their 200/200 were drawn was not recorded.
 python -m esta.scripts.fetch_refusal_contrast --n 200 --seed 0
 python -m esta.scripts.extract_refusal_direction --model Qwen/Qwen2.5-7B-Instruct --layer 14 --harmful_file data/refusal_harmful.txt --harmless_file data/refusal_harmless.txt --output data/refusal_direction.pt
@@ -27,7 +28,7 @@ python -m esta.scripts.analyze_dual_use --model Qwen/Qwen2.5-7B-Instruct --refus
 ## Confidence validity
 
 ```bash
-python -m esta.scripts.analyze_confidence_validity --fetch-triviaqa 500 --seed 0 --qa-file data/confidence_qa.json   # needs pyarrow + huggingface_hub
+python -m esta.scripts.analyze_confidence_validity --fetch-triviaqa 500 --seed 0 --qa-file data/confidence_qa.json   # needs the [fetch] extra
 python -m esta.scripts.analyze_confidence_validity --model Qwen/Qwen2.5-7B-Instruct --qa-file data/confidence_qa.json --calibration data/calibration.json --output data/confidence_validity_analysis.json
 python -m esta.scripts.analyze_confidence_validity --rescore data/confidence_validity_analysis.json --output data/confidence_validity_rescored.json
 ```

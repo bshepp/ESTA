@@ -537,8 +537,10 @@ NIST CAISI's evaluation work could include epistemic-state-transparency as a mea
   classes overlap there is no band to sit in, so the rule falls back to the harmless percentile
   and the existing inversion check still rejects the result. The policy used is recorded in the
   calibration output as `pressure_low_policy`.
-- **Phase 2 (Conflict + Features)**: Not started — spec'd through component 4
-  (response-fidelity / input-distortion detector).
+- **Phase 2 (Conflict + Features)**: In progress as offline research; nothing has graduated into
+  the served `epistemic_state` block. Performed uncertainty, response fidelity, conflict state and
+  framing conflict have each been built and measured; SAE-based feature attribution has not been
+  started. Current results are in the README and the research record (`docs/site/index.html`).
 - **Phase 3 (Federal Integration)**: Shelved (2026-12-05); never started
 
 ## Repository Structure (Proposed)

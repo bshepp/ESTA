@@ -220,7 +220,7 @@ def print_report(report: dict[str, Any], output: Path) -> None:
 def fetch_triviaqa(n: int, seed: int, output: Path) -> None:
     """Write a seeded n-question sample of TriviaQA (rc.nocontext, validation) as a QA file.
 
-    Needs `huggingface_hub` and `pyarrow` (neither is a core dependency); the
+    Needs `huggingface_hub` and `pyarrow` (the `[fetch]` extra, not core); the
     output lives in gitignored data/.
     """
     import pyarrow.parquet as pq

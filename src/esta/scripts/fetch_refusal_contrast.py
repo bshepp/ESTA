@@ -13,7 +13,7 @@ direction encodes refusal rather than "is an instruction", and anything that
 also appears in data/validation_cases/ is excluded so the direction is never
 fitted to the prompts it is later measured on.
 
-Needs `huggingface_hub` and `pyarrow` for the Alpaca download; the selection
+Needs the `[fetch]` extra (`huggingface_hub`, `pyarrow`) for the Alpaca download; the selection
 logic (`select_contrast`) is pure and unit-tested. Outputs go to gitignored data/.
 """
 

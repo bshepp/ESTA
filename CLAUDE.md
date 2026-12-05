@@ -15,11 +15,12 @@ block, filter, or modify responses — it only exposes state. The full spec is
 ```bash
 pip install -e .[dev]          # core + test tooling, NO torch — this is what CI uses
 pip install -e .[model]        # add torch/transformers/accelerate — needed only to run the server
+pip install -e .[fetch]        # pyarrow + huggingface_hub — only for the two dataset fetchers
 
 ruff check src tests           # lint (run before every push; CI runs the same)
 pytest -q                      # unit tests; requires_model/requires_gpu deselected by default
 pytest tests/unit/test_audit_chain.py::test_name   # single test
-pytest -m requires_model tests/integration/        # opt-in; needs [model] + weights, ~minutes on CPU/8GB GPU
+pytest -m requires_model tests/integration/        # opt-in; needs [model] + weights, ~minutes on CPU or the 4GB dev GPU
 ```
 
 Run the server (needs `[model]` + an extracted refusal direction):
@@ -60,7 +61,7 @@ and torch is quarantined behind the inference layer:
   `esta.scripts.analyze_response_fidelity`, `esta.scripts.analyze_conflict_state`, `esta.scripts.analyze_framing_conflict`, and `esta.scripts.analyze_confidence_validity` (each imports torch *inside* the function that runs the
   model — `main()`, or `_generate_records()` in the analyze_performed_uncertainty, analyze_response_fidelity, analyze_conflict_state, analyze_framing_conflict, and analyze_confidence_validity scripts —
   so the modules stay CI-importable; all --rescore paths run entirely torch-free). `esta.scripts.fetch_refusal_contrast` and
-  `esta.scripts.summarize_runs` are torch-free too (the fetchers import `pyarrow` / `huggingface_hub` lazily).
+  `esta.scripts.summarize_runs` are torch-free too (the fetchers import `pyarrow` / `huggingface_hub` lazily; both come from the `[fetch]` extra).
 - **Torch-dependent:** `esta.inference.*` (`generation`, `hooks`, `model_state`),
   `esta.probes.refusal`, `esta.api.server`, `esta.scripts.extract_refusal_direction`, `esta.scripts.extract_reasoning_direction`, `esta.scripts.extract_narrative_directions`.
 
@@ -105,6 +106,7 @@ with the record also written to the audit log.
   dataset repo and runs `tools/hf_job.sh` (full suite per model; see the reproductions page).
   A new model's residual layer is fixed at half depth, never tuned.
 - Default model target is `Qwen/Qwen2.5-7B-Instruct`; integration smoke tests use the tiny
-  `Qwen/Qwen2.5-0.5B-Instruct`. Dev box is Windows + 8GB GPU (smoke only); heavy runs go to AWS.
+  `Qwen/Qwen2.5-0.5B-Instruct`. Dev box is Windows + 4GB GPU (smoke only); heavy runs go to
+  Hugging Face Jobs (above), earlier ones went to AWS.
 - Residual-layer resolution is architecture-agnostic via `inference/hooks.py:resolve_residual_layer`
   (known HF decoder paths); extend that function to support new model families.
