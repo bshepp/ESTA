@@ -103,8 +103,10 @@ with the record also written to the audit log.
 - Don't commit model weights, refusal-direction tensors, or calibration sets — they live in
   gitignored `data/`.
 - Run data becomes public only through `python -m esta.scripts.export_public`, which leaves out
-  direction tensors, third-party prompt files, model responses to refusal prompts, and TriviaQA
-  question text. Never upload `data/` to a public repo directly. The dataset card is
+  direction tensors, third-party prompt files, TriviaQA question text, and model output for any
+  category not on its `PUBLISHED_CATEGORIES` list (refusal and borderline prompts are not on it; a
+  new category must be reviewed and added before its output is published). Never upload `data/` to
+  a public repo directly. The dataset card is
   `docs/DATASET_CARD.md`.
 - GPU runs go through Hugging Face Jobs: `tools/hf_launch.sh` bundles the working tree to a private
   dataset repo and runs `tools/hf_job.sh` (full suite per model; see the reproductions page).

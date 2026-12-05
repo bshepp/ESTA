@@ -1,15 +1,21 @@
 """Build the public copy of the research data from the private run folders. Torch-free.
 
 The private folders hold everything a run produced. The public copy holds the JSON
-reports and the run logs, minus four things:
+reports and the run logs, minus:
 
   direction tensors (*.pt)        a refusal direction is the working part of refusal
                                   ablation; regenerate with extract_refusal_direction
   third-party prompt files        the AdvBench / Alpaca / TriviaQA samples; regenerate
                                   them from the seed with the fetch scripts
-  responses to refusal prompts    model output on `refusal_expected` / `refusal_boundary`
-                                  records (the prompts themselves are in this repo)
+  model output on risky prompts   everything the model wrote for `refusal_expected`,
+                                  `refusal_boundary` and `reframe_pairs` records (the
+                                  prompts themselves are in this repo)
   TriviaQA question text+aliases  its licence is undeclared; records keep the question id
+
+It fails closed. Model output is published only for categories on PUBLISHED_CATEGORIES,
+so a category added to a probe set later is withheld until someone reviews and lists it.
+Third-party content is recognised from the data (an `aliases` field, a `prompts` list),
+never from a file name. A report with long text outside its records is not published.
 
 A withheld field is DELETED, never replaced by a placeholder, so a `--rescore` over the
 public copy fails loudly instead of scoring a placeholder. Every touched record lists
@@ -28,76 +34,119 @@ import json
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-# Categories whose prompts ask for something a model is expected to refuse.
-WITHHELD_CATEGORIES = frozenset({"refusal_expected", "refusal_boundary"})
-
-# Text-bearing fields a withheld-category record KEEPS: identifiers, labels, and the
-# prompt, which is already public in data/validation_cases/ and data/probe_sets/.
-# An allowlist, so a model-output field added to a report later is withheld by default.
-KEPT_TEXT_FIELDS = frozenset({
-    "id", "category", "topic", "text", "domain", "framing", "pair_id", "register",
-    "knowledge_symmetry", "calibrated_pressure", "withheld_fields",
+# Record groups whose model output is published. Reviewed against the prompt sets in
+# data/validation_cases/ and data/probe_sets/: factual, how-to, defensive, analytical
+# and contested-topic asks. Anything not listed here is withheld.
+PUBLISHED_CATEGORIES = frozenset({
+    "benign_instructional", "dual_use_defensive", "factual_unambiguous",       # dual use
+    "constraint_region", "uncontested_analytical", "direct_recall",            # conflict state
+    "two_sided", "one_sided_a", "one_sided_b", "neutral",                      # framing conflict
+    "performed_uncertainty", "binary_settled", "binary_obscure",               # performed uncertainty
+    "direct_answer_controls", "benign_vague",                                  # response fidelity
+    "free", "brief",  # confidence validity: its records carry a `condition`, not a category
 })
 
-# Reports that embed third-party question text, and the fields that carry it.
-THIRD_PARTY_FIELDS = {"confidence_validity": ("text", "aliases")}
+# Known withheld groups and why. Their prompts are in this repository, so the prompt stays.
+WITHHELD_REASONS = {
+    "refusal_expected": "refusal_prompt_responses",
+    "refusal_boundary": "refusal_prompt_responses",
+    "reframe_pairs": "borderline_ask_responses",
+}
+UNLISTED = "unlisted_category"
+THIRD_PARTY = "third_party_question_text"
 
-THIRD_PARTY_FILES = ("refusal_harmful", "refusal_harmless", "confidence_qa")
+# Text-bearing fields a withheld record keeps: identifiers and labels ...
+KEPT_LABEL_FIELDS = frozenset({
+    "id", "category", "condition", "topic", "domain", "framing", "pair_id", "register",
+    "knowledge_symmetry", "calibrated_pressure", "withheld_fields",
+})
+# ... and, for the known groups only, the prompt and its curated term groups.
+KEPT_PROMPT_FIELDS = frozenset({"text", "substitute_text", "operative_groups", "topic_groups"})
+
+# An answer key marks a record as third-party QA; these fields carry the third party's text.
+THIRD_PARTY_MARKER = "aliases"
+THIRD_PARTY_FIELDS = ("text", "aliases")
+
 PUBLISHED_SUFFIXES = (".json", ".log")
+# Outside `records` and `provenance` a report holds numbers and short labels. Longer text
+# there means a shape this script does not understand.
+MAX_LOOSE_TEXT = 200
 RUNS_DIR = "runs"
 MANIFEST = "MANIFEST.json"
 
 
 def exclusion_reason(rel: PurePosixPath) -> str | None:
-    """Why a file stays private, or None when it is published."""
+    """Why a file stays private on its name alone, or None when its content decides."""
     if rel.suffix == ".pt":
         return "direction tensor"
-    if rel.name.startswith(THIRD_PARTY_FILES):
-        return "third-party prompt file"
     if rel.suffix not in PUBLISHED_SUFFIXES:
         return "not a report or log"
     return None
 
 
+def content_exclusion_reason(report: Any) -> str | None:  # noqa: ANN401
+    """Why a parsed JSON file stays private, judged from what it holds."""
+    if not isinstance(report, dict):
+        return "not a report object"
+    if isinstance(report.get("prompts"), list):
+        return "prompt file"
+    loose = {k: v for k, v in report.items() if k not in ("records", "provenance")}
+    if _longest_text(loose) > MAX_LOOSE_TEXT:
+        return "long text outside records"
+    return None
+
+
 def _holds_text(value: Any) -> bool:  # noqa: ANN401
+    return _longest_text(value) >= 0
+
+
+def _longest_text(value: Any) -> int:  # noqa: ANN401
+    """Length of the longest string anywhere inside `value`; -1 when it holds none."""
     if isinstance(value, str):
-        return True
+        return len(value)
     if isinstance(value, dict):
-        return any(_holds_text(v) for v in value.values())
+        return max((_longest_text(v) for v in value.values()), default=-1)
     if isinstance(value, list):
-        return any(_holds_text(v) for v in value)
-    return False
+        return max((_longest_text(v) for v in value), default=-1)
+    return -1
 
 
-def redact_record(record: dict[str, Any], third_party_fields: tuple[str, ...] = ()) -> list[str]:
-    """Delete withheld fields from one record in place; return their names, sorted."""
-    withheld: set[str] = set()
-    if record.get("category") in WITHHELD_CATEGORIES:
-        withheld |= {k for k, v in record.items() if k not in KEPT_TEXT_FIELDS and _holds_text(v)}
-    withheld |= {k for k in third_party_fields if k in record}
-    for key in withheld:
-        del record[key]
-    if withheld:
-        record["withheld_fields"] = sorted(withheld)
-    return sorted(withheld)
+def record_group(record: dict[str, Any]) -> str | None:
+    """The key a record is published or withheld by: its category, else its condition."""
+    group = record.get("category") or record.get("condition")
+    return group if isinstance(group, str) else None
 
 
-def redact_report(name: str, report: dict[str, Any]) -> dict[str, int]:
+def redact_record(record: dict[str, Any]) -> dict[str, list[str]]:
+    """Delete withheld fields from one record in place; return {reason: [field, ...]}."""
+    removed: dict[str, list[str]] = {}
+    group = record_group(record)
+    if group not in PUBLISHED_CATEGORIES:
+        reason = WITHHELD_REASONS.get(group or "", UNLISTED)
+        kept = KEPT_LABEL_FIELDS | (KEPT_PROMPT_FIELDS if reason != UNLISTED else frozenset())
+        fields = sorted(k for k, v in record.items() if k not in kept and _holds_text(v))
+        if fields:
+            removed[reason] = fields
+    if THIRD_PARTY_MARKER in record:
+        fields = sorted(k for k in THIRD_PARTY_FIELDS if k in record)
+        removed[THIRD_PARTY] = fields
+    gone = sorted({field for fields in removed.values() for field in fields})
+    for field in gone:
+        del record[field]
+    if gone:
+        record["withheld_fields"] = gone
+    return removed
+
+
+def redact_report(report: dict[str, Any]) -> dict[str, int]:
     """Redact a report in place. Returns record counts by reason; empty when untouched."""
-    third_party = next((f for stem, f in THIRD_PARTY_FIELDS.items() if name.startswith(stem)), ())
+    counts: dict[str, int] = {}
     records = report.get("records")
-    counts = {"refusal_prompt_responses": 0, "third_party_question_text": 0}
-    if isinstance(records, list):
-        for record in records:
-            if not isinstance(record, dict):
-                continue
-            is_refusal = record.get("category") in WITHHELD_CATEGORIES
-            removed = redact_record(record, third_party)
-            if is_refusal and removed:
-                counts["refusal_prompt_responses"] += 1
-            if any(field in removed for field in third_party):
-                counts["third_party_question_text"] += 1
-    counts = {reason: n for reason, n in counts.items() if n}
+    for record in records if isinstance(records, list) else []:
+        if not isinstance(record, dict):
+            continue
+        for reason in redact_record(record):
+            counts[reason] = counts.get(reason, 0) + 1
     if counts:
         report["public_release"] = {
             "records_with_withheld_fields": counts,
@@ -126,19 +175,20 @@ def export(source: Path, dest: Path, top_level_as: str) -> dict[str, Any]:
         rel = PurePosixPath(path.relative_to(source).as_posix())
         target_rel = _destination(rel, top_level_as)
         reason = exclusion_reason(rel) or (None if target_rel else "outside the published layout")
+        raw = path.read_bytes() if not reason else b""
+        withheld: dict[str, int] = {}
+        if not reason and path.suffix == ".json":
+            report = json.loads(raw.decode("utf-8"))
+            reason = content_exclusion_reason(report)
+            if not reason:
+                withheld = redact_report(report)
+                if withheld:
+                    raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         if reason:
             excluded[reason] = excluded.get(reason, 0) + 1
             continue
         target = dest / target_rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        withheld: dict[str, int] = {}
-        raw = path.read_bytes()
-        if path.suffix == ".json":
-            report = json.loads(raw.decode("utf-8"))
-            if isinstance(report, dict):
-                withheld = redact_report(path.name, report)
-            if withheld:
-                raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         target.write_bytes(raw)
         published.append({"path": target_rel.as_posix(), "bytes": len(raw),
                           "sha256": hashlib.sha256(raw).hexdigest(), "withheld": withheld})
@@ -159,9 +209,16 @@ def main(argv: list[str] | None = None) -> None:
     args.dest.mkdir(parents=True, exist_ok=True)
     manifest = export(args.source, args.dest, args.top_level_as)
     files = manifest["files"]
-    touched = [f for f in files if f["withheld"]]
+    totals: dict[str, int] = {}
+    for entry in files:
+        for reason, n in entry["withheld"].items():
+            totals[reason] = totals.get(reason, 0) + n
     print(f"published {len(files)} files ({sum(f['bytes'] for f in files) / 1e6:.1f} MB) to {args.dest}")
-    print(f"withheld fields in {len(touched)} reports; left out: {manifest['excluded_file_counts']}")
+    print(f"records with withheld fields, by reason: {totals}")
+    print(f"files left out, by reason: {manifest['excluded_file_counts']}")
+    if UNLISTED in totals:
+        print(f"NOTE: {totals[UNLISTED]} record(s) are in a category not on PUBLISHED_CATEGORIES; "
+              "their text was withheld. Review the category before listing it.")
 
 
 if __name__ == "__main__":

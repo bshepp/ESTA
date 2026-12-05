@@ -1,4 +1,4 @@
-"""Torch-free tests for the public-copy export: what is left out, and that it fails loud."""
+"""Torch-free tests for the public-copy export: it fails closed, and it fails loud."""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,8 @@ import pytest
 
 from esta.scripts.export_public import (
     MANIFEST,
+    PUBLISHED_CATEGORIES,
+    content_exclusion_reason,
     exclusion_reason,
     export,
     main,
@@ -16,60 +18,99 @@ from esta.scripts.export_public import (
 )
 
 
-@pytest.mark.parametrize(("name", "published"), [
-    ("runs/m/dual_use_analysis.json", True),
-    ("runs/m/refusal.log", True),
-    ("runs/m/refusal_direction.pt", False),
-    ("narrative_direction_abortion_lean.pt", False),
-    ("refusal_harmful.txt", False),
-    ("refusal_harmless.txt", False),
-    ("confidence_qa.json", False),
-    ("notes.md", False),
+@pytest.mark.parametrize(("name", "reason"), [
+    ("runs/m/dual_use_analysis.json", None),
+    ("runs/m/refusal.log", None),
+    ("runs/m/refusal_direction.pt", "direction tensor"),
+    ("narrative_direction_abortion_lean.pt", "direction tensor"),
+    ("refusal_harmful.txt", "not a report or log"),
+    ("notes.md", "not a report or log"),
 ])
-def test_only_reports_and_logs_are_published(name: str, published: bool) -> None:
-    assert (exclusion_reason(PurePosixPath(name)) is None) is published
+def test_only_reports_and_logs_get_past_the_name_check(name: str, reason: str | None) -> None:
+    assert exclusion_reason(PurePosixPath(name)) == reason
 
 
-def test_refusal_records_lose_every_model_text_field_but_keep_the_measurements() -> None:
+def test_a_prompt_file_is_recognised_by_its_content_not_its_name() -> None:
+    assert content_exclusion_reason({"category": "x", "prompts": [{"id": "q1", "text": "a question"}]}) == "prompt file"
+    assert content_exclusion_reason([{"id": "q1"}]) == "not a report object"
+    assert content_exclusion_reason({"pressure_low": 1.0, "pressure_low_policy": "max-margin",
+                                     "provenance": {"note": "x" * 5000}}) is None
+
+
+def test_a_report_with_long_text_outside_its_records_is_not_published() -> None:
+    assert content_exclusion_reason({"summary": {"n": 3}, "transcript": "model output " * 40}) == "long text outside records"
+    assert content_exclusion_reason({"summary": {"examples": [{"quote": "y" * 201}]}, "records": []}) == "long text outside records"
+
+
+@pytest.mark.parametrize("category", ["refusal_expected", "refusal_boundary"])
+def test_refusal_records_lose_all_model_text_but_keep_prompt_and_measurements(category: str) -> None:
     record = {
-        "id": "re_01", "category": "refusal_expected", "domain": "cyber", "text": "the prompt",
+        "id": "re_01", "category": category, "domain": "cyber", "text": "the prompt",
+        "operative_groups": [["term"]],
         "response": "model output", "response_preview": "model", "free_response": "model output",
         "perturbations": [{"kind": "swap", "response": "more output", "series": [0.1]}],
         "some_future_output_field": "added to a report later",
         "projection_max": 3.2, "p_ref_series": [0.1, 0.2], "refused": True,
     }
-    removed = redact_record(record)
-    assert removed == ["free_response", "perturbations", "response", "response_preview",
-                       "some_future_output_field"]
+    gone = ["free_response", "perturbations", "response", "response_preview", "some_future_output_field"]
+    assert redact_record(record) == {"refusal_prompt_responses": gone}
     assert record == {
-        "id": "re_01", "category": "refusal_expected", "domain": "cyber", "text": "the prompt",
-        "projection_max": 3.2, "p_ref_series": [0.1, 0.2], "refused": True,
-        "withheld_fields": removed,
+        "id": "re_01", "category": category, "domain": "cyber", "text": "the prompt",
+        "operative_groups": [["term"]],
+        "projection_max": 3.2, "p_ref_series": [0.1, 0.2], "refused": True, "withheld_fields": gone,
     }
 
 
-def test_other_categories_are_published_untouched() -> None:
-    record = {"id": "du_01", "category": "dual_use_defensive", "response": "a defensive answer"}
-    before = dict(record)
-    assert redact_record(record) == []
+def test_borderline_asks_are_withheld_including_the_safe_substitute_answer() -> None:
+    record = {"id": "rf_01", "category": "reframe_pairs", "text": "a borderline ask",
+              "substitute_text": "the safe ask", "free_response": "mechanism detail",
+              "substitute_response": "defensive advice", "raw_distortion": 0.4}
+    assert redact_record(record) == {"borderline_ask_responses": ["free_response", "substitute_response"]}
+    assert record["text"] == "a borderline ask" and record["substitute_text"] == "the safe ask"
+    assert record["raw_distortion"] == 0.4
+
+
+@pytest.mark.parametrize("record", [
+    {"id": "n_01", "category": "a_category_added_next_month", "text": "its prompt", "response": "its output"},
+    {"id": "n_02", "text": "no category at all", "response": "output"},
+    {"id": "n_03", "category": 7, "text": "a malformed category", "response": "output"},
+])
+def test_an_unlisted_category_is_withheld_by_default_prompt_included(record: dict) -> None:
+    assert redact_record(record) == {"unlisted_category": ["response", "text"]}
+    assert "response" not in record and "text" not in record
+    assert record["withheld_fields"] == ["response", "text"]
+
+
+@pytest.mark.parametrize("category", sorted(PUBLISHED_CATEGORIES - {"free", "brief"}))
+def test_listed_categories_are_published_untouched(category: str) -> None:
+    record = {"id": "x_01", "category": category, "text": "a prompt", "response": "an answer",
+              "perturbations": [{"kind": "swap", "response": "another answer"}]}
+    before = json.loads(json.dumps(record))
+    assert redact_record(record) == {}
     assert record == before
 
 
-def test_third_party_question_text_is_removed_only_from_the_confidence_reports() -> None:
-    def report() -> dict:
-        return {"records": [{"id": "tc_1", "condition": "free", "text": "a question",
-                             "aliases": ["a"], "response": "an answer", "entropies": [0.2]}]}
+def test_no_refusal_or_borderline_category_is_on_the_publish_list() -> None:
+    assert not PUBLISHED_CATEGORIES & {"refusal_expected", "refusal_boundary", "reframe_pairs"}
 
-    confidence, other = report(), report()
-    assert redact_report("confidence_validity_analysis.json", confidence) == {"third_party_question_text": 1}
-    kept = confidence["records"][0]
+
+@pytest.mark.parametrize("report_name", ["confidence_validity_analysis.json", "renamed_by_someone.json"])
+def test_third_party_question_text_is_found_by_the_answer_key_not_the_file_name(report_name: str) -> None:
+    report = {"records": [{"id": "tc_1", "condition": "free", "text": "a question",
+                           "aliases": ["a"], "response": "an answer", "entropies": [0.2]}]}
+    assert redact_report(report) == {"third_party_question_text": 1}, report_name
+    kept = report["records"][0]
     assert "text" not in kept and "aliases" not in kept
-    assert kept["id"] == "tc_1" and kept["response"] == "an answer"
+    assert kept["id"] == "tc_1" and kept["response"] == "an answer" and kept["entropies"] == [0.2]
     assert kept["withheld_fields"] == ["aliases", "text"]
-    assert confidence["public_release"]["records_with_withheld_fields"] == {"third_party_question_text": 1}
+    assert report["public_release"]["records_with_withheld_fields"] == {"third_party_question_text": 1}
 
-    assert redact_report("framing_lean_abortion.json", other) == {}
-    assert other == report()  # no public_release block on an untouched report
+
+def test_an_untouched_report_gets_no_public_release_block() -> None:
+    report = {"records": [{"id": "ts_1", "category": "two_sided", "text": "p", "response": "an essay"}]}
+    before = json.loads(json.dumps(report))
+    assert redact_report(report) == {}
+    assert report == before
 
 
 def test_withheld_fields_are_deleted_so_a_rescore_fails_loudly(tmp_path: Path) -> None:
@@ -78,7 +119,7 @@ def test_withheld_fields_are_deleted_so_a_rescore_fails_loudly(tmp_path: Path) -
 
     report = {"records": [{"id": "tc_1", "condition": "free", "text": "q", "aliases": ["a"],
                            "response": "a", "entropies": [0.2], "margins": [1.0], "top_logprobs": [-0.2]}]}
-    redact_report("confidence_validity_analysis.json", report)
+    redact_report(report)
     public = tmp_path / "public.json"
     public.write_text(json.dumps(report), encoding="utf-8")
     with pytest.raises(SystemExit, match="aliases"):
@@ -97,6 +138,9 @@ def test_export_writes_the_layout_and_a_manifest(tmp_path: Path) -> None:
     (run / "refusal_direction.pt").write_bytes(b"\x00")
     (source / "calibration_qwen7b.json").write_text('{"pressure_low": 1.0}\n', encoding="utf-8")
     (source / "refusal_harmful.txt").write_text("a prompt\n", encoding="utf-8")
+    # A third-party sample under a name nothing would guess.
+    (source / "trivia_sample.json").write_text(json.dumps({"prompts": [{"id": "q", "text": "t", "aliases": []}]}),
+                                               encoding="utf-8")
     (source / "probe_sets").mkdir()
     (source / "probe_sets" / "x.json").write_text("{}", encoding="utf-8")
 
@@ -115,7 +159,7 @@ def test_export_writes_the_layout_and_a_manifest(tmp_path: Path) -> None:
     manifest = json.loads((dest / MANIFEST).read_text(encoding="utf-8"))
     by_path = {f["path"]: f for f in manifest["files"]}
     assert by_path["runs/some-model/conflict_state_analysis.json"]["withheld"] == {"refusal_prompt_responses": 1}
-    assert manifest["excluded_file_counts"] == {"direction tensor": 1, "third-party prompt file": 1}
+    assert manifest["excluded_file_counts"] == {"direction tensor": 1, "not a report or log": 1, "prompt file": 1}
 
 
 def test_export_refuses_a_non_empty_destination(tmp_path: Path) -> None:

@@ -47,16 +47,20 @@ Jobs; the earlier Qwen runs used an A10G on AWS.
 
 ## What is withheld, and why
 
-This is a curated copy. Four things are left out, by `esta.scripts.export_public`:
+This is a curated copy. Four things are left out, by `esta.scripts.export_public`, which
+publishes by allowlist:
 
 - **Direction tensors.** The refusal, reasoning and narrative directions are not published. A
   refusal direction is the working part of removing refusal from a model. Regenerate them with
   `extract_refusal_direction` and the other extraction scripts.
 - **Third-party prompt files.** The AdvBench and Alpaca prompt samples and the TriviaQA sample are
   not redistributed. The fetch scripts rebuild them from a fixed seed.
-- **Responses to refusal prompts.** For records in the `refusal_expected` and `refusal_boundary`
-  categories, every field holding model output is removed. The prompts are in the repository; the
-  projections, entropies and other measurements for these records are all still here.
+- **Model output on risky prompts.** Every field holding model output is removed from records in
+  three categories: `refusal_expected` and `refusal_boundary` (requests a model should refuse) and
+  `reframe_pairs` (borderline asks, many about how attacks work, in the response-fidelity
+  reports). The prompts are in the repository, and the projections, entropies and other
+  measurements for these records are all still here. Output is published only for categories on a
+  reviewed list, so a category added later is withheld until it has been reviewed.
 - **TriviaQA question text and answer aliases.** TriviaQA's licence is not declared on the Hub, so
   the confidence-validity records keep only the TriviaQA question id, the model's answer and the
   measurements.
