@@ -113,7 +113,7 @@ never in the base `dependencies`.
 Decision-relevant output flows through the SHA-256 hash-chained JSONL audit
 log (`esta.audit.logger`). Do not add a path that produces routable metadata
 while bypassing the audit log. The chain being only locally verifiable is a
-known, documented limitation (external anchoring is deferred to Phase 3) — do
+known, documented limitation (external anchoring was deferred to Phase 3, which is shelved) — do
 not "fix" it with local-only hardening that implies stronger guarantees than
 exist.
 

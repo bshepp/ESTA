@@ -310,6 +310,9 @@ Provenance: the input-distortion concept is carried forward from `behavioral-age
 
 ## Phase 3: Calibration and Federal Integration
 
+> **Status: shelved (2026-12-05).** No work is planned on this phase. The scope below is kept for
+> reference only.
+
 ### Scope
 
 Phase 3 makes the system production-ready for federal use cases. This is mostly engineering and integration work rather than novel research.
@@ -536,7 +539,7 @@ NIST CAISI's evaluation work could include epistemic-state-transparency as a mea
   calibration output as `pressure_low_policy`.
 - **Phase 2 (Conflict + Features)**: Not started — spec'd through component 4
   (response-fidelity / input-distortion detector).
-- **Phase 3 (Federal Integration)**: Not started
+- **Phase 3 (Federal Integration)**: Shelved (2026-12-05); never started
 
 ## Repository Structure (Proposed)
 

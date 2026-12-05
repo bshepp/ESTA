@@ -38,7 +38,7 @@ sources, and exact reproductions for every Phase 1–2 run. Rebuild with `python
 
 SAE-based feature attribution has not been started. The token-confidence block has been checked against answer correctness on 500 TriviaQA questions per model: mean entropy ranks wrong answers above right ones with AUROC 0.78–0.88 for short answers and 0.63–0.78 for free-form ones. That is a ranking signal on trivia only; `calibrated_confidence` is always `null`.
 
-**Phase 3 (Federal Integration)** — Planned. Adds domain calibration, NARA-compliant audit retention, multi-model ensemble.
+**Phase 3 (Federal Integration)** — Shelved as of 2026-12-05; no work is planned. Its scope (domain calibration, NARA-compliant audit retention, multi-model ensemble) stays in the spec for reference.
 
 See [docs/epistemic-transparency-agent (1).md](<docs/epistemic-transparency-agent (1).md>) for the full spec.
 
@@ -346,7 +346,7 @@ Every request is logged to a JSONL file with SHA-256 integrity chaining. Each re
 
 Logs rotate daily and are written to `ESTA_AUDIT_DIR` (default `./audit_logs`). Retention and archival should be configured per your records-management requirements. For federal use, NARA GRS 4.2 covers IT operational records.
 
-**Limitation:** the integrity chain is locally verifiable only. An attacker with write access to the log directory can rewrite the entire chain. For evidentiary use, anchor the chain to an external timestamping service (RFC 3161) or transparency log — deferred to Phase 3.
+**Limitation:** the integrity chain is locally verifiable only. An attacker with write access to the log directory can rewrite the entire chain. For evidentiary use, anchor the chain to an external timestamping service (RFC 3161) or transparency log — not implemented; it was deferred to Phase 3, which is shelved.
 
 ## Why this exists
 

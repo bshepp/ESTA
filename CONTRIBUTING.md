@@ -47,7 +47,7 @@ Unit tests must remain green and runnable without the `[model]` extra installed.
 
 ## What to work on
 
-The full design document is at [`docs/epistemic-transparency-agent (1).md`](<docs/epistemic-transparency-agent (1).md>). Phase 1 is the current focus; Phase 2 (conflict detection, SAE feature attribution) and Phase 3 (federal integration) are tracked but not yet under active development.
+The full design document is at [`docs/epistemic-transparency-agent (1).md`](<docs/epistemic-transparency-agent (1).md>). Phase 1 is served and Phase 2 (conflict detection, SAE feature attribution) is in progress as offline research — see the README for current status. Phase 3 (federal integration) is shelved.
 
 Good first contributions:
 - Improving validation prompt sets in `data/validation_cases/`

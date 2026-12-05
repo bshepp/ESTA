@@ -7,7 +7,7 @@ Tampering with any record breaks the chain and is detectable on review with
 LIMITATION: the chain is only locally verifiable. A determined attacker with
 write access to the log directory can rewrite the entire chain. For evidentiary
 use, anchor the chain to an external timestamping service (RFC 3161) or
-transparency log. Deferred to Phase 3.
+transparency log. Deferred to Phase 3, which is shelved.
 """
 
 from __future__ import annotations

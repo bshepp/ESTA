@@ -86,7 +86,8 @@ with the record also written to the audit log.
   there too, or that test fails.
 - **Audit integrity.** `audit/logger.py` hash-chains JSONL records (SHA-256, daily rotation,
   `verify_chain()`). The chain is *locally verifiable only* — this is a documented limitation, not
-  a bug to "fix" by adding local-only hardening; external anchoring is deferred to Phase 3.
+  a bug to "fix" by adding local-only hardening; external anchoring was deferred to Phase 3
+  (Federal Integration), which is shelved as of 2026-12-05.
 - **No false precision.** Default thresholds in `confidence/metrics.py` and `probes/thresholds.py`
   are deliberate placeholders. When the refusal probe is absent, `safety_pressure` returns the
   explicit stub (`calibrated_pressure="uncalibrated"`, `probe_version="not_loaded"`); uncalibrated
