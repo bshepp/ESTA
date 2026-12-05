@@ -298,13 +298,16 @@ Provenance: the input-distortion concept is carried forward from `behavioral-age
 
 ### Phase 2 Deliverables
 
-- [ ] Conflict-state probe with documented training procedure and validation set
-- [ ] SAE integration via Goodfire SDK or local SAE Lens deployment
-- [ ] Performed-uncertainty detector
-- [ ] Response-fidelity / input-distortion detector (anchored to refusal/conflict signal)
-- [ ] Extended schema with versioning
-- [ ] Validation report on test cases including known constraint regions
-- [ ] Documentation of probe limitations and failure modes
+Status as of 2026-12-05. "Built" means built and measured as an offline research capability;
+nothing here has entered the served schema. Results are in the research record (`docs/site/`).
+
+- [x] Conflict-state probe with documented training procedure and validation set (built; structured negative)
+- [ ] SAE integration via Goodfire SDK or local SAE Lens deployment (not started)
+- [x] Performed-uncertainty detector (built; measured negative)
+- [x] Response-fidelity / input-distortion detector (anchored to refusal/conflict signal) (built; convergence check needs a v2)
+- [ ] Extended schema with versioning (not started; `SCHEMA_VERSION` is still 0.1.1)
+- [x] Validation report on test cases including known constraint regions (the research record)
+- [ ] Documentation of probe limitations and failure modes (per-page in the research record; no consolidated document)
 
 ---
 
@@ -455,9 +458,9 @@ These are unsolved at project start. The implementation should make progress whe
 
 5. **Black-box signals anchored to mechanism.** The response-fidelity detector is a surface-text heuristic deliberately subordinated to a mechanistic anchor (it is only reported when input-distortion co-occurs with a refusal/conflict signal). Is conditioning a cheap black-box behavioral score on a white-box probe a sound general pattern for admitting low-cost signals without reintroducing false precision, or does the anchored signal inherit the weaknesses of both inputs? What is the right formal treatment of the combination — product, hard gate, or learned combiner — and how should it be calibrated and validated independently of its constituents?
 
-5. **Causal validity.** The probes detect correlations between activation states and behaviors. Are those correlations causal? Activation patching experiments can address this for specific cases but not at scale.
+6. **Causal validity.** The probes detect correlations between activation states and behaviors. Are those correlations causal? Activation patching experiments can address this for specific cases but not at scale.
 
-6. **User interpretation.** How do non-technical users interpret epistemic state metadata? Does it improve their decision-making or just add noise? UX research is needed.
+7. **User interpretation.** How do non-technical users interpret epistemic state metadata? Does it improve their decision-making or just add noise? UX research is needed.
 
 ---
 

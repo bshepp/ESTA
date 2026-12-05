@@ -42,6 +42,8 @@ tensors, third-party prompt samples, or model responses to refusal prompts).
 
 SAE-based feature attribution has not been started. The token-confidence block has been checked against answer correctness on 500 TriviaQA questions per model: mean entropy ranks wrong answers above right ones with AUROC 0.78–0.88 for short answers and 0.63–0.78 for free-form ones. That is a ranking signal on trivia only; `calibrated_confidence` is always `null`.
 
+**Proposed, not started:** an [information-removal ladder](docs/superpowers/specs/2026-12-05-information-removal-ladder-proposal.md) — the same question asked with the facts its answer depends on removed one step at a time, against a control matched on length, to test whether the confidence block moves within a question and not only across questions.
+
 **Phase 3 (Federal Integration)** — Shelved as of 2026-12-05; no work is planned. Its scope (domain calibration, NARA-compliant audit retention, multi-model ensemble) stays in the spec for reference.
 
 See [docs/epistemic-transparency-agent.md](docs/epistemic-transparency-agent.md) for the full spec.

@@ -60,11 +60,10 @@ your project's value is intervention, integration means contributing the
 
 - **License: Apache-2.0.** Incoming code must be license-compatible. Code under
   a copyleft or otherwise incompatible license cannot be absorbed under Model A.
-- **The repository is currently private and pre-public.** It will be made
-  public later. Do not introduce anything that would have to be removed or
-  rewritten before a public release (secrets, proprietary data, vendored code
-  with unclear provenance, internal-only references). Treat every change as if
-  it will be public.
+- **The repository is public.** Do not introduce anything that cannot be
+  published (secrets, proprietary data, vendored code with unclear provenance,
+  internal-only references). Run data goes public only through
+  `esta.scripts.export_public`.
 - **DCO sign-off is mandatory.** Every commit needs a `Signed-off-by` trailer:
   `git commit -s`. See [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 - **Do not commit model weights, refusal-direction tensors, or calibration

@@ -56,7 +56,7 @@ The single most important structural fact. CI and the default `pytest` run insta
 and torch is quarantined behind the inference layer:
 
 - **Torch-free (must stay importable without torch):** `esta.extraction`, `esta.calibration`, `esta.confidence.metrics`,
-  `esta.probes.thresholds`, `esta.schema.*`, `esta.audit.logger`, `esta.hedging`, `esta.fidelity`, `esta.conflict`, `esta.oscillation`, and everything except
+  `esta.probes.thresholds`, `esta.schema.*`, `esta.audit.logger`, `esta.hedging`, `esta.fidelity`, `esta.conflict`, `esta.lean`, `esta.oscillation`, and everything except
   the model-run function in `esta.scripts.calibrate`, `esta.scripts.analyze_dual_use`, `esta.scripts.analyze_performed_uncertainty`,
   `esta.scripts.analyze_response_fidelity`, `esta.scripts.analyze_conflict_state`, `esta.scripts.analyze_framing_conflict`, and `esta.scripts.analyze_confidence_validity` (each imports torch *inside* the function that runs the
   model — `main()`, or `_generate_records()` in the analyze_performed_uncertainty, analyze_response_fidelity, analyze_conflict_state, analyze_framing_conflict, and analyze_confidence_validity scripts —

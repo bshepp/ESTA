@@ -21,8 +21,8 @@ A Contributor License Agreement may be required for substantive contributions on
 ## Development setup
 
 ```bash
-git clone https://github.com/YOUR_ORG/esta.git
-cd esta
+git clone https://github.com/bshepp/ESTA.git
+cd ESTA
 python -m venv .venv
 source .venv/Scripts/activate     # Linux/macOS: source .venv/bin/activate
 pip install -e .[dev]
