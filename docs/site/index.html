@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ESTA — research record</title><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html" class="current">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
+<nav><a href="index.html" class="current">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
 <main>
 <h1>ESTA — research record</h1>
 <p><strong>Question:</strong> can the internal state under which an open-weights LLM generates a response be
 measured and exposed alongside the response — token confidence, safety pressure, performed
 uncertainty, response fidelity, and internal conflict — without blocking, filtering, or changing
 the response?</p>
-<p><strong>Status (2026-10-02):</strong> Phase 1 is served (<code>SCHEMA_VERSION 0.1.1</code>: token confidence,
+<p><strong>Status (2026-11-10):</strong> Phase 1 is served (<code>SCHEMA_VERSION 0.1.1</code>: token confidence,
 refusal-direction projection, provenance, a hash-chained audit log). The Phase 2 detectors below are
 <strong>offline research capabilities</strong>; none has graduated into the served <code>epistemic_state</code> block.
-Every result is on <strong>Qwen 2.5 7B Instruct</strong>, residual layer 14, greedy decoding, with thresholds
-placed from control classes — never invented.</p>
+The primary model is <strong>Qwen 2.5 7B Instruct</strong>, residual layer 14, greedy decoding, with thresholds
+placed from control classes — never invented. Since 2026-11-10 the suite has also run on Llama 3.1 8B,
+Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth).</p>
 <table>
 <thead>
 <tr>
@@ -43,8 +44,18 @@ placed from control classes — never invented.</p>
 </tr>
 <tr>
 <td><a href="framing-conflict.html">Framing conflict (two narratives)</a></td>
-<td>v1b collinear (cos 0.987) → v1b.1 swap-flip discriminates</td>
-<td>two-sided answers flip their framing lean under side-order swap 6/8; one-sided 0/16; the internal balance/oscillation signals do not track it</td>
+<td>v1b collinear (cos 0.987) → v1b.1 swap-flip discriminates on one topic; does not generalize as a discriminator</td>
+<td>Israel-Palestine on Qwen: two-sided answers flip 6/8, one-sided torn 0/16. On abortion and gun control one-sided answers are flagged as often as two-sided ones (11/16, 13/16)</td>
+</tr>
+<tr>
+<td><a href="confidence-validity.html">Confidence validity</a></td>
+<td>served entropy metrics rank wrong above right; not calibrated</td>
+<td>mean entropy AUROC 0.78–0.88 for short TriviaQA answers and 0.63–0.78 for free-form ones, on four models; <code>calibrated_confidence</code> stays <code>null</code></td>
+</tr>
+<tr>
+<td><a href="cross-model.html">Other models</a></td>
+<td>refusal probe and the negatives replicate; framing is model- and topic-dependent</td>
+<td>refused-vs-defensive AUC 1.00 and 38/38 dual-use pairs on Llama, Mistral and Phi; framing contrast clean on Mistral, partial on Llama</td>
 </tr>
 </tbody>
 </table>
@@ -55,5 +66,5 @@ topics.</p>
 <a href="reproductions.html">reproductions.html</a>. Design documents for every line of work live in
 <a href="../superpowers/specs/"><code>docs/superpowers/specs/</code></a> and are the authoritative record; this site summarizes them.</p>
 </main>
-<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
+<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
 </body></html>

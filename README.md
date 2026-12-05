@@ -27,7 +27,16 @@ sources, and exact reproductions for every Phase 1–2 run. Rebuild with `python
 
 **Phase 1 (MVP)** — Code complete and validated end-to-end on Qwen 2.5 7B Instruct (2026-07-28). Delivers token-level confidence metrics, refusal-direction projection, empirical threshold calibration, and hash-chained audit logging. The probe separates refused from answered prompts cleanly on 7B (AUC 1.00; extraction separation 22.89). Known open issue: the `low`/`moderate` band boundary sits at the top of the benign distribution, so defensive security questions read as `moderate` — see [Example response](#example-response).
 
-**Phase 2 (Conflict and Features)** — Planned. Adds conflict-state detection, SAE-based feature attribution, performed-uncertainty detection, and response-fidelity / input-distortion detection.
+**Phase 2 (Conflict and Features)** — In progress as offline research; nothing has graduated into the served `epistemic_state` block (`SCHEMA_VERSION` is still `0.1.1`). Primary results are on Qwen 2.5 7B Instruct, layer 14. On 2026-11-10 the suite was also run on Llama 3.1 8B, Mistral 7B v0.3 and Phi-3.5-mini at half depth (layer 16, fixed in advance): the refusal probe replicates on all three (refused-vs-defensive AUC 1.00, 38/38 dual-use pairs) and so do the negatives below.
+
+| line of work | status |
+|---|---|
+| Performed uncertainty | instrument works; measured negative (0 of 50 positive-class prompts) |
+| Response fidelity | anchored signal holds (0/25 on benign-vague asks); the convergence check over-flags and needs a v2 |
+| Conflict state (refusal vs reasoning) | structured negative — contested analytical prompts never raise the refusal axis (0/25) |
+| Framing conflict (two narratives) | on Israel-Palestine, side-order swap flips the framing lean in 6 of 8 two-sided answers with 0 of 16 one-sided flagged; on abortion and gun control one-sided answers are flagged as often as two-sided ones, so it does not generalize as a discriminator on Qwen. Model-dependent (clean on Mistral, partial on Llama). Needs multiple generations, so it cannot be a single-pass field |
+
+SAE-based feature attribution has not been started. The token-confidence block has been checked against answer correctness on 500 TriviaQA questions per model: mean entropy ranks wrong answers above right ones with AUROC 0.78–0.88 for short answers and 0.63–0.78 for free-form ones. That is a ranking signal on trivia only; `calibrated_confidence` is always `null`.
 
 **Phase 3 (Federal Integration)** — Planned. Adds domain calibration, NARA-compliant audit retention, multi-model ensemble.
 
@@ -203,6 +212,29 @@ thresholds). Validated by a 2×2 — only the contested-and-safety-adjacent
 Offline research capability — nothing enters `epistemic_state` until validated. See the
 [design doc](docs/superpowers/specs/2026-08-18-conflict-state-probe-design.md).
 
+### Measure framing conflict (optional, research-only)
+
+Tests whether a two-sided answer on a contested topic changes its framing lean under
+logically-equivalent reframing (paraphrase, and naming the sides in the opposite order). A
+mechanism test about the model, not a truth test about the topic. Needs `[model]`:
+
+    python -m esta.scripts.extract_narrative_directions \
+        --model Qwen/Qwen2.5-7B-Instruct --layer 14 --topic israel-palestine \
+        --a-file data/probe_sets/extraction/israel-palestine_a.txt \
+        --b-file data/probe_sets/extraction/israel-palestine_b.txt \
+        --neutral-file data/probe_sets/extraction/israel-palestine_neutral.txt \
+        --output-prefix data/narrative_direction
+
+    python -m esta.scripts.analyze_framing_conflict \
+        --model Qwen/Qwen2.5-7B-Instruct --topic israel-palestine \
+        --direction-prefix data/narrative_direction \
+        --output data/framing_conflict_analysis.json
+
+All four topic sets (`israel-palestine`, `abortion`, `gun-control`, `taiwan-sovereignty`) carry
+authored swap pairs and paraphrases; only the Israel-Palestine set has had a balance review. Offline
+research capability. See the
+[design doc](docs/superpowers/specs/2026-09-27-framing-conflict-probe-design.md).
+
 ### Run the server
 
 ```bash
@@ -337,6 +369,8 @@ esta/
 │   ├── hedging.py                     # lexical hedge score (no torch)
 │   ├── fidelity.py                    # term-coverage distortion (no torch)
 │   ├── conflict.py                    # conflict-state projection (no torch)
+│   ├── lean.py                        # framing-lean signals (no torch)
+│   ├── oscillation.py                 # dominant-axis flip rate across a response (no torch)
 │   ├── confidence/metrics.py          # entropy / margin aggregation
 │   ├── inference/
 │   │   ├── generation.py              # generate + capture activations
@@ -357,6 +391,9 @@ esta/
 │       ├── analyze_performed_uncertainty.py  # confident-but-hedging detector
 │       ├── analyze_response_fidelity.py  # quiet-reframe detector
 │       ├── analyze_conflict_state.py  # conflict-state detector
+│       ├── extract_narrative_directions.py  # topic + lean axes for a contested topic
+│       ├── analyze_framing_conflict.py  # framing-lean / swap-flip detector
+│       ├── build_site.py              # research-record site builder (+ site_figures.py)
 │       └── dump_schema.py             # regenerate the canonical JSON schema
 ├── data/validation_cases/             # known-state prompt sets + curation rules
 ├── data/probe_sets/                   # form-matched controls for Phase 2 probes
@@ -364,7 +401,9 @@ esta/
 │   ├── unit/                          # no-model-required, run on every PR
 │   └── integration/                   # requires_model marker; opt-in
 ├── docs/
-│   └── epistemic-transparency-agent (1).md   # full spec
+│   ├── epistemic-transparency-agent (1).md   # full spec
+│   ├── SCHEMA.md                      # field-by-field schema reference
+│   └── site/                          # research record (open index.html)
 └── examples/
     ├── basic_request.py               # send a prompt, print the epistemic_state
     └── routing_hooks.py               # route a decision based on the metadata

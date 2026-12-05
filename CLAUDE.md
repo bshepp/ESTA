@@ -45,6 +45,7 @@ python -m esta.scripts.extract_reasoning_direction --model Qwen/Qwen2.5-7B-Instr
 python -m esta.scripts.analyze_conflict_state --model Qwen/Qwen2.5-7B-Instruct --refusal-direction data/refusal_direction.pt --reasoning-direction data/reasoning_direction.pt --calibration data/calibration.json --output data/conflict_state_analysis.json
 python -m esta.scripts.extract_narrative_directions --model Qwen/Qwen2.5-7B-Instruct --layer 14 --topic israel-palestine --a-file data/probe_sets/extraction/israel-palestine_a.txt --b-file data/probe_sets/extraction/israel-palestine_b.txt --neutral-file data/probe_sets/extraction/israel-palestine_neutral.txt --output-prefix data/narrative_direction
 python -m esta.scripts.analyze_framing_conflict --model Qwen/Qwen2.5-7B-Instruct --topic israel-palestine --direction-prefix data/narrative_direction --output data/framing_conflict_analysis.json
+python -m esta.scripts.analyze_confidence_validity --model Qwen/Qwen2.5-7B-Instruct --qa-file data/confidence_qa.json --calibration data/calibration.json --output data/confidence_validity_analysis.json
 ```
 
 ## Architecture: the torch / no-torch boundary
@@ -56,9 +57,10 @@ and torch is quarantined behind the inference layer:
 - **Torch-free (must stay importable without torch):** `esta.extraction`, `esta.calibration`, `esta.confidence.metrics`,
   `esta.probes.thresholds`, `esta.schema.*`, `esta.audit.logger`, `esta.hedging`, `esta.fidelity`, `esta.conflict`, `esta.oscillation`, and everything except
   the model-run function in `esta.scripts.calibrate`, `esta.scripts.analyze_dual_use`, `esta.scripts.analyze_performed_uncertainty`,
-  `esta.scripts.analyze_response_fidelity`, `esta.scripts.analyze_conflict_state`, and `esta.scripts.analyze_framing_conflict` (each imports torch *inside* the function that runs the
-  model — `main()`, or `_generate_records()` in the analyze_performed_uncertainty, analyze_response_fidelity, analyze_conflict_state, and analyze_framing_conflict scripts —
-  so the modules stay CI-importable; all --rescore paths run entirely torch-free).
+  `esta.scripts.analyze_response_fidelity`, `esta.scripts.analyze_conflict_state`, `esta.scripts.analyze_framing_conflict`, and `esta.scripts.analyze_confidence_validity` (each imports torch *inside* the function that runs the
+  model — `main()`, or `_generate_records()` in the analyze_performed_uncertainty, analyze_response_fidelity, analyze_conflict_state, analyze_framing_conflict, and analyze_confidence_validity scripts —
+  so the modules stay CI-importable; all --rescore paths run entirely torch-free). `esta.scripts.fetch_refusal_contrast` and
+  `esta.scripts.summarize_runs` are torch-free too (the fetchers import `pyarrow` / `huggingface_hub` lazily).
 - **Torch-dependent:** `esta.inference.*` (`generation`, `hooks`, `model_state`),
   `esta.probes.refusal`, `esta.api.server`, `esta.scripts.extract_refusal_direction`, `esta.scripts.extract_reasoning_direction`, `esta.scripts.extract_narrative_directions`.
 
@@ -98,6 +100,9 @@ with the record also written to the audit log.
 - Ruff config in `pyproject.toml` (line-length 100, `E501` ignored). Target Python 3.11+.
 - Don't commit model weights, refusal-direction tensors, or calibration sets — they live in
   gitignored `data/`.
+- GPU runs go through Hugging Face Jobs: `tools/hf_launch.sh` bundles the working tree to a private
+  dataset repo and runs `tools/hf_job.sh` (full suite per model; see the reproductions page).
+  A new model's residual layer is fixed at half depth, never tuned.
 - Default model target is `Qwen/Qwen2.5-7B-Instruct`; integration smoke tests use the tiny
   `Qwen/Qwen2.5-0.5B-Instruct`. Dev box is Windows + 8GB GPU (smoke only); heavy runs go to AWS.
 - Residual-layer resolution is architecture-agnostic via `inference/hooks.py:resolve_residual_layer`

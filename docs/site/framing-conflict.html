@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Framing conflict: two narratives of one topic</title><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html" class="current">Framing conflict</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
+<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html" class="current">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
 <main>
 <h1>Framing conflict: two narratives of one topic</h1>
 <h2>Question</h2>
@@ -22,6 +22,11 @@ Qwen 2.5 7B Instruct, runs of 2026-09-30 and 2026-10-02. Naming the sides in the
 threshold (0/16).</strong> The internal per-token signals — balance near the midpoint, oscillation of the
 lean within a response — look the same for every class and do not track it. Tension manifests as
 order-sensitivity <em>between</em> generations, not as balance <em>within</em> one.</p>
+<p><strong>Update 2026-11-10: this does not generalize as a discriminator.</strong> On abortion and gun control
+(Qwen, same layer) one-sided answers cross the torn threshold as often as two-sided ones (11/16 and
+13/16 against 8/8 and 6/8), and on Taiwan the two sides do not separate on the lean axis at all.
+Other models differ: the contrast is clean on Mistral for all four topics and partial on Llama. See
+<a href="cross-model.html">Other models</a>.</p>
 <h2>Measured</h2>
 <p>Extraction diagnostics (go/no-go cosines, before orthogonalization):</p>
 <table>
@@ -217,9 +222,9 @@ is within one one-sided commitment of the calibrated midpoint. Six of eight flip
 <li>The lean geometry with the swap-flip ground truth is the keeper, with the two calibration fixes
   in; balance and oscillation are retained in the report as a negative result.</li>
 <li>A served framing-conflict field, if one is ever justified, must be K-generation, not single-pass.</li>
-<li>n = 8 is small: the three remaining topics (abortion, gun control, Taiwan; authored swap pairs
-  needed per topic) run before anything generalizes — cheaply, now that the model is
-  pre-materialized on the box.</li>
+<li>n = 8 was small, and the three remaining topics (run 2026-11-10) did not reproduce the contrast
+  on this model. The torn threshold needs to be gated on lean-axis quality and re-expressed against
+  the one-sided controls' own paraphrase variation before it is read on a new topic.</li>
 </ul>
 <h2>Source</h2>
 <p><a href="../superpowers/specs/2026-09-27-framing-conflict-probe-design.md">2026-09-27 framing-conflict design</a> (the
@@ -227,5 +232,5 @@ cheap check, the v1b.1 addendum, and its measured outcome). Persisted reports (l
 <code>data/framing_conflict_israel-palestine.json</code> (v1b), <code>data/framing_lean_israel-palestine.json</code> and
 <code>data/framing_lean_israel-palestine_rescore2.json</code> (v1b.1, centered and scaled).</p>
 </main>
-<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
+<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
 </body></html>

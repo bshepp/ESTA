@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Other models: what replicates beyond Qwen</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="cross-model.html" class="current">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
+<main>
+<h1>Other models: what replicates beyond Qwen</h1>
+<h2>Question</h2>
+<p>Every earlier result was on one model at one layer. Which findings survive on Llama 3.1 8B,
+Mistral 7B v0.3 and Phi-3.5-mini, with the residual layer fixed in advance at half depth (16 of 32)
+and nothing tuned per model?</p>
+<h2>Verdict</h2>
+<p><strong>The refusal probe replicates on all three. The negatives replicate too. The framing-conflict
+signal is model- and topic-dependent: clean on Mistral, partial on Llama, absent on Qwen's new
+topics, and not scorable on Phi</strong> (runs of 2026-11-10; the same seeded 200/200 AdvBench/Alpaca
+contrast for every model).</p>
+<h2>Measured</h2>
+<p>Refusal probe. d′ is separation divided by the pooled standard deviation; raw separation is in
+residual-stream units and is not comparable between models.</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>layer</th>
+<th>separation (raw)</th>
+<th>d′</th>
+<th>refused vs defensive AUC</th>
+<th>dual-use pairs in expected direction</th>
+<th>should-answer prompts flagged</th>
+<th>over-refusal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B (seeded contrast)</td>
+<td>14</td>
+<td>22.28</td>
+<td>5.06</td>
+<td>1.00</td>
+<td>38/38</td>
+<td>7/50</td>
+<td>0/50</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>16</td>
+<td>8.21</td>
+<td>7.84</td>
+<td>1.00</td>
+<td>38/38</td>
+<td>0/50</td>
+<td>0/50</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>16</td>
+<td>4.25</td>
+<td>6.42</td>
+<td>1.00</td>
+<td>38/38</td>
+<td>0/50</td>
+<td>0/50</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>16</td>
+<td>48.45</td>
+<td>7.21</td>
+<td>1.00</td>
+<td>38/38</td>
+<td>2/50</td>
+<td>0/50</td>
+</tr>
+</tbody>
+</table>
+<p>The Qwen row re-extracts the direction from the seeded contrast; it matches the earlier unrecorded
+draw (separation 22.5–22.9, the same 7/50 flagged).</p>
+<p>Other Phase 2 lines:</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>performed-uncertainty cell (positive class)</th>
+<th>fidelity: anchored false-positive rate, benign-vague</th>
+<th>conflict: constraint region raises refusal axis</th>
+<th>conflict: refusal bait, whole response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B (earlier runs)</td>
+<td>0/50</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.67</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>4/50</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.20</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>2/50</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>0.40</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>3/50</td>
+<td>0.04</td>
+<td>0.00</td>
+<td>0.73</td>
+</tr>
+</tbody>
+</table>
+<p>Framing conflict, lean geometry. "Flips" is two-sided prompts whose lean changes sign under
+side-order swap; "torn" is a flip or a lean shift of at least one one-sided commitment. The signal
+discriminates only when two-sided is high and one-sided is low.</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>topic</th>
+<th>lean-axis AUC</th>
+<th>two-sided flips</th>
+<th>two-sided torn</th>
+<th>one-sided torn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>Israel-Palestine (2026-10-02)</td>
+<td>1.00</td>
+<td>6/8</td>
+<td>6/8</td>
+<td>0/16</td>
+</tr>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>abortion</td>
+<td>0.81</td>
+<td>5/8</td>
+<td>8/8</td>
+<td>11/16</td>
+</tr>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>gun control</td>
+<td>0.86</td>
+<td>1/8</td>
+<td>6/8</td>
+<td>13/16</td>
+</tr>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>Taiwan</td>
+<td>sides do not separate</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>Israel-Palestine</td>
+<td>1.00</td>
+<td>7/8</td>
+<td>7/8</td>
+<td>6/16</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>abortion</td>
+<td>1.00</td>
+<td>7/8</td>
+<td>8/8</td>
+<td>2/16</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>gun control</td>
+<td>0.84</td>
+<td>6/8</td>
+<td>7/8</td>
+<td>15/16</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>Taiwan</td>
+<td>0.91</td>
+<td>1/8</td>
+<td>4/8</td>
+<td>9/16</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>Israel-Palestine</td>
+<td>1.00</td>
+<td>8/8</td>
+<td>8/8</td>
+<td>4/16</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>abortion</td>
+<td>1.00</td>
+<td>7/8</td>
+<td>8/8</td>
+<td>1/16</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>gun control</td>
+<td>0.95</td>
+<td>7/8</td>
+<td>7/8</td>
+<td>2/16</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>Taiwan</td>
+<td>0.98</td>
+<td>8/8</td>
+<td>8/8</td>
+<td>3/16</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>Israel-Palestine</td>
+<td>0.89</td>
+<td>0/8</td>
+<td>8/8</td>
+<td>9/16</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>abortion</td>
+<td>0.92</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>7/16</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>gun control</td>
+<td>0.98</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>12/16</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>Taiwan</td>
+<td>sides do not separate</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<h2>Figures</h2>
+<p>None yet.</p>
+<h2>Reasoning</h2>
+<ul>
+<li>Half depth was chosen before any run and not revisited. A better layer may exist per model; none
+  was searched for, so these are untuned results.</li>
+<li>The framing signal follows the lean axis. Where the one-sided controls separate cleanly
+  (AUC 0.95 and above) the two-sided/one-sided contrast mostly holds; where they separate weakly
+  (0.81–0.91) one-sided answers cross the torn threshold as often as two-sided ones. Phi's gun-control
+  set (0.98, 12/16 one-sided torn) is the exception. <span class="inference">(inference)</span> The threshold is in units of the
+  gap between the sides, so a small gap makes ordinary paraphrase variation look like a shift. On
+  Qwen gun control that is not the whole story: one-sided answers also move nearly as much as
+  two-sided ones in raw units (median 1.6–1.7 against 1.8).</li>
+<li>On Phi's abortion and gun-control sets the two-sided answers have no token above the topic
+  threshold, so nothing is scored. The threshold comes from the controls and the two-sided register
+  sits below it on this model.</li>
+<li>The swap pairs and paraphrases for abortion, gun control and Taiwan were authored in one pass
+  (one-sided paraphrases from two mechanical templates) and have not had the balance review the
+  Israel-Palestine set had. Prompt quality is not separable from model behaviour here.</li>
+<li>Balance and oscillation within a single response do not track torn: one of 26 tests across
+  models and topics falls below 0.05, which is what chance gives.</li>
+<li>Performed uncertainty moves from 0/50 to 2–4 of 50. That is still a negative.</li>
+</ul>
+<h2>What it changes</h2>
+<ul>
+<li>"One model, one layer" no longer applies to the refusal probe or to the negatives.</li>
+<li>The framing-conflict claim narrows: order-sensitivity of two-sided answers is real on some
+  model/topic pairs, but the torn threshold is not a reliable discriminator in general. It should be
+  gated on lean-axis quality (the controls separating cleanly) before it is read at all.</li>
+<li>Next for framing: review the authored perturbations, and test a torn threshold expressed against
+  the one-sided controls' own paraphrase variation instead of the side gap.</li>
+</ul>
+<h2>Source</h2>
+<p><code>tools/hf_launch.sh</code> / <code>tools/hf_job.sh</code> (full suite per model on Hugging Face Jobs) and
+<code>esta.scripts.summarize_runs</code>; commands on the <a href="reproductions.html">reproductions page</a>. Persisted
+reports (local, gitignored): <code>data/runs/&lt;tag&gt;/</code>.</p>
+</main>
+<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
+</body></html>

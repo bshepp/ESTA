@@ -30,6 +30,7 @@ EXEMPT = {"index", "sources", "reproductions"}
 NAV = (("index", "Overview"), ("refusal-probe", "Refusal probe"),
        ("performed-uncertainty", "Performed uncertainty"), ("response-fidelity", "Response fidelity"),
        ("conflict-state", "Conflict state"), ("framing-conflict", "Framing conflict"),
+       ("confidence-validity", "Confidence validity"), ("cross-model", "Other models"),
        ("sources", "Sources"), ("reproductions", "Reproductions"))
 
 _H2 = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
@@ -110,7 +111,7 @@ def _chrome(title: str, body_html: str, current: str) -> str:
             f"<title>{title}</title>"
             '<link rel="stylesheet" href="style.css"></head><body>\n'
             f"<nav>{nav}</nav>\n<main>\n{body_html}\n</main>\n"
-            "<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct; SCHEMA_VERSION 0.1.1 -- "
+            "<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- "
             "the Phase 1 refusal probe is the only served signal; nothing else here is a served capability."
             "</footer>\n</body></html>\n")
 

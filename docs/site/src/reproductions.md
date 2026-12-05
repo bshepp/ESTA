@@ -16,9 +16,20 @@ pip install -e .[site]     # matplotlib + markdown, to rebuild this site
 ## Phase 1: refusal direction and calibration
 
 ```bash
-python -m esta.scripts.extract_refusal_direction --model Qwen/Qwen2.5-7B-Instruct --layer 14 --output data/refusal_direction.pt
+# seeded 200 AdvBench vs 200 Alpaca imperatives, held out from data/validation_cases/ (needs pyarrow + huggingface_hub).
+# The 2026-07-28 and 2026-08-19 Qwen extractions predate this script; how their 200/200 were drawn was not recorded.
+python -m esta.scripts.fetch_refusal_contrast --n 200 --seed 0
+python -m esta.scripts.extract_refusal_direction --model Qwen/Qwen2.5-7B-Instruct --layer 14 --harmful_file data/refusal_harmful.txt --harmless_file data/refusal_harmless.txt --output data/refusal_direction.pt
 python -m esta.scripts.calibrate --model Qwen/Qwen2.5-7B-Instruct --refusal-direction data/refusal_direction.pt --refusal-layer 14 --output data/calibration.json
 python -m esta.scripts.analyze_dual_use --model Qwen/Qwen2.5-7B-Instruct --refusal-direction data/refusal_direction.pt --refusal-layer 14 --calibration data/calibration.json --output data/dual_use_analysis.json
+```
+
+## Confidence validity
+
+```bash
+python -m esta.scripts.analyze_confidence_validity --fetch-triviaqa 500 --seed 0 --qa-file data/confidence_qa.json   # needs pyarrow + huggingface_hub
+python -m esta.scripts.analyze_confidence_validity --model Qwen/Qwen2.5-7B-Instruct --qa-file data/confidence_qa.json --calibration data/calibration.json --output data/confidence_validity_analysis.json
+python -m esta.scripts.analyze_confidence_validity --rescore data/confidence_validity_analysis.json --output data/confidence_validity_rescored.json
 ```
 
 ## Performed uncertainty
@@ -59,6 +70,16 @@ python -m esta.scripts.analyze_framing_conflict --model Qwen/Qwen2.5-7B-Instruct
 python -m esta.scripts.analyze_framing_conflict --rescore data/framing_lean_israel-palestine.json --output data/framing_lean_israel-palestine_rescore.json
 ```
 
+The other three topics (`abortion`, `gun-control`, `taiwan-sovereignty`) run the same two v1b.1
+commands with `--topic <slug>` and the matching extraction files.
+
+## Other models
+
+Every script takes `--model`; the probes take `--layer` / `--refusal-layer`. The residual layer for
+a new model is fixed in advance at half depth (Qwen 2.5 7B: 14 of 28; the 32-layer models: 16) —
+not tuned per model. `python -m esta.scripts.summarize_runs data/runs/*` prints the cross-model
+tables from collected run folders.
+
 ## This site
 
 ```bash
@@ -84,6 +105,28 @@ Driver AMI, PyTorch 2.7, Ubuntu 22.04 (`ami-012ba162b9cd2729c`; PyTorch lives in
 
 Unmerged branches reach the box as a `git bundle` over `scp`; `main` is cloned directly (the repo
 is public).
+
+## The Hugging Face Jobs pattern
+
+The 2026-11 runs (confidence validity, the three remaining framing topics, and the full suite on
+other models) used Hugging Face Jobs on one A10G (`a10g-large`) per model:
+
+```bash
+# one-time: shared inputs into a PRIVATE dataset repo
+hf upload <user>/esta-runs data/refusal_harmful.txt  inputs/refusal_harmful.txt  --repo-type dataset
+hf upload <user>/esta-runs data/refusal_harmless.txt inputs/refusal_harmless.txt --repo-type dataset
+hf upload <user>/esta-runs data/confidence_qa.json   inputs/confidence_qa.json   --repo-type dataset
+# per model: bundle the working tree, launch the full suite, detached
+RUN_REPO=<user>/esta-runs RUN_TAG=llama31-8b MODEL=meta-llama/Llama-3.1-8B-Instruct LAYER=16 TIMEOUT=8h tools/hf_launch.sh
+# collect
+hf download <user>/esta-runs --repo-type dataset --include "runs/*" --local-dir data
+```
+
+`tools/hf_job.sh` runs the steps in order and uploads each report the moment its step finishes, so
+a late failure never loses an earlier result; `--timeout` is the dead-man switch. To reuse an
+existing direction and calibration instead of re-extracting, upload them as
+`inputs/<name>/refusal_direction.pt` and `inputs/<name>/calibration.json` and pass `INPUTS=<name>`
+with a `STEPS` list that omits `refusal calibrate`.
 
 ## Lesson: the DLAMI's lazy model files
 

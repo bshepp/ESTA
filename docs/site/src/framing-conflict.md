@@ -22,6 +22,12 @@ threshold (0/16).** The internal per-token signals — balance near the midpoint
 lean within a response — look the same for every class and do not track it. Tension manifests as
 order-sensitivity *between* generations, not as balance *within* one.
 
+**Update 2026-11-10: this does not generalize as a discriminator.** On abortion and gun control
+(Qwen, same layer) one-sided answers cross the torn threshold as often as two-sided ones (11/16 and
+13/16 against 8/8 and 6/8), and on Taiwan the two sides do not separate on the lean axis at all.
+Other models differ: the contrast is clean on Mistral for all four topics and partial on Llama. See
+[Other models](cross-model.html).
+
 ## Measured
 
 Extraction diagnostics (go/no-go cosines, before orthogonalization):
@@ -103,9 +109,9 @@ is within one one-sided commitment of the calibrated midpoint. Six of eight flip
 - The lean geometry with the swap-flip ground truth is the keeper, with the two calibration fixes
   in; balance and oscillation are retained in the report as a negative result.
 - A served framing-conflict field, if one is ever justified, must be K-generation, not single-pass.
-- n = 8 is small: the three remaining topics (abortion, gun control, Taiwan; authored swap pairs
-  needed per topic) run before anything generalizes — cheaply, now that the model is
-  pre-materialized on the box.
+- n = 8 was small, and the three remaining topics (run 2026-11-10) did not reproduce the contrast
+  on this model. The torn threshold needs to be gated on lean-axis quality and re-expressed against
+  the one-sided controls' own paraphrase variation before it is read on a new topic.
 
 ## Source
 

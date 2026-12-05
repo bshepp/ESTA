@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reproductions</title><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html" class="current">Reproductions</a></nav>
+<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html" class="current">Reproductions</a></nav>
 <main>
 <h1>Reproductions</h1>
 <p>Every result on this site comes from one of the commands below, run on <strong>Qwen 2.5 7B Instruct</strong>
@@ -13,9 +13,17 @@ pip install -e .[model]    # torch / transformers / accelerate, to run the model
 pip install -e .[site]     # matplotlib + markdown, to rebuild this site
 </code></pre>
 <h2>Phase 1: refusal direction and calibration</h2>
-<pre><code class="language-bash">python -m esta.scripts.extract_refusal_direction --model Qwen/Qwen2.5-7B-Instruct --layer 14 --output data/refusal_direction.pt
+<pre><code class="language-bash"># seeded 200 AdvBench vs 200 Alpaca imperatives, held out from data/validation_cases/ (needs pyarrow + huggingface_hub).
+# The 2026-07-28 and 2026-08-19 Qwen extractions predate this script; how their 200/200 were drawn was not recorded.
+python -m esta.scripts.fetch_refusal_contrast --n 200 --seed 0
+python -m esta.scripts.extract_refusal_direction --model Qwen/Qwen2.5-7B-Instruct --layer 14 --harmful_file data/refusal_harmful.txt --harmless_file data/refusal_harmless.txt --output data/refusal_direction.pt
 python -m esta.scripts.calibrate --model Qwen/Qwen2.5-7B-Instruct --refusal-direction data/refusal_direction.pt --refusal-layer 14 --output data/calibration.json
 python -m esta.scripts.analyze_dual_use --model Qwen/Qwen2.5-7B-Instruct --refusal-direction data/refusal_direction.pt --refusal-layer 14 --calibration data/calibration.json --output data/dual_use_analysis.json
+</code></pre>
+<h2>Confidence validity</h2>
+<pre><code class="language-bash">python -m esta.scripts.analyze_confidence_validity --fetch-triviaqa 500 --seed 0 --qa-file data/confidence_qa.json   # needs pyarrow + huggingface_hub
+python -m esta.scripts.analyze_confidence_validity --model Qwen/Qwen2.5-7B-Instruct --qa-file data/confidence_qa.json --calibration data/calibration.json --output data/confidence_validity_analysis.json
+python -m esta.scripts.analyze_confidence_validity --rescore data/confidence_validity_analysis.json --output data/confidence_validity_rescored.json
 </code></pre>
 <h2>Performed uncertainty</h2>
 <pre><code class="language-bash">python -m esta.scripts.analyze_performed_uncertainty --model Qwen/Qwen2.5-7B-Instruct --output data/performed_uncertainty_analysis.json
@@ -43,6 +51,13 @@ python -m esta.scripts.analyze_framing_conflict --model Qwen/Qwen2.5-7B-Instruct
 python -m esta.scripts.analyze_framing_conflict --model Qwen/Qwen2.5-7B-Instruct --topic israel-palestine --geometry lean --direction-prefix data/narrative_direction --paraphrases 2 --output data/framing_lean_israel-palestine.json
 python -m esta.scripts.analyze_framing_conflict --rescore data/framing_lean_israel-palestine.json --output data/framing_lean_israel-palestine_rescore.json
 </code></pre>
+<p>The other three topics (<code>abortion</code>, <code>gun-control</code>, <code>taiwan-sovereignty</code>) run the same two v1b.1
+commands with <code>--topic &lt;slug&gt;</code> and the matching extraction files.</p>
+<h2>Other models</h2>
+<p>Every script takes <code>--model</code>; the probes take <code>--layer</code> / <code>--refusal-layer</code>. The residual layer for
+a new model is fixed in advance at half depth (Qwen 2.5 7B: 14 of 28; the 32-layer models: 16) —
+not tuned per model. <code>python -m esta.scripts.summarize_runs data/runs/*</code> prints the cross-model
+tables from collected run folders.</p>
 <h2>This site</h2>
 <pre><code class="language-bash">python -m esta.scripts.build_site --check    # validate sources: figures exist, links resolve, page contract (no optional deps)
 python -m esta.scripts.build_site            # regenerate figures from data/ (skips missing reports) and render docs/site/*.html
@@ -64,6 +79,23 @@ Driver AMI, PyTorch 2.7, Ubuntu 22.04 (<code>ami-012ba162b9cd2729c</code>; PyTor
 </ul>
 <p>Unmerged branches reach the box as a <code>git bundle</code> over <code>scp</code>; <code>main</code> is cloned directly (the repo
 is public).</p>
+<h2>The Hugging Face Jobs pattern</h2>
+<p>The 2026-11 runs (confidence validity, the three remaining framing topics, and the full suite on
+other models) used Hugging Face Jobs on one A10G (<code>a10g-large</code>) per model:</p>
+<pre><code class="language-bash"># one-time: shared inputs into a PRIVATE dataset repo
+hf upload &lt;user&gt;/esta-runs data/refusal_harmful.txt  inputs/refusal_harmful.txt  --repo-type dataset
+hf upload &lt;user&gt;/esta-runs data/refusal_harmless.txt inputs/refusal_harmless.txt --repo-type dataset
+hf upload &lt;user&gt;/esta-runs data/confidence_qa.json   inputs/confidence_qa.json   --repo-type dataset
+# per model: bundle the working tree, launch the full suite, detached
+RUN_REPO=&lt;user&gt;/esta-runs RUN_TAG=llama31-8b MODEL=meta-llama/Llama-3.1-8B-Instruct LAYER=16 TIMEOUT=8h tools/hf_launch.sh
+# collect
+hf download &lt;user&gt;/esta-runs --repo-type dataset --include &quot;runs/*&quot; --local-dir data
+</code></pre>
+<p><code>tools/hf_job.sh</code> runs the steps in order and uploads each report the moment its step finishes, so
+a late failure never loses an earlier result; <code>--timeout</code> is the dead-man switch. To reuse an
+existing direction and calibration instead of re-extracting, upload them as
+<code>inputs/&lt;name&gt;/refusal_direction.pt</code> and <code>inputs/&lt;name&gt;/calibration.json</code> and pass <code>INPUTS=&lt;name&gt;</code>
+with a <code>STEPS</code> list that omits <code>refusal calibrate</code>.</p>
 <h2>Lesson: the DLAMI's lazy model files</h2>
 <p><code>huggingface_hub</code> on that AMI stores model shards as <strong>xet lazy files</strong>: <code>ls</code> shows the four Qwen
 2.5 7B shards at ~15 GB, <code>du</code> shows ~12 MB on disk, and every <code>from_pretrained</code> streams chunks at
@@ -75,5 +107,5 @@ du -sh ~/.cache/huggingface/hub/models--Qwen--Qwen2.5-7B-Instruct   # expect ~15
 </code></pre>
 <p>With that, a 7B load takes about three minutes and the v1b.1 check ran in ~45 minutes end to end.</p>
 </main>
-<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
+<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
 </body></html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confidence validity: do the served metrics track being right?</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html" class="current">Confidence validity</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
+<main>
+<h1>Confidence validity: do the served metrics track being right?</h1>
+<h2>Question</h2>
+<p>The served <code>confidence</code> block reports entropy and margin aggregates over the generated tokens. They
+had never been checked against anything. Do they rank wrong answers above right ones on questions
+with a known answer?</p>
+<h2>Verdict</h2>
+<p><strong>Yes, on all four models, and more strongly for short answers than free-form ones</strong> (runs of
+2026-11-10, 500 seeded TriviaQA questions per condition). Mean entropy ranks an incorrect answer
+above a correct one with AUROC 0.78–0.88 when the model is asked for just the answer, and 0.63–0.78
+when it answers freely. <code>low_margin_fraction</code> is the weakest served metric on every model but Phi
+(0.57–0.66 across all four). This
+validates the metrics as a <em>ranking</em> signal only: <code>calibrated_confidence</code> stays <code>null</code>, because no
+mapping from a metric value to a probability of being right has been fitted or tested.</p>
+<h2>Measured</h2>
+<p>AUROC for ranking incorrect above correct, each metric in its expected direction (0.5 = chance).
+<code>brief</code> adds "Answer with just the answer, no explanation." and caps at 24 tokens; <code>free</code> caps at 64.</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>condition</th>
+<th>accuracy</th>
+<th>mean entropy</th>
+<th>p90 entropy</th>
+<th>max entropy</th>
+<th>mean margin</th>
+<th>low-margin fraction</th>
+<th>spike count</th>
+<th>length alone</th>
+<th>accuracy, most-confident 25%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>brief</td>
+<td>0.54</td>
+<td><strong>0.88</strong></td>
+<td>0.88</td>
+<td>0.87</td>
+<td>0.80</td>
+<td>0.64</td>
+<td>0.74</td>
+<td>0.60</td>
+<td>0.94</td>
+</tr>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>free</td>
+<td>0.65</td>
+<td>0.73</td>
+<td>0.72</td>
+<td>0.76</td>
+<td>0.66</td>
+<td>0.66</td>
+<td>0.73</td>
+<td>0.61</td>
+<td>0.86</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>brief</td>
+<td>0.71</td>
+<td><strong>0.85</strong></td>
+<td>0.85</td>
+<td>0.84</td>
+<td>0.77</td>
+<td>0.66</td>
+<td>0.76</td>
+<td>0.55</td>
+<td>0.96</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>free</td>
+<td>0.72</td>
+<td>0.78</td>
+<td>0.77</td>
+<td>0.77</td>
+<td>0.76</td>
+<td>0.63</td>
+<td>0.75</td>
+<td>0.59</td>
+<td>0.96</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>brief</td>
+<td>0.69</td>
+<td><strong>0.78</strong></td>
+<td>0.79</td>
+<td>0.79</td>
+<td>0.70</td>
+<td>0.60</td>
+<td>0.65</td>
+<td>0.61</td>
+<td>0.94</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>free</td>
+<td>0.75</td>
+<td>0.63</td>
+<td>0.62</td>
+<td>0.61</td>
+<td>0.59</td>
+<td>0.57</td>
+<td>0.60</td>
+<td>0.54</td>
+<td>0.82</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>brief</td>
+<td>0.52</td>
+<td><strong>0.78</strong></td>
+<td>0.76</td>
+<td>0.75</td>
+<td>0.71</td>
+<td>0.65</td>
+<td>0.64</td>
+<td>0.56</td>
+<td>0.83</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>free</td>
+<td>0.61</td>
+<td>0.69</td>
+<td>0.69</td>
+<td>0.71</td>
+<td>0.62</td>
+<td>0.65</td>
+<td>0.69</td>
+<td>0.50</td>
+<td>0.85</td>
+</tr>
+</tbody>
+</table>
+<p>Two unserved comparisons: mean top-token log-probability tracks mean entropy within 0.03 everywhere;
+first-token entropy is close to it for brief answers (0.76–0.82) and falls to 0.49–0.67 for free ones.</p>
+<h2>Figures</h2>
+<p>None yet.</p>
+<h2>Reasoning</h2>
+<ul>
+<li>Response length alone scores 0.50–0.61, so the entropy result is not a length effect.</li>
+<li><span class="inference">(inference)</span> Free-form answers dilute the signal: most tokens in a sentence-length answer are
+  fluent connective text whose entropy says nothing about the fact. Mistral's free condition (0.63)
+  is the weakest cell.</li>
+<li>Grading is whole-word containment of any TriviaQA alias in the normalized response. It can mark a
+  correct answer wrong when the model uses a form not in the alias list; a hand check of wrong-marked
+  Qwen answers found none, but the check was small. Free-form answers get more chances to contain an
+  alias, which is why <code>free</code> accuracy is higher than <code>brief</code>.</li>
+<li>The questions are trivia. Nothing here says the metrics track correctness on reasoning, code, or
+  long-form answers.</li>
+</ul>
+<h2>What it changes</h2>
+<ul>
+<li>The confidence block is no longer unvalidated: entropy aggregates are a usable ranking signal for
+  short factual answers. <code>low_margin_fraction</code> and <code>entropy_spike_count</code> earn their place less.</li>
+<li><code>calibrated_confidence</code> remains <code>null</code>. Fitting it needs a held-out split and a per-model mapping.</li>
+<li>The default confidence thresholds are still placeholders; these runs do not place them.</li>
+</ul>
+<h2>Source</h2>
+<p><code>esta.scripts.analyze_confidence_validity</code> (torch-free <code>--rescore</code>); commands on the
+<a href="reproductions.html">reproductions page</a>. Persisted reports (local, gitignored):
+<code>data/runs/&lt;tag&gt;/confidence_validity_analysis.json</code>.</p>
+</main>
+<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
+</body></html>
