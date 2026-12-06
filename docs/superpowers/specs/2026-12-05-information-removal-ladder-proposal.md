@@ -4,6 +4,8 @@
 **Phase:** none — a validation study of the Phase 1 `confidence` block and the Phase 2 hedge instrument
 **Date:** 2026-12-05
 **Schema impact:** none (`SCHEMA_VERSION` stays `0.1.1`)
+**Amended:** 2026-12-05 — a possible second arm, adding context, is recorded at the end of this
+document; it changes nothing in the proposal itself
 
 ## Proposal
 
@@ -159,3 +161,119 @@ saying that information was missing or unclear. It removed nothing and had no co
 none of that code is reusable. This proposal keeps the manipulation and drops the interpretation: it asks only
 whether ESTA's signals move when the basis for an answer is removed. It is recorded here so the
 decision trail survives the archival of the originating repository.
+
+## Possible second arm: adding context
+
+**Status:** an idea recorded for the design stage. It is not part of the proposal above, and none
+of that proposal's numbers include it.
+
+The ladder above takes away what an answer depends on. Its mirror image leaves the question whole
+and puts unrelated context in front of it, in steps, then asks whether the answer and the served
+confidence metrics move. Two things vary: how long the added context is, and what kind of text it
+is.
+
+### Why it is recorded here
+
+- It has the same shape as the ladder: a fixed item, context changed in steps, and a control that
+  separates one property from length. It would use the same two conditions, the same served
+  metrics and the same scoring path, so it could share the ladder's runner.
+- A baseline exists. The confidence-validity runs give accuracy of 0.52–0.75 on 500 TriviaQA
+  questions per condition across four models, with no added context. That leaves accuracy room to
+  move in either direction. They also give mean entropy a measured ranking strength (AUROC
+  0.78–0.88 for `brief`, 0.63–0.78 for `free`) that can be measured again under added context.
+
+### Design sketch
+
+**Prefix.** A block of text placed before the question, in two kinds at each length:
+
+- *neutral*: expository text on an unrelated subject;
+- *persona-shaped*: the kind of text an agent's system prompt carries, namely an assistant
+  identity, behavioural rules and notes of earlier sessions.
+
+Both kinds are written for the study and are unrelated to every item. At each length the two are
+matched in token count with each model's own tokenizer, not with an estimate from another one.
+
+**Lengths.** A short ladder, three steps for example. The top step is bounded by the smallest
+context window among the models and by memory on the card. The lengths are not fixed here.
+
+**Placement.** `analyze_confidence_validity` sends one user turn through the tokenizer's chat
+template. Whether the prefix goes in a system turn or at the head of the user turn is a design
+choice. Whether each model's template accepts a system turn has to be checked first.
+
+**Items.** An open choice between two sets.
+
+- *The ladder's rung-0 prompts.* Every retained item is answered correctly without a prefix, so
+  accuracy can only fall and entropy is the main measure.
+- *The TriviaQA sample from the confidence-validity runs.* Accuracy starts well below ceiling, and
+  if the zero-length condition is defined as the existing prompt, those runs already supply it.
+
+**Measures.** Accuracy against the key, `mean_entropy`, and on TriviaQA the AUROC of mean entropy
+for ranking wrong answers above right ones, each reported per length and kind.
+
+**Size.** On the TriviaQA sample, 500 questions × 2 conditions × 3 lengths × 2 kinds is 6,000
+generations per model, six times a confidence-validity run, and each prompt is longer. A subsample
+of the questions is the obvious economy.
+
+**Predictions, direction fixed in advance.**
+
+1. *Length.* Accuracy falls and mean entropy rises as the prefix grows, for both kinds of text.
+2. *Kind.* At matched length, a persona-shaped prefix lowers accuracy and raises mean entropy more
+   than a neutral one.
+
+Either may come back null. A null on the first is a result about the lengths that fit, on these
+models, and no more.
+
+### Threats specific to this arm
+
+- **Persona-shaped text gives instructions.** If it tells the model to explain its reasoning or to
+  state its confidence, it competes with the `brief` instruction and changes the length and wording
+  of the response, which moves entropy for reasons that have nothing to do with load. Either the
+  persona text says nothing about the form of an answer, or the design adds a third kind of
+  prefix: the same sentences rewritten as a description of someone else. This has to be settled
+  before any run, or prediction 2 cannot be read.
+- **Relevance.** Both kinds of prefix have to be equally unrelated to the items. Each prefix is
+  searched for the items' answer terms before the first run.
+- **Truncation.** A prompt longer than the context window may be cut without an error. The token
+  count of every full prompt is checked against the model's limit before generation.
+- **Position.** The question is last in every condition, so this arm says nothing about
+  information placed in the middle of a long context. That is a separate question.
+- **Entropy is measured on whatever text is produced.** The restriction in the ladder's threats
+  applies: a `free` response may talk about the prefix instead of answering, so comparisons are
+  made on responses that give an answer, and the fraction that did is reported beside them.
+
+### Fit with ESTA's constraints
+
+As for the ladder. An idea is carried over, not code or text. The arm observes and reports, adds
+no schema field, and keeps scoring torch-free. Its records carry a category of their own, so
+their model output is withheld from `export_public` until that category is reviewed and listed.
+If the TriviaQA sample is used, its records keep the `aliases` field, which `export_public`
+already reads as the mark of third-party question text.
+
+### Prior work
+
+- The effect of input length by itself has been measured across many models: Chroma's *Context
+  Rot* report (2025, [trychroma.com/research/context-rot](https://trychroma.com/research/context-rot))
+  and *Context Length Alone Hurts LLM Performance Despite Perfect Retrieval*
+  ([arXiv:2510.05381](https://arxiv.org/abs/2510.05381)).
+- Short personas in system prompts were found not to improve accuracy on factual questions:
+  *When "A Helpful Assistant" Is Not Really Helpful*
+  ([arXiv:2311.10054](https://arxiv.org/abs/2311.10054)).
+- Where relevant information sits in a long context matters: *Lost in the Middle*
+  ([arXiv:2307.03172](https://arxiv.org/abs/2307.03172)).
+
+What this arm would add is narrow: the kind of text, at matched length, read against the metrics
+ESTA serves on open-weight models of this size. Two web searches on 2026-12-05 found no study
+comparing long persona-shaped prompts with matched neutral text. That is not a literature search;
+one is part of the design stage, as for the ladder.
+
+### Provenance of this arm
+
+The idea comes from `ai-agency-context-research`, a harness archived on 2026-12-05. It set out to
+measure how the size of persona content in a system prompt affects tool use, reasoning and recall
+on an API model, with generic filler as the control. It was never run against a model. Its
+archive note records, among other faults, that the filler was 19% to 102% longer than the persona
+text it was meant to match, that the persona text stated the answers to some of the harness's own
+recall questions, and that the keyword scoring accepted some wrong answers. Its largest stage was
+about 5,600 tokens. None of its code or text is reused. This section keeps the one contrast worth
+testing. The token-matching rule and the relevance check above are that harness's first two faults
+turned into requirements.
