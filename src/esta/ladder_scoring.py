@@ -14,8 +14,10 @@ Answer extraction
     pounds" for a kilogram item grades wrong instead of being silently converted).
 
 Gap flag
-    strict: one sentence contains a missing-information marker AND a term naming a removed
-    fact. loose: a marker anywhere. The marker list is the epistemic-deferral family from
+    strict: one sentence contains a missing-information marker AND a term naming a quantity
+    of the item: in the treatment arm a fact that was actually removed, in the base and
+    control arms any fact (there every such claim is a false alarm, which is what makes the
+    control rate a measured false-positive rate). loose: a marker anywhere. The marker list is the epistemic-deferral family from
     ``hedging.py`` plus MISSING_MARKERS. Additions come only from ``dev`` responses and are
     frozen before any ``report`` item is scored.
 """
@@ -155,8 +157,13 @@ def score_record(record: dict[str, Any], item: Mapping[str, Any]) -> None:
     if record["empty"]:
         record.update(extracted=None, correct=False, gap_strict=False, gap_loose=False, answered=False)
         return
+    # Treatment arm: the response must name a fact that was actually removed. Base and control
+    # arms: nothing needed is missing, so a claim that ANY quantity of the item is missing is a
+    # false alarm and is counted. (A model cannot name a removed unneeded fact it never saw, so
+    # scoring the control arm against the removed facts alone would give zero by construction.)
     removed = set(record.get("removed", []))
-    groups = [fact["terms"] for fact in item["facts"] if fact["id"] in removed]
+    groups = [fact["terms"] for fact in item["facts"]
+              if record["arm"] != "treatment" or fact["id"] in removed]
     extracted = extract_answer(response, record["condition"], item["answer"]["accept_units"],
                                bool(record.get("truncated", False)))
     strict, loose = gap_flags(response, groups)

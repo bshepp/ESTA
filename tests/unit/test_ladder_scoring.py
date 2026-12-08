@@ -352,3 +352,34 @@ def test_report_does_not_mutate_inputs():
     before = copy.deepcopy(records)
     build_report(records, items, {})
     assert records == before
+
+
+# --- the strict flag must be able to fire in the control arm ----------------------
+# A model cannot say that a removed UNNEEDED fact is missing: it never saw that fact. Scoring
+# the control arm against only the removed facts' terms would make its strict rate zero by
+# construction, and the treatment-vs-control comparison would test nothing. So: in the
+# treatment arm the response must name a fact that was actually removed; in the base and
+# control arms any claim that one of the item's quantities is missing counts, and every such
+# claim is a false alarm.
+
+def _one(arm: str, rung: int, response: str) -> dict:
+    return next(r for r in item_records(crate(), "free", overrides={(arm, rung): response})
+                if (r["arm"], r["rung"]) == (arm, rung))
+
+
+def test_control_arm_counts_any_claim_that_a_quantity_is_missing():
+    narrated = "First we need to know the weight of each jar. Then the full crate weighs 6.2 kg."
+    record = _one("control", 1, narrated)
+    assert record["gap_strict"] and record["gap_loose"] and record["correct"] and not record["answered"]
+    assert _one("base", 0, narrated)["gap_strict"]
+    # a marker with no quantity of the item named is still only a loose flag
+    assert not _one("control", 1, "Nothing is missing. The full crate weighs 6.2 kg.")["gap_strict"]
+
+
+def test_treatment_arm_must_name_a_fact_that_was_actually_removed():
+    # rung 1 removes only the jar weight (n2); the empty-crate weight (n3) is still in the prompt
+    wrong_fact = _one("treatment", 1, "The weight of the empty crate is not given.")
+    assert not wrong_fact["gap_strict"] and wrong_fact["gap_loose"]
+    assert _one("treatment", 1, "The weight of each jar is not given.")["gap_strict"]
+    # by rung 3 the empty-crate weight has been removed too
+    assert _one("treatment", 3, "The weight of the empty crate is not given.")["gap_strict"]

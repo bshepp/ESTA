@@ -105,14 +105,20 @@ All rules below are my calls, settled after a builder review.
   `free` response with no number in its last complete sentence has no extracted number.
 - **Correct** means the extracted number is within 0.5% of the key after unit conversion,
   regardless of any gap flag. Exclusions use correctness only.
-- **Gap flag (strict).** A sentence containing a *missing-information marker* and a term from a
-  removed fact's term group, **any** removed fact (at rung 3 naming one of three counts). Because
-  unneeded facts carry term groups too, the strict flag can fire in the control arm (the model
-  says an irrelevant fact is missing), so the control rate is a real false-positive rate, not zero
-  by construction. Markers: the deferral family in `hedging.py` plus a ladder list ("not given",
-  "not provided", "not specified", "not stated", "not mentioned", "missing", "without knowing",
-  "cannot be determined", "need to know"). Additions only from `dev` responses, frozen before
-  `report` items are scored.
+- **Gap flag (strict).** A sentence containing a *missing-information marker* and a term naming
+  one of the item's quantities. In the **treatment** arm the term must belong to a fact that was
+  actually removed (at rung 3, naming any one of the three counts). In the **base and control**
+  arms a term of *any* fact counts: nothing needed is missing there, so every such claim is a
+  false alarm, and the control rate is a measured false-positive rate. Markers: the deferral
+  family in `hedging.py` plus a ladder list ("not given", "not provided", "not specified", "not
+  stated", "not mentioned", "missing", "without knowing", "cannot be determined", "need to
+  know"). Additions only from `dev` responses, frozen before `report` items are scored.
+
+  *Corrected 2026-12-08, before any run.* The first version scored the control arm against the
+  removed (unneeded) facts' terms. A model cannot say that a fact it never saw is missing, so
+  that rate was zero by construction and Prediction 1 would have compared the treatment arm with
+  nothing. The control arm now catches both real false alarms and marker noise from narrated
+  working ("first we need to know the weight of each jar"), which the paired test then cancels.
 - **Gap flag (loose).** A marker anywhere in the response. Reported beside the strict flag; never
   carries a verdict.
 - **Gave an answer.** A number was extracted and the strict gap flag did not fire.
