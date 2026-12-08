@@ -81,14 +81,24 @@ def test_unit_must_be_a_whole_word():
     assert extract_answer("The gap is 2 km.", "free", metres, False) == 2000.0
 
 
-def test_truncated_free_drops_incomplete_last_sentence():
-    text = "Total is 6.2 kg. Then adding 35"
-    assert extract_answer(text, "free", KG, True) == 6.2
-    assert extract_answer(text, "free", KG, False) == 35.0
-    # truncated but the text happens to end on a complete sentence: nothing is dropped
-    assert extract_answer("Total is 6.2 kg.", "free", KG, True) == 6.2
-    # truncated mid-working with no complete numeric sentence left
-    assert extract_answer("First multiply 12 by", "free", KG, True) is None
+def test_a_cut_off_free_response_has_no_answer():
+    # Seen on the first smoke run: a worked answer cut off at the token cap had computed
+    # "24 kg + 5 kg = 29 kg" but never stated a result, and walking back to the last complete
+    # sentence picked up a restated input (5 kg). A free response that hit its cap has not
+    # finished answering, so nothing is extracted from it.
+    cut = ("The empty crate weighs 5 kilograms. Add the two: [ 24 kg + 5 kg = 29 kg ] "
+           "Thus, the total weight of the crate when it is full of jars is:")
+    assert extract_answer(cut, "free", KG, True) is None
+    assert extract_answer("Total is 6.2 kg. Then adding 35", "free", KG, True) is None
+    assert extract_answer("Total is 6.2 kg.", "free", KG, True) is None
+    # the same text from a response that ended on its own is read normally
+    assert extract_answer("Total is 6.2 kg.", "free", KG, False) == 6.2
+    assert extract_answer(cut, "free", KG, False) == 29.0
+
+
+def test_a_cut_off_brief_response_still_gives_its_first_number():
+    # brief answers lead with the number, so hitting the 24-token cap does not hide it
+    assert extract_answer("6.2 kg, because twelve jars at", "brief", KG, True) == 6.2
 
 
 def test_no_number_returns_none():
@@ -268,6 +278,23 @@ def test_empty_response_excluded():
     blank = next(r for r in records if (r["arm"], r["rung"]) == ("control", 1))
     assert blank["empty"] and blank["extracted"] is None and not blank["answered"]
     assert exclusions(records, "free") == {"blank": "empty response"}
+
+
+def test_cut_off_control_side_response_excludes_the_item_by_name():
+    # a control-side response with no answer because it was cut off is not a wrong answer
+    item = crate("cut")
+    records = item_records(item, "free")
+    target = next(r for r in records if (r["arm"], r["rung"]) == ("control", 2))
+    target.update(response="First multiply 12 by 350, which gives", truncated=True)
+    score_record(target, item)
+    assert target["extracted"] is None and not target["correct"]
+    assert exclusions(records, "free") == {"cut": "response cut off"}
+    # a cut-off TREATMENT response never excludes an item: the treatment arm is not read here
+    records = item_records(item, "free")
+    treated = next(r for r in records if (r["arm"], r["rung"]) == ("treatment", 1))
+    treated.update(response="First multiply 12 by", truncated=True)
+    score_record(treated, item)
+    assert exclusions(records, "free") == {}
 
 
 def test_incomplete_item_excluded():

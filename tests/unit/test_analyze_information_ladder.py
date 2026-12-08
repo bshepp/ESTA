@@ -59,9 +59,9 @@ def workspace(tmp_path: Path) -> dict:
 
 
 def test_token_budgets_and_conditions():
-    assert (ail.FREE_MAX_TOKENS, ail.BRIEF_MAX_TOKENS) == (192, 24)
+    assert (ail.FREE_MAX_TOKENS, ail.BRIEF_MAX_TOKENS) == (320, 24)
     assert ail.CONDITIONS == ("free", "brief")
-    assert ail.MAX_TOKENS == {"free": 192, "brief": 24}
+    assert ail.MAX_TOKENS == {"free": 320, "brief": 24}
 
 
 def test_prompt_text_adds_the_brief_instruction_only_for_brief():
@@ -92,7 +92,7 @@ def test_make_record_shape_and_truncation():
     assert "aliases" not in record
     short = ail.make_record(item, prompt, "free", response="6.2 kg", entropies=[0.1] * 24,
                             margins=[1.0] * 24, top_logprobs=[-0.1] * 24)
-    assert short["truncated"] is False          # the free cap is 192
+    assert short["truncated"] is False          # the free cap is 320
 
 
 def test_rescore_round_trip(workspace):

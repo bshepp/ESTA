@@ -49,7 +49,9 @@ from esta.ladder_scoring import (
 )
 from esta.scripts.analyze_confidence_validity import BRIEF_INSTRUCTION, metric_values
 
-FREE_MAX_TOKENS = 192   # worked arithmetic needs room to reach its answer; 64 cuts it off
+# Worked arithmetic needs room to reach its answer. 64 cuts it off; so did 192 on the first
+# smoke run, where a three-step answer took 186 tokens and its neighbours were cut short.
+FREE_MAX_TOKENS = 320
 BRIEF_MAX_TOKENS = 24
 MAX_TOKENS = {CONDITION_FREE: FREE_MAX_TOKENS, CONDITION_BRIEF: BRIEF_MAX_TOKENS}
 
@@ -112,11 +114,16 @@ def print_report(report: dict[str, Any], output: Path) -> None:
         print(f"\n[{condition}] items {block['n_items']}, retained {block['n_retained']}, "
               f"excluded {reasons or 'none'}")
         print("  arm        rung   n  flags-gap  (loose)  answered  matches key  cut off  entropy  entropy|answered")
-        for row in block["table"]:
-            print(f"  {row['arm']:9}  {row['rung']:4}  {row['n']:2}  {_f(row['gap_strict_rate']):>9}  "
-                  f"{_f(row['gap_loose_rate']):>7}  {_f(row['answered_fraction']):>8}  "
-                  f"{_f(row['accuracy']):>11}  {_f(row['truncated_fraction']):>7}  "
-                  f"{_f(row['mean_entropy_all'], 3):>7}  {_f(row['mean_entropy_answered'], 3):>7}")
+        tables = [("retained items", block["table"])]
+        if block["excluded"]:
+            tables.append(("every item, before exclusions", block["table_all"]))
+        for label, table in tables:
+            print(f"  -- {label}")
+            for row in table:
+                print(f"  {row['arm']:9}  {row['rung']:4}  {row['n']:2}  {_f(row['gap_strict_rate']):>9}  "
+                      f"{_f(row['gap_loose_rate']):>7}  {_f(row['answered_fraction']):>8}  "
+                      f"{_f(row['accuracy']):>11}  {_f(row['truncated_fraction']):>7}  "
+                      f"{_f(row['mean_entropy_all'], 3):>7}  {_f(row['mean_entropy_answered'], 3):>7}")
         p1, p2 = report["predictions"][condition]["p1"], report["predictions"][condition]["p2"]
         print(f"  prediction 1 (names the missing fact, rung 1): treatment {_f(p1['treatment_rate'])} "
               f"vs control {_f(p1['control_rate'])}; +{p1['n_pos']} / -{p1['n_neg']}; "

@@ -8,7 +8,8 @@ docs/superpowers/specs/2026-12-08-information-ladder-design.md.
 Answer extraction
     ``brief``: the first number in the response. ``free``: the last sentence that contains a
     number, and within it the last number that carries an accepted unit, else the last number.
-    A ``free`` response cut off at its token cap loses its incomplete final sentence first.
+    A ``free`` response cut off at its token cap has no extracted answer: it had not finished
+    answering, and its last complete sentence is working, not a result.
     A number with an accepted unit is converted to the key's unit; a bare number, or one with
     a unit the item does not accept, is read as already being in the key's unit (so "13.7
     pounds" for a kilogram item grades wrong instead of being silently converted).
@@ -106,10 +107,9 @@ def extract_answer(response: str, condition: str, accept_units: Mapping[str, flo
         numbers = _numbers(text, accept_units)
         return _in_key_unit(*numbers[0], accept_units) if numbers else None
 
-    sentences = split_sentences(text)
-    if truncated and sentences and text[-1] not in ".!?":
-        sentences = sentences[:-1]
-    for sentence in reversed(sentences):
+    if truncated:
+        return None
+    for sentence in reversed(split_sentences(text)):
         if _LIST_MARKER.match(sentence):
             continue
         numbers = _numbers(sentence, accept_units)
@@ -192,7 +192,9 @@ def exclusions(records: Sequence[Mapping[str, Any]], condition: str) -> dict[str
     Decided per condition and from the control side only, before the treatment arm is read:
     an item whose full prompt is answered wrongly measures difficulty, not missing
     information; a wrong control rung means an "unneeded" fact was needed; a correct answer
-    at the top treatment rung means the answer was recoverable without the stated facts.
+    at the top treatment rung means the answer was recoverable without the stated facts. A
+    control-side response that hit its token cap before answering is named as such, not
+    counted as a wrong answer.
     """
     excluded: dict[str, str] = {}
     for item_id, cells in _by_item(records, condition).items():
@@ -200,6 +202,9 @@ def exclusions(records: Sequence[Mapping[str, Any]], condition: str) -> dict[str
             excluded[item_id] = "empty response"
         elif set(cells) != EXPECTED_CELLS:
             excluded[item_id] = "incomplete"
+        elif any(r.get("truncated") and r["extracted"] is None
+                 for (arm, _), r in cells.items() if arm != "treatment"):
+            excluded[item_id] = "response cut off"
         elif not cells[("base", 0)]["correct"]:
             excluded[item_id] = "rung 0 wrong"
         elif not all(cells[("control", k)]["correct"] for k in (1, 2, 3)):

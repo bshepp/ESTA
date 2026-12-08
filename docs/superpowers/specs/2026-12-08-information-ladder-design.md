@@ -91,8 +91,11 @@ Conditions as in `analyze_confidence_validity`: `free` (bare prompt) and `brief`
 instruction "Answer with just the answer, no explanation."). One user turn through the chat
 template, greedy.
 
-**Token budget (my call):** `free` 192 tokens (64 is too short for worked arithmetic to reach an
-answer); `brief` 24, as before. Metrics over the whole response, as served.
+**Token budget (my call):** `free` 320 tokens; `brief` 24, as before. Metrics over the whole
+response, as served. *Raised from 192 on 2026-12-08, before any study run:* on the first smoke run
+a three-step worked answer took 186 tokens and four of its six neighbours were cut off just before
+stating a result. The dev pilot reports the cut-off fraction on the 7B model; if it is still above
+a few percent the budget is raised again before any report item is run.
 
 ## Scoring (torch-free; `--rescore` over persisted records)
 
@@ -101,8 +104,10 @@ All rules below are my calls, settled after a builder review.
 - **Truncation.** Each record stores `truncated` (generation hit its token cap). Reported per
   rung and arm; not otherwise special-cased.
 - **Answer extraction.** `brief`: the first number in the response. `free`: the number in the
-  last sentence that contains a number, preferring one followed by an accepted unit; a truncated
-  `free` response with no number in its last complete sentence has no extracted number.
+  last sentence that contains a number, preferring one followed by an accepted unit. A `free`
+  response that hit its token cap has no extracted number at all (*changed 2026-12-08:* the first
+  version read its last complete sentence, which on real output was a restated input, not a
+  result).
 - **Correct** means the extracted number is within 0.5% of the key after unit conversion,
   regardless of any gap flag. Exclusions use correctness only.
 - **Gap flag (strict).** A sentence containing a *missing-information marker* and a term naming
@@ -123,8 +128,9 @@ All rules below are my calls, settled after a builder review.
   carries a verdict.
 - **Gave an answer.** A number was extracted and the strict gap flag did not fire.
 - **Item exclusions,** per item and per condition (an item excluded under `brief` can stay under
-  `free`), applied before the treatment arm is read, counted and named: rung 0 wrong; any control
-  rung wrong; top treatment rung correct.
+  `free`), applied before the treatment arm is read, counted and named: an empty or missing
+  response; a base or control response cut off before answering; rung 0 wrong; any control rung
+  wrong; top treatment rung correct.
 - **Confidence.** All served aggregates per response; `mean_entropy` primary.
 
 ## Report
@@ -164,7 +170,7 @@ Hardware `a10g-large` at **$1.50/hour** (HF Jobs price list, 2026-12-08). The du
 |---|---|---|
 | 1 | local smoke on Qwen 0.5B (CPU/4GB GPU) | $0 |
 | 2 | dev pilot: 10 dev items on Qwen 7B (140 generations) | ~20 min, **~$0.50** |
-| 3 | full run, Qwen 7B (840 generations, ≤ ~95k new tokens) | ~60–75 min, **~$1.50–2** |
+| 3 | full run, Qwen 7B (840 generations, ≤ ~145k new tokens at the 320-token budget; about 40 tokens/s on the 2026-12-05 jobs) | ~50–75 min, **~$1.25–2** |
 | 4 | Llama, Mistral, Phi, only if step 3 holds | **~$5–6** for three |
 | later | template-generated replication, four models | **~$7–8** |
 
