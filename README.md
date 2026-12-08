@@ -44,6 +44,8 @@ SAE-based feature attribution has not been started. The token-confidence block h
 
 **Proposed, not started:** an [information-removal ladder](docs/superpowers/specs/2026-12-05-information-removal-ladder-proposal.md) — the same question asked with the facts its answer depends on removed one step at a time, against a control matched on length, to test whether the confidence block moves within a question and not only across questions. The same document records a possible second arm: unrelated context added in front of an answerable question, persona-shaped text against neutral text at matched length.
 
+**Proposed, not started:** an [alignment hedging differential](docs/superpowers/specs/2026-12-08-alignment-hedging-differential-proposal.md) — the same benign prompts given to a base model, its instruct twin, and the instruct model with the refusal direction projected out, to measure where in training hedging is added. It measures where hedging appears, not whether it is warranted.
+
 **Phase 3 (Federal Integration)** — Shelved as of 2026-12-05; no work is planned. Its scope (domain calibration, NARA-compliant audit retention, multi-model ensemble) stays in the spec for reference.
 
 See [docs/epistemic-transparency-agent.md](docs/epistemic-transparency-agent.md) for the full spec.
