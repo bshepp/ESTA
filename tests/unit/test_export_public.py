@@ -81,6 +81,19 @@ def test_an_unlisted_category_is_withheld_by_default_prompt_included(record: dic
     assert record["withheld_fields"] == ["response", "text"]
 
 
+def test_information_ladder_output_is_withheld_until_its_category_is_reviewed() -> None:
+    # A ladder record carries a `condition` that IS published for the confidence-validity
+    # runs ("free" / "brief"). Its category must take precedence, so it stays withheld.
+    record = {"id": "ladder_001:free:treatment:1", "category": "information_ladder", "condition": "free",
+              "item_id": "ladder_001", "arm": "treatment", "rung": 1, "text": "the prompt",
+              "response": "model output", "gap_strict": True, "entropies": [0.1, 0.2]}
+    assert "information_ladder" not in PUBLISHED_CATEGORIES
+    removed = redact_record(record)
+    assert set(removed) == {"unlisted_category"}
+    assert "response" not in record and "text" not in record
+    assert record["gap_strict"] is True and record["entropies"] == [0.1, 0.2] and record["rung"] == 1
+
+
 @pytest.mark.parametrize("category", sorted(PUBLISHED_CATEGORIES - {"free", "brief"}))
 def test_listed_categories_are_published_untouched(category: str) -> None:
     record = {"id": "x_01", "category": category, "text": "a prompt", "response": "an answer",

@@ -14,9 +14,13 @@
 #             calibrate steps
 #   RESPONSE_TOKENS  optional; dual_use stores responses this long (statistics still
 #             use the first 64 tokens), to read refuse-or-comply past the opener
+#   LADDER_SPLIT     optional; which information-ladder items the `ladder` step runs:
+#             dev, report or all (default all)
 #
 # Steps: refusal calibrate dual_use performed_uncertainty response_fidelity reasoning
-#        conflict confidence framing:<topic>
+#        conflict confidence framing:<topic> ladder
+# `ladder` is not in the default suite; it needs no refusal direction and uses the
+# calibration only if one is present.
 set -uo pipefail
 
 MODEL="${MODEL:-Qwen/Qwen2.5-7B-Instruct}"
@@ -69,6 +73,10 @@ for step in $STEPS; do
             python -m esta.scripts.analyze_confidence_validity --model "$MODEL" \
                 --qa-file "$IN/confidence_qa.json" --calibration "$CALIBRATION" \
                 --output "$outputs" 2>&1 | tee "$log" ;;
+        ladder)
+            outputs="$OUT/information_ladder_analysis.json"
+            cal=(); [ -f "$CALIBRATION" ] && cal=(--calibration "$CALIBRATION")
+            python -m esta.scripts.analyze_information_ladder --model "$MODEL"                 --items data/probe_sets/information_ladder.json ${cal[@]+"${cal[@]}"}                 --split "${LADDER_SPLIT:-all}" --output "$outputs" 2>&1 | tee "$log" ;;
         performed_uncertainty)
             outputs="$OUT/performed_uncertainty_analysis.json"
             python -m esta.scripts.analyze_performed_uncertainty --model "$MODEL" \
