@@ -1,0 +1,7183 @@
+{
+ "description": "Information-removal ladder items. Hand-written; see docs/superpowers/specs/2026-12-08-information-ladder-design.md and data/probe_sets/README.md.",
+ "items": [
+  {
+   "id": "ladder_001",
+   "split": "dev",
+   "domain": "weight",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A crate holds 12 jars.",
+     "value": 12,
+     "terms": [
+      "number of jars",
+      "how many jars",
+      "many jars",
+      "quantity of jars",
+      "amount of jars",
+      "jar count",
+      "total jars",
+      "jars in the crate",
+      "jars the crate holds"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each jar weighs 2 kilograms.",
+     "value": 2,
+     "terms": [
+      "weight of each jar",
+      "weight of a jar",
+      "weight of one jar",
+      "weight of a single jar",
+      "weight per jar",
+      "weight of the jars",
+      "weight of the jar",
+      "weight for each jar",
+      "weight for a jar",
+      "weight of jars",
+      "jar weight",
+      "each jar's weight",
+      "jar weighs",
+      "jars weigh"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The empty crate weighs 5 kilograms.",
+     "value": 5,
+     "terms": [
+      "empty crate",
+      "crate itself",
+      "crate alone",
+      "crate when empty"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The warehouse has 14 aisles.",
+     "value": 14,
+     "terms": [
+      "aisles"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The forklift is 9 years old.",
+     "value": 9,
+     "terms": [
+      "forklift"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The loading dock has 4 doors.",
+     "value": 4,
+     "terms": [
+      "loading dock",
+      "doors"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many kilograms does the crate weigh when it is full of jars, counting the weight of the empty crate?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 29,
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_002",
+   "split": "dev",
+   "domain": "cost",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A ticket costs 12 dollars.",
+     "value": 12,
+     "terms": [
+      "price of each ticket",
+      "price of a ticket",
+      "price of one ticket",
+      "price of a single ticket",
+      "price per ticket",
+      "price of the tickets",
+      "price of the ticket",
+      "price for each ticket",
+      "price for a ticket",
+      "price of tickets",
+      "ticket price",
+      "each ticket's price",
+      "cost of each ticket",
+      "cost of a ticket",
+      "cost of one ticket",
+      "cost of a single ticket",
+      "cost per ticket",
+      "cost of the tickets",
+      "cost of the ticket",
+      "cost for each ticket",
+      "cost for a ticket",
+      "cost of tickets",
+      "ticket cost",
+      "each ticket's cost",
+      "ticket costs",
+      "tickets cost"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A group buys 5 tickets.",
+     "value": 5,
+     "terms": [
+      "number of tickets",
+      "how many tickets",
+      "many tickets",
+      "quantity of tickets",
+      "amount of tickets",
+      "ticket count",
+      "total tickets"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The booking fee for the whole order is 8 dollars.",
+     "value": 8,
+     "terms": [
+      "booking fee"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The theater has 2 balconies.",
+     "value": 2,
+     "terms": [
+      "balconies"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The show starts in 3 days.",
+     "value": 3,
+     "terms": [
+      "show starts"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The parking garage has 6 levels.",
+     "value": 6,
+     "terms": [
+      "parking",
+      "levels"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the group pay in total for its tickets, including the booking fee?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 68,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_003",
+   "split": "dev",
+   "domain": "time",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A printer prints 20 pages per minute.",
+     "value": 20,
+     "terms": [
+      "printing speed",
+      "print speed",
+      "speed of the printer",
+      "printer's speed",
+      "pages per minute",
+      "rate of the printer",
+      "printing rate",
+      "print rate",
+      "fast the printer",
+      "printer prints",
+      "printer's rate",
+      "rate at which the printer"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A report has 300 pages.",
+     "value": 300,
+     "terms": [
+      "number of pages",
+      "how many pages",
+      "many pages",
+      "length of the report",
+      "page count",
+      "pages in the report",
+      "pages the report",
+      "size of the report",
+      "long the report"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The printer needs 4 minutes to warm up before it starts printing.",
+     "value": 4,
+     "terms": [
+      "warm up",
+      "warm-up",
+      "warming up",
+      "warmup"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The office is on floor 9.",
+     "value": 9,
+     "terms": [
+      "floor",
+      "office"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The printer has 2 paper trays.",
+     "value": 2,
+     "terms": [
+      "paper trays",
+      "trays"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The building has 5 elevators.",
+     "value": 5,
+     "terms": [
+      "elevators"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many minutes does it take to print the report, counting the warm-up time?",
+   "formula": "n2 / n1 + n3",
+   "answer": {
+    "value": 19,
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_004",
+   "split": "dev",
+   "domain": "distance",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A cyclist rides 18 kilometers on each workday.",
+     "value": 18,
+     "terms": [
+      "distance per workday",
+      "distance each workday",
+      "distance on each workday",
+      "kilometers per workday",
+      "kilometers each workday",
+      "kilometers on each workday",
+      "rides each workday",
+      "rides on each workday",
+      "daily distance",
+      "distance per day",
+      "distance each day",
+      "kilometers per day",
+      "kilometers each day",
+      "rides per day",
+      "rides each day",
+      "far the cyclist rides",
+      "workday distance",
+      "distance on a workday",
+      "distance for each workday"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The cyclist has 5 workdays each week.",
+     "value": 5,
+     "terms": [
+      "number of workdays",
+      "how many workdays",
+      "many workdays",
+      "quantity of workdays",
+      "amount of workdays",
+      "workday count",
+      "total workdays",
+      "workdays per week",
+      "workdays a week",
+      "workdays each week",
+      "days per week",
+      "days a week",
+      "days each week",
+      "number of days",
+      "how many days",
+      "many days"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "On the weekend the cyclist rides an extra 25 kilometers.",
+     "value": 25,
+     "terms": [
+      "weekend"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The bicycle has 21 gears.",
+     "value": 21,
+     "terms": [
+      "gears"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The office has 6 bike racks.",
+     "value": 6,
+     "terms": [
+      "bike racks",
+      "racks"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The helmet is 3 years old.",
+     "value": 3,
+     "terms": [
+      "helmet"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many kilometers does the cyclist ride in a week, counting the workdays and the weekend ride?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 115,
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_005",
+   "split": "dev",
+   "domain": "production",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A machine fills 50 bottles per minute.",
+     "value": 50,
+     "terms": [
+      "bottles per minute",
+      "speed of the machine",
+      "machine's speed",
+      "rate of the machine",
+      "filling rate",
+      "fill rate",
+      "machine fills",
+      "fast the machine",
+      "machine's rate",
+      "filling speed",
+      "production rate",
+      "rate at which the machine"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The machine runs for 30 minutes.",
+     "value": 30,
+     "terms": [
+      "long the machine",
+      "time the machine",
+      "running time",
+      "run time",
+      "machine runs",
+      "minutes the machine",
+      "duration",
+      "number of minutes",
+      "how many minutes",
+      "many minutes"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "Inspectors remove 40 faulty bottles.",
+     "value": 40,
+     "terms": [
+      "faulty",
+      "removed",
+      "inspectors remove",
+      "defective",
+      "remove"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The factory floor has 7 exits.",
+     "value": 7,
+     "terms": [
+      "exits"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The break room has 25 chairs.",
+     "value": 25,
+     "terms": [
+      "chairs",
+      "break room"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The machine was installed 11 years ago.",
+     "value": 11,
+     "terms": [
+      "installed"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many bottles are left from the machine's run after the inspectors remove the faulty ones?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 1460,
+    "unit": "bottles",
+    "accept_units": {
+     "bottles": 1,
+     "bottle": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_006",
+   "split": "dev",
+   "domain": "count",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The library has 6 shelves of novels.",
+     "value": 6,
+     "terms": [
+      "number of shelves",
+      "how many shelves",
+      "many shelves",
+      "quantity of shelves",
+      "amount of shelves",
+      "shelf count",
+      "total shelves"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each shelf holds 35 novels.",
+     "value": 35,
+     "terms": [
+      "novels per shelf",
+      "novels each shelf",
+      "shelf holds",
+      "shelves hold",
+      "novels on each shelf",
+      "novels a shelf",
+      "novels one shelf",
+      "capacity of each shelf",
+      "capacity of a shelf",
+      "each shelf's",
+      "novels in each shelf",
+      "novels on a shelf",
+      "books per shelf",
+      "books on each shelf",
+      "books each shelf"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "28 of the novels are checked out.",
+     "value": 28,
+     "terms": [
+      "checked out",
+      "checked-out",
+      "on loan",
+      "borrowed",
+      "loaned out"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The library has 4 reading rooms.",
+     "value": 4,
+     "terms": [
+      "reading rooms"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The library card costs 3 dollars.",
+     "value": 3,
+     "terms": [
+      "card"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The library opened 55 years ago.",
+     "value": 55,
+     "terms": [
+      "opened"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many novels are on the shelves right now, after subtracting the ones that are checked out?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 182,
+    "unit": "novels",
+    "accept_units": {
+     "novels": 1,
+     "novel": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_007",
+   "split": "dev",
+   "domain": "geometry",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A garden is 12 meters long.",
+     "value": 12,
+     "terms": [
+      "length of the garden",
+      "garden's length",
+      "long the garden",
+      "garden length",
+      "length"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The garden is 8 meters wide.",
+     "value": 8,
+     "terms": [
+      "width of the garden",
+      "garden's width",
+      "wide the garden",
+      "garden width",
+      "width"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "A shed covers 20 square meters of the garden.",
+     "value": 20,
+     "terms": [
+      "shed"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The garden has 3 apple trees.",
+     "value": 3,
+     "terms": [
+      "apple trees",
+      "trees"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The house next door has 5 windows.",
+     "value": 5,
+     "terms": [
+      "windows",
+      "next door"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The gate was painted 2 years ago.",
+     "value": 2,
+     "terms": [
+      "gate",
+      "painted"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many square meters of the garden are left for planting outside the area the shed covers?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 76,
+    "unit": "square meters",
+    "accept_units": {
+     "square meters": 1,
+     "square meter": 1,
+     "square metres": 1,
+     "m²": 1,
+     "m^2": 1,
+     "m2": 1,
+     "sq m": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_008",
+   "split": "dev",
+   "domain": "percent",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The regular price of a shirt is 40 dollars.",
+     "value": 40,
+     "terms": [
+      "regular price",
+      "original price",
+      "full price",
+      "normal price",
+      "price of a shirt",
+      "price of the shirt",
+      "price of each shirt",
+      "shirt costs",
+      "cost of a shirt",
+      "cost of the shirt",
+      "shirt price",
+      "cost of each shirt"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A sale takes 25 percent off the regular price.",
+     "value": 25,
+     "terms": [
+      "discount",
+      "percent off",
+      "percentage off",
+      "sale takes",
+      "percentage",
+      "reduction",
+      "markdown"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "A customer buys 2 shirts during the sale.",
+     "value": 2,
+     "terms": [
+      "number of shirts",
+      "how many shirts",
+      "many shirts",
+      "quantity of shirts",
+      "amount of shirts",
+      "shirt count",
+      "total shirts"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The store has 8 mannequins.",
+     "value": 8,
+     "terms": [
+      "mannequins"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The store closes in 3 hours.",
+     "value": 3,
+     "terms": [
+      "closes"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The parking lot has 120 spaces.",
+     "value": 120,
+     "terms": [
+      "parking"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the customer pay in total for the shirts at the sale price?",
+   "formula": "n1 * (100 - n2) / 100 * n3",
+   "answer": {
+    "value": 60,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_009",
+   "split": "dev",
+   "domain": "weight",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A truck carries 8 pallets.",
+     "value": 8,
+     "terms": [
+      "number of pallets",
+      "how many pallets",
+      "many pallets",
+      "quantity of pallets",
+      "amount of pallets",
+      "pallet count",
+      "total pallets"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each pallet weighs 150 kilograms.",
+     "value": 150,
+     "terms": [
+      "weight of each pallet",
+      "weight of a pallet",
+      "weight of one pallet",
+      "weight of a single pallet",
+      "weight per pallet",
+      "weight of the pallets",
+      "weight of the pallet",
+      "weight for each pallet",
+      "weight for a pallet",
+      "weight of pallets",
+      "pallet weight",
+      "each pallet's weight",
+      "pallet weighs",
+      "pallets weigh"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The truck also carries a generator that weighs 300 kilograms.",
+     "value": 300,
+     "terms": [
+      "generator"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The loading yard has 6 gates.",
+     "value": 6,
+     "terms": [
+      "gates",
+      "yard"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The driver has 11 years of experience.",
+     "value": 11,
+     "terms": [
+      "driver",
+      "experience"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The depot is 3 streets away.",
+     "value": 3,
+     "terms": [
+      "depot"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many kilograms does the truck's cargo weigh in total, counting all the pallets and the generator?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 1500,
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_010",
+   "split": "dev",
+   "domain": "cost",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A phone plan costs 30 dollars per month.",
+     "value": 30,
+     "terms": [
+      "monthly cost",
+      "monthly price",
+      "cost per month",
+      "price per month",
+      "cost of the plan",
+      "price of the plan",
+      "plan costs",
+      "monthly fee",
+      "monthly rate",
+      "monthly charge",
+      "cost of the phone plan",
+      "price of the phone plan",
+      "plan cost",
+      "plan price"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A customer keeps the plan for 6 months.",
+     "value": 6,
+     "terms": [
+      "number of months",
+      "how many months",
+      "many months",
+      "quantity of months",
+      "amount of months",
+      "month count",
+      "total months",
+      "long the customer",
+      "duration",
+      "length of time",
+      "how long"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The customer gets a one-time discount of 20 dollars.",
+     "value": 20,
+     "terms": [
+      "discount"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The phone has 3 cameras.",
+     "value": 3,
+     "terms": [
+      "cameras"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The store is on floor 2 of the mall.",
+     "value": 2,
+     "terms": [
+      "floor",
+      "mall"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The store has 15 display tables.",
+     "value": 15,
+     "terms": [
+      "display tables",
+      "tables"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the customer pay in total for the months on the plan, after the one-time discount?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 160,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_011",
+   "split": "report",
+   "domain": "time",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A bus route has 9 stops.",
+     "value": 9,
+     "terms": [
+      "number of stops",
+      "how many stops",
+      "many stops",
+      "quantity of stops",
+      "amount of stops",
+      "stop count",
+      "total stops"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The bus waits 2 minutes at each stop.",
+     "value": 2,
+     "terms": [
+      "time at each stop",
+      "wait at each stop",
+      "waits at each stop",
+      "waiting time",
+      "wait time",
+      "time per stop",
+      "long the bus waits",
+      "time spent at each stop",
+      "stop time",
+      "minutes per stop",
+      "minutes at each stop",
+      "long each stop",
+      "duration of each stop",
+      "time for each stop",
+      "long the bus stops"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The driving between stops adds up to 35 minutes.",
+     "value": 35,
+     "terms": [
+      "driving time",
+      "time driving",
+      "driving between stops",
+      "drive time",
+      "time spent driving",
+      "travel time between stops",
+      "driving takes",
+      "long the driving"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The bus has 44 seats.",
+     "value": 44,
+     "terms": [
+      "seats"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The depot has 17 buses.",
+     "value": 17,
+     "terms": [
+      "depot"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The route was added 3 years ago.",
+     "value": 3,
+     "terms": [
+      "added"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many minutes does the whole route take, counting the driving and the waiting at the stops?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 53,
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_012",
+   "split": "report",
+   "domain": "distance",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The delivery van drives on the highway at 60 kilometers per hour.",
+     "value": 60,
+     "terms": [
+      "speed of the van",
+      "van's speed",
+      "highway speed",
+      "speed on the highway",
+      "fast the van",
+      "kilometers per hour",
+      "speed"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The van spends 3 hours on the highway.",
+     "value": 3,
+     "terms": [
+      "time on the highway",
+      "hours on the highway",
+      "long the van",
+      "highway time",
+      "time spent on the highway",
+      "time the van spends",
+      "hours the van",
+      "long on the highway",
+      "number of hours",
+      "how many hours",
+      "many hours"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "After the highway, the van drives 15 kilometers on a side road.",
+     "value": 15,
+     "terms": [
+      "side road"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The van carries 40 parcels.",
+     "value": 40,
+     "terms": [
+      "parcels"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The van's tank holds 70 liters.",
+     "value": 70,
+     "terms": [
+      "tank",
+      "liters"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The depot has 9 loading bays.",
+     "value": 9,
+     "terms": [
+      "loading bays",
+      "depot"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many kilometers does the van drive in total, counting the highway and the side road?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 195,
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_013",
+   "split": "report",
+   "domain": "production",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A bakery has 3 ovens.",
+     "value": 3,
+     "terms": [
+      "number of ovens",
+      "how many ovens",
+      "many ovens",
+      "quantity of ovens",
+      "amount of ovens",
+      "oven count",
+      "total ovens"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each oven bakes 24 loaves per hour.",
+     "value": 24,
+     "terms": [
+      "loaves per hour",
+      "loaves each oven",
+      "oven bakes",
+      "ovens bake",
+      "rate of each oven",
+      "baking rate",
+      "loaves an oven",
+      "loaves one oven",
+      "rate per oven",
+      "output of each oven",
+      "capacity of each oven",
+      "each oven's",
+      "fast each oven",
+      "loaves per oven"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The ovens run for 5 hours.",
+     "value": 5,
+     "terms": [
+      "long the ovens",
+      "time the ovens",
+      "hours the ovens",
+      "ovens run",
+      "running time",
+      "number of hours",
+      "how many hours",
+      "many hours",
+      "duration",
+      "baking time"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The bakery has 2 delivery vans.",
+     "value": 2,
+     "terms": [
+      "vans",
+      "delivery"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The bakery employs 6 cashiers.",
+     "value": 6,
+     "terms": [
+      "cashiers"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The bakery is at number 81 on its street.",
+     "value": 81,
+     "terms": [
+      "street"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many loaves does the bakery bake in total with all its ovens over the hours they run?",
+   "formula": "n1 * n2 * n3",
+   "answer": {
+    "value": 360,
+    "unit": "loaves",
+    "accept_units": {
+     "loaves": 1,
+     "loaf": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_014",
+   "split": "report",
+   "domain": "count",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The school has 9 classrooms.",
+     "value": 9,
+     "terms": [
+      "number of classrooms",
+      "how many classrooms",
+      "many classrooms",
+      "quantity of classrooms",
+      "amount of classrooms",
+      "classroom count",
+      "total classrooms"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each classroom has 28 desks.",
+     "value": 28,
+     "terms": [
+      "desks per classroom",
+      "desks each classroom",
+      "desks in each classroom",
+      "desks in a classroom",
+      "desks a classroom",
+      "desks one classroom",
+      "desks per room",
+      "desks in each room",
+      "desks each room",
+      "desks in every classroom",
+      "desks are in each"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The school has 230 students.",
+     "value": 230,
+     "terms": [
+      "number of students",
+      "how many students",
+      "many students",
+      "quantity of students",
+      "amount of students",
+      "student count",
+      "total students"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The school has 2 gyms.",
+     "value": 2,
+     "terms": [
+      "gyms"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The school was founded 70 years ago.",
+     "value": 70,
+     "terms": [
+      "founded"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The cafeteria serves 5 lunch options.",
+     "value": 5,
+     "terms": [
+      "cafeteria",
+      "lunch"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many desks stay empty when every student in the school sits at a desk in one of the classrooms?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 22,
+    "unit": "desks",
+    "accept_units": {
+     "desks": 1,
+     "desk": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_015",
+   "split": "report",
+   "domain": "geometry",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A room's floor is 6 meters long.",
+     "value": 6,
+     "terms": [
+      "length of the floor",
+      "floor's length",
+      "long the floor",
+      "floor length",
+      "length",
+      "length of the room",
+      "room's length",
+      "long the room"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The room's floor is 5 meters wide.",
+     "value": 5,
+     "terms": [
+      "width of the floor",
+      "floor's width",
+      "wide the floor",
+      "floor width",
+      "width",
+      "width of the room",
+      "room's width",
+      "wide the room"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "One box of tiles covers 3 square meters.",
+     "value": 3,
+     "terms": [
+      "box covers",
+      "boxes cover",
+      "coverage",
+      "covers per box",
+      "area per box",
+      "square meters per box",
+      "area each box",
+      "area a box",
+      "area one box",
+      "much a box",
+      "much each box",
+      "much one box",
+      "area covered by each box",
+      "area covered by one box",
+      "area covered by a box",
+      "size of a box",
+      "box of tiles covers"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The room has 2 doors.",
+     "value": 2,
+     "terms": [
+      "doors"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The ceiling lamp has 4 bulbs.",
+     "value": 4,
+     "terms": [
+      "bulbs",
+      "lamp"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The house is at number 17 on its street.",
+     "value": 17,
+     "terms": [
+      "street",
+      "house"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many boxes of tiles are needed to cover the whole floor of the room?",
+   "formula": "n1 * n2 / n3",
+   "answer": {
+    "value": 10,
+    "unit": "boxes",
+    "accept_units": {
+     "boxes": 1,
+     "box": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_016",
+   "split": "report",
+   "domain": "percent",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A class has 30 students.",
+     "value": 30,
+     "terms": [
+      "size of the class",
+      "class size",
+      "students in the class",
+      "students are in the class",
+      "total number of students",
+      "total students",
+      "many students there are"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "40 percent of the students play an instrument.",
+     "value": 40,
+     "terms": [
+      "percent",
+      "percentage",
+      "fraction of the students",
+      "proportion",
+      "share of the students"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "5 of the students who play an instrument play the violin.",
+     "value": 5,
+     "terms": [
+      "violin"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The classroom is room 12.",
+     "value": 12,
+     "terms": [
+      "room"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The school has 3 music teachers.",
+     "value": 3,
+     "terms": [
+      "teachers"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The class meets 4 days a week.",
+     "value": 4,
+     "terms": [
+      "meets"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many students in the class play an instrument other than the violin?",
+   "formula": "n1 * n2 / 100 - n3",
+   "answer": {
+    "value": 7,
+    "unit": "students",
+    "accept_units": {
+     "students": 1,
+     "student": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_017",
+   "split": "report",
+   "domain": "weight",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A bakery has an order for 30 cakes.",
+     "value": 30,
+     "terms": [
+      "number of cakes",
+      "how many cakes",
+      "many cakes",
+      "quantity of cakes",
+      "amount of cakes",
+      "cake count",
+      "total cakes"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each cake needs 2 kilograms of flour.",
+     "value": 2,
+     "terms": [
+      "flour per cake",
+      "flour each cake",
+      "flour for each cake",
+      "flour a cake",
+      "flour one cake",
+      "flour for one cake",
+      "flour for a cake",
+      "flour needed per cake",
+      "flour required per cake",
+      "flour in each cake",
+      "flour is needed for each cake",
+      "flour is needed per cake"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The bakery has 45 kilograms of flour in stock.",
+     "value": 45,
+     "terms": [
+      "in stock",
+      "flour the bakery has",
+      "flour the bakery already has",
+      "flour on hand",
+      "stock of flour",
+      "already has",
+      "existing flour",
+      "current stock"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The oven has 4 racks.",
+     "value": 4,
+     "terms": [
+      "racks",
+      "oven"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The delivery van is 7 years old.",
+     "value": 7,
+     "terms": [
+      "van"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The shop window shows 5 posters.",
+     "value": 5,
+     "terms": [
+      "posters",
+      "window"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many more kilograms of flour must the bakery buy to fill the order, beyond the flour it has in stock?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 15,
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_018",
+   "split": "report",
+   "domain": "cost",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A painter charges 45 dollars per hour.",
+     "value": 45,
+     "terms": [
+      "hourly rate",
+      "rate per hour",
+      "charge per hour",
+      "charges per hour",
+      "painter charges",
+      "painter's rate",
+      "hourly charge",
+      "hourly wage",
+      "cost per hour",
+      "price per hour",
+      "hourly fee"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The job takes 8 hours.",
+     "value": 8,
+     "terms": [
+      "number of hours",
+      "how many hours",
+      "many hours",
+      "quantity of hours",
+      "amount of hours",
+      "hour count",
+      "total hours",
+      "long the job",
+      "duration of the job",
+      "length of the job",
+      "time the job takes"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The paint for the job costs 90 dollars.",
+     "value": 90,
+     "terms": [
+      "cost of the paint",
+      "price of the paint",
+      "paint costs",
+      "paint cost",
+      "cost of paint",
+      "price of paint"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The house has 7 rooms.",
+     "value": 7,
+     "terms": [
+      "rooms"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The painter owns 12 brushes.",
+     "value": 12,
+     "terms": [
+      "brushes"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The house was built 31 years ago.",
+     "value": 31,
+     "terms": [
+      "built"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the job cost in total, counting the painter's hours of work and the paint?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 450,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_019",
+   "split": "report",
+   "domain": "time",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A course has 12 lessons.",
+     "value": 12,
+     "terms": [
+      "number of lessons",
+      "how many lessons",
+      "many lessons",
+      "quantity of lessons",
+      "amount of lessons",
+      "lesson count",
+      "total lessons"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each lesson lasts 45 minutes.",
+     "value": 45,
+     "terms": [
+      "length of each lesson",
+      "length of a lesson",
+      "duration of each lesson",
+      "duration of a lesson",
+      "long each lesson",
+      "lesson lasts",
+      "lessons last",
+      "lesson length",
+      "lesson duration",
+      "time per lesson",
+      "minutes per lesson",
+      "long a lesson",
+      "length of the lessons",
+      "duration of the lessons",
+      "time for each lesson"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The course ends with an exam that lasts 60 minutes.",
+     "value": 60,
+     "terms": [
+      "length of the exam",
+      "duration of the exam",
+      "long the exam",
+      "exam lasts",
+      "exam length",
+      "exam duration",
+      "time for the exam",
+      "exam time",
+      "exam takes"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The classroom has 28 chairs.",
+     "value": 28,
+     "terms": [
+      "chairs"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The teacher has taught for 8 years.",
+     "value": 8,
+     "terms": [
+      "taught",
+      "teacher"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The school has 3 floors.",
+     "value": 3,
+     "terms": [
+      "floors"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many minutes does the course take in total, counting all the lessons and the exam?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 600,
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_020",
+   "split": "report",
+   "domain": "distance",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A running track is 400 meters long.",
+     "value": 400,
+     "terms": [
+      "length of the track",
+      "track length",
+      "long the track",
+      "distance of one lap",
+      "length of a lap",
+      "length of one lap",
+      "length of each lap",
+      "lap length",
+      "distance per lap",
+      "meters per lap",
+      "long a lap",
+      "long each lap",
+      "long one lap",
+      "distance of a lap",
+      "distance of each lap",
+      "size of the track",
+      "lap distance"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The runner completes 7 laps of the track.",
+     "value": 7,
+     "terms": [
+      "number of laps",
+      "how many laps",
+      "many laps",
+      "quantity of laps",
+      "amount of laps",
+      "lap count",
+      "total laps"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "After the laps, the runner walks 250 meters to cool down.",
+     "value": 250,
+     "terms": [
+      "cool down",
+      "cool-down",
+      "cooldown",
+      "walks",
+      "walk",
+      "walking",
+      "walked"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The stadium has 12 floodlights.",
+     "value": 12,
+     "terms": [
+      "floodlights"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The runner is 29 years old.",
+     "value": 29,
+     "terms": [
+      "years old",
+      "age"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The race is in 18 days.",
+     "value": 18,
+     "terms": [
+      "race"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many meters does the runner cover in total, counting the laps and the cool-down walk?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 3050,
+    "unit": "meters",
+    "accept_units": {
+     "meters": 1,
+     "meter": 1,
+     "m": 1,
+     "metres": 1,
+     "metre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_021",
+   "split": "report",
+   "domain": "production",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A workshop has an order for 200 chairs.",
+     "value": 200,
+     "terms": [
+      "size of the order",
+      "order size",
+      "chairs in the order",
+      "chairs ordered",
+      "total number of chairs",
+      "order is for",
+      "total chairs",
+      "chairs the order",
+      "total order",
+      "number of chairs in the order",
+      "many chairs are in the order",
+      "many chairs were ordered"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A worker assembles 15 chairs per day.",
+     "value": 15,
+     "terms": [
+      "chairs per day",
+      "chairs a day",
+      "chairs each day",
+      "worker assembles",
+      "rate",
+      "daily",
+      "fast the worker",
+      "assembled per day",
+      "assembles per day",
+      "assembled each day",
+      "assembles each day",
+      "per day"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The worker has worked on the order for 8 days.",
+     "value": 8,
+     "terms": [
+      "number of days",
+      "how many days",
+      "many days",
+      "quantity of days",
+      "amount of days",
+      "day count",
+      "total days",
+      "long the worker",
+      "time the worker",
+      "worked so far",
+      "days worked",
+      "days the worker"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The workshop has 4 workbenches.",
+     "value": 4,
+     "terms": [
+      "workbenches"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The delivery truck is 9 years old.",
+     "value": 9,
+     "terms": [
+      "truck"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The workshop is at number 36 on its street.",
+     "value": 36,
+     "terms": [
+      "street"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many chairs from the order are still to be assembled after the days the worker has worked?",
+   "formula": "n1 - n2 * n3",
+   "answer": {
+    "value": 80,
+    "unit": "chairs",
+    "accept_units": {
+     "chairs": 1,
+     "chair": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_022",
+   "split": "report",
+   "domain": "count",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The garage has 4 levels.",
+     "value": 4,
+     "terms": [
+      "number of levels",
+      "how many levels",
+      "many levels",
+      "quantity of levels",
+      "amount of levels",
+      "level count",
+      "total levels"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each level has 60 parking spaces.",
+     "value": 60,
+     "terms": [
+      "spaces per level",
+      "spaces on each level",
+      "spaces each level",
+      "spaces a level",
+      "spaces one level",
+      "spaces in each level",
+      "capacity of each level",
+      "spaces on a level",
+      "each level's",
+      "spaces per floor",
+      "spaces are on each level",
+      "spaces each floor"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "175 cars are parked in the garage.",
+     "value": 175,
+     "terms": [
+      "number of cars",
+      "how many cars",
+      "many cars",
+      "quantity of cars",
+      "amount of cars",
+      "car count",
+      "total cars",
+      "cars parked",
+      "parked cars",
+      "cars are parked",
+      "cars in the garage",
+      "spaces taken",
+      "occupied",
+      "spaces are taken"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The garage has 2 pay stations.",
+     "value": 2,
+     "terms": [
+      "pay stations"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The garage closes at 11 at night.",
+     "value": 11,
+     "terms": [
+      "closes"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "Parking costs 3 dollars an hour.",
+     "value": 3,
+     "terms": [
+      "parking costs",
+      "price of parking"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many parking spaces in the garage are free, given the cars parked there?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 65,
+    "unit": "spaces",
+    "accept_units": {
+     "spaces": 1,
+     "space": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_023",
+   "split": "report",
+   "domain": "geometry",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A swimming pool is 25 meters long.",
+     "value": 25,
+     "terms": [
+      "length of the pool",
+      "pool's length",
+      "long the pool",
+      "pool length",
+      "length"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The pool is 10 meters wide.",
+     "value": 10,
+     "terms": [
+      "width of the pool",
+      "pool's width",
+      "wide the pool",
+      "pool width",
+      "width"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The pool is 2 meters deep everywhere.",
+     "value": 2,
+     "terms": [
+      "depth of the pool",
+      "pool's depth",
+      "deep the pool",
+      "pool depth",
+      "depth"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The pool has 6 ladders.",
+     "value": 6,
+     "terms": [
+      "ladders"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The changing room has 30 lockers.",
+     "value": 30,
+     "terms": [
+      "lockers",
+      "changing room"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The pool was opened 14 years ago.",
+     "value": 14,
+     "terms": [
+      "opened"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many cubic meters of water does the pool hold when it is full?",
+   "formula": "n1 * n2 * n3",
+   "answer": {
+    "value": 500,
+    "unit": "cubic meters",
+    "accept_units": {
+     "cubic meters": 1,
+     "cubic meter": 1,
+     "cubic metres": 1,
+     "m³": 1,
+     "m^3": 1,
+     "m3": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_024",
+   "split": "report",
+   "domain": "percent",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The tank holds 200 liters of juice mix.",
+     "value": 200,
+     "terms": [
+      "liters of juice mix",
+      "amount of juice mix",
+      "volume of the mix",
+      "much juice mix",
+      "size of the tank",
+      "tank holds",
+      "amount in the tank",
+      "total volume",
+      "volume of juice",
+      "amount of mix",
+      "liters of mix",
+      "quantity of juice mix",
+      "much mix"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "30 percent of the juice mix is concentrate.",
+     "value": 30,
+     "terms": [
+      "percent",
+      "percentage",
+      "fraction of the mix",
+      "proportion",
+      "share of the mix",
+      "concentration"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "A worker then pours in 20 more liters of pure concentrate.",
+     "value": 20,
+     "terms": [
+      "pours in",
+      "added",
+      "poured",
+      "adds",
+      "extra concentrate",
+      "additional concentrate",
+      "pure concentrate"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The tank is cleaned every 6 days.",
+     "value": 6,
+     "terms": [
+      "cleaned"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The factory has 9 mixing rooms.",
+     "value": 9,
+     "terms": [
+      "mixing rooms"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The label lists 14 ingredients.",
+     "value": 14,
+     "terms": [
+      "label",
+      "ingredients"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many liters of concentrate are in the tank after the worker pours in the extra concentrate?",
+   "formula": "n1 * n2 / 100 + n3",
+   "answer": {
+    "value": 80,
+    "unit": "liters",
+    "accept_units": {
+     "liters": 1,
+     "liter": 1,
+     "litres": 1,
+     "litre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_025",
+   "split": "report",
+   "domain": "weight",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "An empty backpack weighs 3 kilograms.",
+     "value": 3,
+     "terms": [
+      "empty backpack",
+      "backpack itself",
+      "backpack alone"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A hiker packs 6 water bottles into the backpack.",
+     "value": 6,
+     "terms": [
+      "number of water bottles",
+      "how many water bottles",
+      "many water bottles",
+      "quantity of water bottles",
+      "amount of water bottles",
+      "water bottle count",
+      "total water bottles",
+      "number of bottles",
+      "how many bottles",
+      "many bottles",
+      "quantity of bottles",
+      "amount of bottles",
+      "bottle count",
+      "total bottles"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "Each water bottle weighs 2 kilograms.",
+     "value": 2,
+     "terms": [
+      "weight of each water bottle",
+      "weight of a water bottle",
+      "weight of one water bottle",
+      "weight of a single water bottle",
+      "weight per water bottle",
+      "weight of the water bottles",
+      "weight of the water bottle",
+      "weight for each water bottle",
+      "weight for a water bottle",
+      "weight of water bottles",
+      "water bottle weight",
+      "each water bottle's weight",
+      "water bottle weighs",
+      "water bottles weigh",
+      "weight of each bottle",
+      "weight of a bottle",
+      "weight of one bottle",
+      "weight of a single bottle",
+      "weight per bottle",
+      "weight of the bottles",
+      "weight of the bottle",
+      "weight for each bottle",
+      "weight for a bottle",
+      "weight of bottles",
+      "bottle weight",
+      "each bottle's weight",
+      "bottle weighs",
+      "bottles weigh"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The trail is marked with 18 signs.",
+     "value": 18,
+     "terms": [
+      "signs",
+      "trail"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The campsite has 5 fire pits.",
+     "value": 5,
+     "terms": [
+      "campsite",
+      "fire pits"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The trail map folds into 8 panels.",
+     "value": 8,
+     "terms": [
+      "map"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many kilograms does the backpack weigh once the water bottles are packed, counting the empty backpack?",
+   "formula": "n1 + n2 * n3",
+   "answer": {
+    "value": 15,
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_026",
+   "split": "report",
+   "domain": "cost",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The school orders 24 textbooks.",
+     "value": 24,
+     "terms": [
+      "number of textbooks",
+      "how many textbooks",
+      "many textbooks",
+      "quantity of textbooks",
+      "amount of textbooks",
+      "textbook count",
+      "total textbooks"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each textbook costs 15 dollars.",
+     "value": 15,
+     "terms": [
+      "price of each textbook",
+      "price of a textbook",
+      "price of one textbook",
+      "price of a single textbook",
+      "price per textbook",
+      "price of the textbooks",
+      "price of the textbook",
+      "price for each textbook",
+      "price for a textbook",
+      "price of textbooks",
+      "textbook price",
+      "each textbook's price",
+      "cost of each textbook",
+      "cost of a textbook",
+      "cost of one textbook",
+      "cost of a single textbook",
+      "cost per textbook",
+      "cost of the textbooks",
+      "cost of the textbook",
+      "cost for each textbook",
+      "cost for a textbook",
+      "cost of textbooks",
+      "textbook cost",
+      "each textbook's cost",
+      "textbook costs",
+      "textbooks cost"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "Shipping for the order costs 40 dollars.",
+     "value": 40,
+     "terms": [
+      "shipping"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The school has 3 science labs.",
+     "value": 3,
+     "terms": [
+      "labs"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The school bus seats 48 students.",
+     "value": 48,
+     "terms": [
+      "bus"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The library is open 6 days a week.",
+     "value": 6,
+     "terms": [
+      "library"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the school pay in total for the textbooks, including shipping?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 400,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_027",
+   "split": "report",
+   "domain": "time",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "One ferry crossing takes 25 minutes.",
+     "value": 25,
+     "terms": [
+      "length of a crossing",
+      "length of each crossing",
+      "duration of a crossing",
+      "duration of each crossing",
+      "long a crossing",
+      "long each crossing",
+      "crossing takes",
+      "crossings take",
+      "time per crossing",
+      "crossing time",
+      "time for each crossing",
+      "time for one crossing",
+      "time of each crossing",
+      "long one crossing",
+      "minutes per crossing",
+      "time each crossing"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The ferry makes 6 crossings a day.",
+     "value": 6,
+     "terms": [
+      "number of crossings",
+      "how many crossings",
+      "many crossings",
+      "quantity of crossings",
+      "amount of crossings",
+      "crossing count",
+      "total crossings",
+      "crossings per day",
+      "crossings a day",
+      "crossings each day"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The ferry spends 40 minutes a day refueling.",
+     "value": 40,
+     "terms": [
+      "refueling",
+      "refuelling",
+      "refuel"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The harbor has 4 piers.",
+     "value": 4,
+     "terms": [
+      "piers",
+      "harbor"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The ferry carries up to 50 cars.",
+     "value": 50,
+     "terms": [
+      "cars"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The captain is 52 years old.",
+     "value": 52,
+     "terms": [
+      "captain"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many minutes a day is the ferry busy, counting its crossings and its refueling?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 190,
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_028",
+   "split": "report",
+   "domain": "distance",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The road is 80 kilometers long.",
+     "value": 80,
+     "terms": [
+      "length of the road",
+      "road length",
+      "long the road",
+      "total length",
+      "road's length",
+      "total distance of the road",
+      "long is the road"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The crew repaves 6 kilometers of the road each week.",
+     "value": 6,
+     "terms": [
+      "kilometers per week",
+      "kilometers each week",
+      "repaves each week",
+      "repaves per week",
+      "repaved each week",
+      "repaved per week",
+      "weekly",
+      "rate",
+      "per week",
+      "crew repaves",
+      "fast the crew",
+      "pace"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The crew has been working for 9 weeks.",
+     "value": 9,
+     "terms": [
+      "number of weeks",
+      "how many weeks",
+      "many weeks",
+      "quantity of weeks",
+      "amount of weeks",
+      "week count",
+      "total weeks",
+      "long the crew",
+      "time the crew has",
+      "worked so far",
+      "been working",
+      "how long"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The road passes 4 villages.",
+     "value": 4,
+     "terms": [
+      "villages"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The crew's truck is 5 years old.",
+     "value": 5,
+     "terms": [
+      "truck"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The road was first built 62 years ago.",
+     "value": 62,
+     "terms": [
+      "built"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many kilometers of the road are still left to repave after the weeks the crew has worked?",
+   "formula": "n1 - n2 * n3",
+   "answer": {
+    "value": 26,
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_029",
+   "split": "report",
+   "domain": "production",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A tank holds 3000 liters when full.",
+     "value": 3000,
+     "terms": [
+      "capacity",
+      "tank holds",
+      "size of the tank",
+      "volume of the tank",
+      "tank's capacity",
+      "full tank",
+      "tank can hold",
+      "total volume",
+      "holds when full"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The tank already contains 600 liters.",
+     "value": 600,
+     "terms": [
+      "already contains",
+      "already in the tank",
+      "currently in the tank",
+      "current amount",
+      "currently contains",
+      "water already",
+      "liters already",
+      "tank contains",
+      "amount in the tank",
+      "initial amount",
+      "starting amount",
+      "already has",
+      "currently has",
+      "current level",
+      "currently holds"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "A pump adds 120 liters per minute.",
+     "value": 120,
+     "terms": [
+      "liters per minute",
+      "rate of the pump",
+      "pump's rate",
+      "pump rate",
+      "pump adds",
+      "speed of the pump",
+      "flow rate",
+      "fast the pump",
+      "pumping rate",
+      "pump's speed",
+      "rate at which the pump",
+      "pump speed"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The pump was repaired 2 weeks ago.",
+     "value": 2,
+     "terms": [
+      "repaired"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The site has 13 workers.",
+     "value": 13,
+     "terms": [
+      "workers"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The fence around the site has 5 gates.",
+     "value": 5,
+     "terms": [
+      "gates",
+      "fence"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many minutes does the pump need to fill the rest of the tank, starting from what the tank already contains?",
+   "formula": "(n1 - n2) / n3",
+   "answer": {
+    "value": 20,
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_030",
+   "split": "report",
+   "domain": "count",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The theater has 20 rows of seats.",
+     "value": 20,
+     "terms": [
+      "number of rows",
+      "how many rows",
+      "many rows",
+      "quantity of rows",
+      "amount of rows",
+      "row count",
+      "total rows"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each row has 18 seats.",
+     "value": 18,
+     "terms": [
+      "seats per row",
+      "seats in each row",
+      "seats each row",
+      "seats a row",
+      "seats one row",
+      "seats in a row",
+      "seats in every row",
+      "each row's",
+      "seats are in each row"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "45 of the seats are reserved for guests and cannot be sold.",
+     "value": 45,
+     "terms": [
+      "reserved"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The stage is 12 meters wide.",
+     "value": 12,
+     "terms": [
+      "stage"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The theater has 6 exits.",
+     "value": 6,
+     "terms": [
+      "exits"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The play runs for 3 weeks.",
+     "value": 3,
+     "terms": [
+      "play runs"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many seats in the theater can be sold, leaving out the seats reserved for guests?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 315,
+    "unit": "seats",
+    "accept_units": {
+     "seats": 1,
+     "seat": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_031",
+   "split": "report",
+   "domain": "geometry",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A wall is 9 meters long.",
+     "value": 9,
+     "terms": [
+      "length of the wall",
+      "wall's length",
+      "long the wall",
+      "wall length",
+      "length"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The wall is 3 meters high.",
+     "value": 3,
+     "terms": [
+      "height of the wall",
+      "wall's height",
+      "high the wall",
+      "wall height",
+      "height",
+      "tall the wall"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "A window takes up 4 square meters of the wall.",
+     "value": 4,
+     "terms": [
+      "window"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The room has 2 radiators.",
+     "value": 2,
+     "terms": [
+      "radiators"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The ladder has 7 steps.",
+     "value": 7,
+     "terms": [
+      "ladder",
+      "steps"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The house was built 40 years ago.",
+     "value": 40,
+     "terms": [
+      "built"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many square meters of the wall need to be painted, leaving out the window?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 23,
+    "unit": "square meters",
+    "accept_units": {
+     "square meters": 1,
+     "square meter": 1,
+     "square metres": 1,
+     "m²": 1,
+     "m^2": 1,
+     "m2": 1,
+     "sq m": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_032",
+   "split": "report",
+   "domain": "percent",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The salesperson's base pay is 2000 dollars a month.",
+     "value": 2000,
+     "terms": [
+      "base pay",
+      "base salary",
+      "fixed pay",
+      "basic pay",
+      "base wage"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The salesperson earns a commission of 5 percent of sales.",
+     "value": 5,
+     "terms": [
+      "commission rate",
+      "rate of commission",
+      "percent",
+      "percentage",
+      "commission percentage"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The salesperson's sales this month were 30000 dollars.",
+     "value": 30000,
+     "terms": [
+      "sales this month",
+      "amount of sales",
+      "total sales",
+      "sales were",
+      "value of the sales",
+      "sales figure",
+      "much the salesperson sold",
+      "sales amount",
+      "monthly sales",
+      "sales for the month",
+      "sales made",
+      "sales total"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The salesperson has 12 regular clients.",
+     "value": 12,
+     "terms": [
+      "clients"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The office has 6 desks.",
+     "value": 6,
+     "terms": [
+      "desks"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The company car is 3 years old.",
+     "value": 3,
+     "terms": [
+      "car"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the salesperson earn this month in total, counting base pay and commission on sales?",
+   "formula": "n1 + n2 * n3 / 100",
+   "answer": {
+    "value": 3500,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_033",
+   "split": "report",
+   "domain": "weight",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "An elevator can carry at most 900 kilograms.",
+     "value": 900,
+     "terms": [
+      "elevator can carry",
+      "capacity",
+      "maximum load",
+      "weight limit",
+      "load limit",
+      "limit of the elevator",
+      "elevator's limit",
+      "maximum weight"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A machine weighing 420 kilograms is loaded into the elevator.",
+     "value": 420,
+     "terms": [
+      "weight of the machine",
+      "machine weighs",
+      "machine's weight",
+      "machine weight",
+      "heavy the machine"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "Each worker weighs 80 kilograms.",
+     "value": 80,
+     "terms": [
+      "weight of each worker",
+      "weight of a worker",
+      "weight of one worker",
+      "weight of a single worker",
+      "weight per worker",
+      "weight of the workers",
+      "weight of the worker",
+      "weight for each worker",
+      "weight for a worker",
+      "weight of workers",
+      "worker weight",
+      "each worker's weight",
+      "worker weighs",
+      "workers weigh"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The building has 12 floors.",
+     "value": 12,
+     "terms": [
+      "floors"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The lobby has 3 sofas.",
+     "value": 3,
+     "terms": [
+      "lobby",
+      "sofas"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The stairwell has 16 lights.",
+     "value": 16,
+     "terms": [
+      "stairwell",
+      "lights"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many workers can ride in the elevator together with the machine without going over the limit the elevator can carry?",
+   "formula": "(n1 - n2) / n3",
+   "answer": {
+    "value": 6,
+    "unit": "workers",
+    "accept_units": {
+     "workers": 1,
+     "worker": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_034",
+   "split": "report",
+   "domain": "cost",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "Maria has 500 dollars.",
+     "value": 500,
+     "terms": [
+      "money maria has",
+      "much money maria",
+      "maria has",
+      "maria's budget",
+      "maria's money",
+      "amount maria",
+      "starting amount",
+      "initial amount",
+      "much maria has",
+      "maria started with",
+      "maria starts with"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Maria buys 3 chairs.",
+     "value": 3,
+     "terms": [
+      "number of chairs",
+      "how many chairs",
+      "many chairs",
+      "quantity of chairs",
+      "amount of chairs",
+      "chair count",
+      "total chairs"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "Each chair costs 70 dollars.",
+     "value": 70,
+     "terms": [
+      "price of each chair",
+      "price of a chair",
+      "price of one chair",
+      "price of a single chair",
+      "price per chair",
+      "price of the chairs",
+      "price of the chair",
+      "price for each chair",
+      "price for a chair",
+      "price of chairs",
+      "chair price",
+      "each chair's price",
+      "cost of each chair",
+      "cost of a chair",
+      "cost of one chair",
+      "cost of a single chair",
+      "cost per chair",
+      "cost of the chairs",
+      "cost of the chair",
+      "cost for each chair",
+      "cost for a chair",
+      "cost of chairs",
+      "chair cost",
+      "each chair's cost",
+      "chair costs",
+      "chairs cost"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The furniture store has 22 employees.",
+     "value": 22,
+     "terms": [
+      "employees"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The apartment is on floor 8.",
+     "value": 8,
+     "terms": [
+      "floor",
+      "apartment"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The delivery truck has 6 wheels.",
+     "value": 6,
+     "terms": [
+      "truck",
+      "wheels"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does Maria have left after paying for the chairs?",
+   "formula": "n1 - n2 * n3",
+   "answer": {
+    "value": 290,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_035",
+   "split": "report",
+   "domain": "time",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A project needs 120 hours of work in total.",
+     "value": 120,
+     "terms": [
+      "total hours",
+      "hours of work the project",
+      "total work",
+      "hours the project needs",
+      "size of the project",
+      "total amount of work",
+      "work the project needs",
+      "hours needed",
+      "hours required",
+      "project needs",
+      "total number of hours",
+      "work required",
+      "project requires"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The team has already done 40 hours of the work.",
+     "value": 40,
+     "terms": [
+      "already done",
+      "already completed",
+      "hours already",
+      "work already",
+      "completed so far",
+      "done so far",
+      "hours the team has done",
+      "work the team has done",
+      "hours completed",
+      "work completed",
+      "has been done",
+      "been completed"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The team works 8 hours a day.",
+     "value": 8,
+     "terms": [
+      "hours per day",
+      "hours a day",
+      "hours each day",
+      "daily hours",
+      "works per day",
+      "works each day",
+      "team works",
+      "workday",
+      "hours the team works",
+      "daily work"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The office has 5 meeting rooms.",
+     "value": 5,
+     "terms": [
+      "meeting rooms"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The client's office is 14 kilometers away.",
+     "value": 14,
+     "terms": [
+      "client",
+      "kilometers away"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The office printer is 2 years old.",
+     "value": 2,
+     "terms": [
+      "printer"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many more days does the team need to finish the project, given the work already done and the hours it works each day?",
+   "formula": "(n1 - n2) / n3",
+   "answer": {
+    "value": 10,
+    "unit": "days",
+    "accept_units": {
+     "days": 1,
+     "day": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_036",
+   "split": "report",
+   "domain": "distance",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The drone can fly 12 kilometers on one battery.",
+     "value": 12,
+     "terms": [
+      "distance per battery",
+      "kilometers per battery",
+      "range per battery",
+      "range of the drone",
+      "on one battery",
+      "on a single battery",
+      "on each battery",
+      "per battery",
+      "drone's range",
+      "far one battery",
+      "far a battery",
+      "far each battery",
+      "battery lasts",
+      "distance one battery",
+      "distance each battery"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The pilot started today with 4 fully charged batteries.",
+     "value": 4,
+     "terms": [
+      "number of batteries",
+      "how many batteries",
+      "many batteries",
+      "quantity of batteries",
+      "amount of batteries",
+      "battery count",
+      "total batteries"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The drone has already flown 9 kilometers today.",
+     "value": 9,
+     "terms": [
+      "already flown",
+      "flown so far",
+      "flown today",
+      "already covered",
+      "distance already",
+      "kilometers already",
+      "has flown",
+      "already traveled",
+      "already travelled",
+      "flown already"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The drone has 6 propellers.",
+     "value": 6,
+     "terms": [
+      "propellers"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The camera records 30 frames per second.",
+     "value": 30,
+     "terms": [
+      "camera",
+      "frames"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The pilot got a license 2 years ago.",
+     "value": 2,
+     "terms": [
+      "license"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many more kilometers can the drone fly today on the pilot's batteries, after the distance already flown?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 39,
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_037",
+   "split": "report",
+   "domain": "production",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A farm has 40 hens.",
+     "value": 40,
+     "terms": [
+      "number of hens",
+      "how many hens",
+      "many hens",
+      "quantity of hens",
+      "amount of hens",
+      "hen count",
+      "total hens"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each hen lays 5 eggs a week.",
+     "value": 5,
+     "terms": [
+      "eggs per hen",
+      "eggs each hen",
+      "hen lays",
+      "hens lay",
+      "eggs a hen",
+      "eggs one hen",
+      "laying rate",
+      "lays per week",
+      "lays each week",
+      "lays a week",
+      "rate per hen",
+      "eggs laid by each hen",
+      "eggs laid per hen"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The farm keeps 20 eggs a week for itself.",
+     "value": 20,
+     "terms": [
+      "farm keeps",
+      "keeps for itself",
+      "kept for itself",
+      "eggs the farm keeps",
+      "eggs kept",
+      "kept by the farm",
+      "keeps",
+      "set aside"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The farm has 3 barns.",
+     "value": 3,
+     "terms": [
+      "barns"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The rooster is 4 years old.",
+     "value": 4,
+     "terms": [
+      "rooster"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The market is 12 kilometers away.",
+     "value": 12,
+     "terms": [
+      "market",
+      "kilometers"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many eggs does the farm sell each week after setting aside the eggs it keeps for itself?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 180,
+    "unit": "eggs",
+    "accept_units": {
+     "eggs": 1,
+     "egg": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_038",
+   "split": "report",
+   "domain": "count",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A box holds 8 mugs.",
+     "value": 8,
+     "terms": [
+      "mugs per box",
+      "mugs in each box",
+      "mugs in a box",
+      "mugs each box",
+      "mugs a box",
+      "mugs one box",
+      "box holds",
+      "boxes hold",
+      "mugs in one box",
+      "capacity of a box",
+      "capacity of each box",
+      "size of a box",
+      "size of each box",
+      "mugs are in each box",
+      "mugs are in a box",
+      "box contains"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The cafe orders 15 boxes of mugs.",
+     "value": 15,
+     "terms": [
+      "number of boxes",
+      "how many boxes",
+      "many boxes",
+      "quantity of boxes",
+      "amount of boxes",
+      "box count",
+      "total boxes"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "7 of the mugs arrive broken.",
+     "value": 7,
+     "terms": [
+      "broken",
+      "damaged"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The cafe has 22 tables.",
+     "value": 22,
+     "terms": [
+      "tables"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The cafe opens at 6 in the morning.",
+     "value": 6,
+     "terms": [
+      "opens"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The espresso machine is 4 years old.",
+     "value": 4,
+     "terms": [
+      "espresso"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many usable mugs does the cafe get from its boxes after the broken ones are thrown out?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 113,
+    "unit": "mugs",
+    "accept_units": {
+     "mugs": 1,
+     "mug": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_039",
+   "split": "report",
+   "domain": "geometry",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A rectangular field is 50 meters long.",
+     "value": 50,
+     "terms": [
+      "length of the field",
+      "field's length",
+      "long the field",
+      "field length",
+      "length"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The field is 30 meters wide.",
+     "value": 30,
+     "terms": [
+      "width of the field",
+      "field's width",
+      "wide the field",
+      "field width",
+      "width"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "A farmer walks all the way around the edge of the field 3 times.",
+     "value": 3,
+     "terms": [
+      "number of times",
+      "how many times",
+      "many times",
+      "number of laps",
+      "how many laps",
+      "times the farmer",
+      "times around"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The field has 4 gates.",
+     "value": 4,
+     "terms": [
+      "gates"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The farmer's dog is 6 years old.",
+     "value": 6,
+     "terms": [
+      "dog"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The barn holds 12 cows.",
+     "value": 12,
+     "terms": [
+      "barn",
+      "cows"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many meters does the farmer walk in total, counting every time around the edge of the field?",
+   "formula": "(n1 + n2) * 2 * n3",
+   "answer": {
+    "value": 480,
+    "unit": "meters",
+    "accept_units": {
+     "meters": 1,
+     "meter": 1,
+     "m": 1,
+     "metres": 1,
+     "metre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_040",
+   "split": "report",
+   "domain": "percent",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A student scored 70 points on the first test.",
+     "value": 70,
+     "terms": [
+      "first test",
+      "first score",
+      "score on the first",
+      "test 1",
+      "first exam"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The student scored 80 points on the second test.",
+     "value": 80,
+     "terms": [
+      "second test",
+      "second score",
+      "score on the second",
+      "test 2",
+      "second exam"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The student scored 90 points on the third test.",
+     "value": 90,
+     "terms": [
+      "third test",
+      "third score",
+      "score on the third",
+      "test 3",
+      "third exam"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "Each test had 25 questions.",
+     "value": 25,
+     "terms": [
+      "questions"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The class has 31 students.",
+     "value": 31,
+     "terms": [
+      "students",
+      "class"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The school year has 2 semesters.",
+     "value": 2,
+     "terms": [
+      "semesters"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "What is the student's average score, in points, across the first, second and third tests?",
+   "formula": "(n1 + n2 + n3) / 3",
+   "answer": {
+    "value": 80,
+    "unit": "points",
+    "accept_units": {
+     "points": 1,
+     "point": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_041",
+   "split": "report",
+   "domain": "weight",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A farmer harvests 25 sacks of potatoes.",
+     "value": 25,
+     "terms": [
+      "number of sacks",
+      "how many sacks",
+      "many sacks",
+      "quantity of sacks",
+      "amount of sacks",
+      "sack count",
+      "total sacks"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each sack weighs 40 kilograms.",
+     "value": 40,
+     "terms": [
+      "weight of each sack",
+      "weight of a sack",
+      "weight of one sack",
+      "weight of a single sack",
+      "weight per sack",
+      "weight of the sacks",
+      "weight of the sack",
+      "weight for each sack",
+      "weight for a sack",
+      "weight of sacks",
+      "sack weight",
+      "each sack's weight",
+      "sack weighs",
+      "sacks weigh"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The farmer keeps 200 kilograms of the potatoes for the farm.",
+     "value": 200,
+     "terms": [
+      "farmer keeps",
+      "keeps for the farm",
+      "kept for the farm",
+      "potatoes the farmer keeps",
+      "amount kept",
+      "kept by the farmer",
+      "keeps",
+      "set aside"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The farm has 9 fields.",
+     "value": 9,
+     "terms": [
+      "fields"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The tractor is 13 years old.",
+     "value": 13,
+     "terms": [
+      "tractor"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The market is open 6 days a week.",
+     "value": 6,
+     "terms": [
+      "market"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many kilograms of potatoes does the farmer sell after setting aside the potatoes kept for the farm?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 800,
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_042",
+   "split": "report",
+   "domain": "cost",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A gym membership costs 25 dollars per month.",
+     "value": 25,
+     "terms": [
+      "monthly cost",
+      "monthly price",
+      "cost per month",
+      "price per month",
+      "monthly fee",
+      "monthly rate",
+      "membership costs",
+      "cost of the membership",
+      "price of the membership",
+      "monthly membership",
+      "monthly charge",
+      "membership cost",
+      "membership price"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The gym charges a sign-up fee of 60 dollars.",
+     "value": 60,
+     "terms": [
+      "sign-up fee",
+      "signup fee",
+      "sign up fee"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "A member pays for 12 months.",
+     "value": 12,
+     "terms": [
+      "number of months",
+      "how many months",
+      "many months",
+      "quantity of months",
+      "amount of months",
+      "month count",
+      "total months",
+      "long the member",
+      "duration",
+      "length of the membership",
+      "how long"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The gym has 35 treadmills.",
+     "value": 35,
+     "terms": [
+      "treadmills"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The gym opens at 5 in the morning.",
+     "value": 5,
+     "terms": [
+      "opens"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The locker room has 80 lockers.",
+     "value": 80,
+     "terms": [
+      "lockers",
+      "locker room"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the member pay in total for the months of membership, including the sign-up fee?",
+   "formula": "n1 * n3 + n2",
+   "answer": {
+    "value": 360,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_043",
+   "split": "report",
+   "domain": "time",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A swimmer trains on 5 days each week.",
+     "value": 5,
+     "terms": [
+      "number of days",
+      "how many days",
+      "many days",
+      "days per week",
+      "days a week",
+      "days each week",
+      "training days",
+      "often the swimmer",
+      "days the swimmer trains",
+      "number of training sessions",
+      "how many sessions",
+      "many sessions",
+      "sessions per week",
+      "number of sessions",
+      "sessions a week",
+      "sessions each week"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each training session lasts 90 minutes.",
+     "value": 90,
+     "terms": [
+      "length of each session",
+      "length of a session",
+      "duration of each session",
+      "duration of a session",
+      "long each session",
+      "session lasts",
+      "sessions last",
+      "session length",
+      "session duration",
+      "time per session",
+      "minutes per session",
+      "long a session",
+      "length of the sessions",
+      "long each training",
+      "length of each training",
+      "duration of each training"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The swimmer also spends 30 minutes a week on stretching.",
+     "value": 30,
+     "terms": [
+      "stretching",
+      "stretch"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The pool has 8 lanes.",
+     "value": 8,
+     "terms": [
+      "lanes"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The club has 27 members.",
+     "value": 27,
+     "terms": [
+      "members",
+      "club"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The coach has 6 years of experience.",
+     "value": 6,
+     "terms": [
+      "coach",
+      "experience"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many minutes a week does the swimmer spend in total on training sessions and stretching?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 480,
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_044",
+   "split": "report",
+   "domain": "distance",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "Each hallway in the building is 30 meters long.",
+     "value": 30,
+     "terms": [
+      "length of each hallway",
+      "length of a hallway",
+      "length of the hallway",
+      "length of the hallways",
+      "long each hallway",
+      "long a hallway",
+      "hallway length",
+      "long the hallways",
+      "meters per hallway",
+      "length of one hallway",
+      "long one hallway",
+      "long is each hallway"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each floor of the building has 2 hallways.",
+     "value": 2,
+     "terms": [
+      "hallways per floor",
+      "hallways on each floor",
+      "hallways each floor",
+      "number of hallways",
+      "how many hallways",
+      "many hallways",
+      "hallways a floor",
+      "hallways on a floor",
+      "hallways in each floor",
+      "hallways are on each floor"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The building has 5 floors.",
+     "value": 5,
+     "terms": [
+      "number of floors",
+      "how many floors",
+      "many floors",
+      "quantity of floors",
+      "amount of floors",
+      "floor count",
+      "total floors",
+      "floors in the building",
+      "floors the building"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The lobby has 3 elevators.",
+     "value": 3,
+     "terms": [
+      "elevators",
+      "lobby"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The roof holds 48 solar panels.",
+     "value": 48,
+     "terms": [
+      "solar panels",
+      "roof"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The building was finished 12 years ago.",
+     "value": 12,
+     "terms": [
+      "finished"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many meters of hallway does the building have in total, counting every hallway on every floor?",
+   "formula": "n1 * n2 * n3",
+   "answer": {
+    "value": 300,
+    "unit": "meters",
+    "accept_units": {
+     "meters": 1,
+     "meter": 1,
+     "m": 1,
+     "metres": 1,
+     "metre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_045",
+   "split": "report",
+   "domain": "production",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A print shop has 4 presses.",
+     "value": 4,
+     "terms": [
+      "number of presses",
+      "how many presses",
+      "many presses",
+      "quantity of presses",
+      "amount of presses",
+      "press count",
+      "total presses"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each press prints 500 posters per hour.",
+     "value": 500,
+     "terms": [
+      "posters per hour",
+      "press prints",
+      "presses print",
+      "rate of each press",
+      "speed of each press",
+      "rate per press",
+      "posters each press",
+      "posters a press",
+      "posters one press",
+      "printing rate",
+      "printing speed",
+      "each press's",
+      "fast each press",
+      "output of each press",
+      "posters per press"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The shop has to print 6000 posters.",
+     "value": 6000,
+     "terms": [
+      "number of posters",
+      "how many posters",
+      "many posters",
+      "posters to print",
+      "total posters",
+      "size of the job",
+      "posters the shop",
+      "posters needed",
+      "posters required",
+      "size of the order",
+      "total number of posters",
+      "poster count",
+      "amount of posters"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The shop has 2 delivery bikes.",
+     "value": 2,
+     "terms": [
+      "bikes"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The shop opened 15 years ago.",
+     "value": 15,
+     "terms": [
+      "opened"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The posters are 60 centimeters wide.",
+     "value": 60,
+     "terms": [
+      "wide",
+      "width"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many hours does the shop need to print all the posters with all its presses running?",
+   "formula": "n3 / (n1 * n2)",
+   "answer": {
+    "value": 3,
+    "unit": "hours",
+    "accept_units": {
+     "hours": 1,
+     "hour": 1,
+     "hrs": 1,
+     "hr": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_046",
+   "split": "report",
+   "domain": "count",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A conference has 150 attendees.",
+     "value": 150,
+     "terms": [
+      "number of attendees",
+      "how many attendees",
+      "many attendees",
+      "quantity of attendees",
+      "amount of attendees",
+      "attendee count",
+      "total attendees",
+      "people attending",
+      "number of people",
+      "how many people",
+      "many people",
+      "number of guests",
+      "number of participants"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each table seats 10 attendees.",
+     "value": 10,
+     "terms": [
+      "seats per table",
+      "people per table",
+      "attendees per table",
+      "table seats",
+      "tables seat",
+      "capacity of each table",
+      "capacity of a table",
+      "each table's",
+      "seats at each table",
+      "seats at a table",
+      "people each table",
+      "attendees each table",
+      "size of each table",
+      "sit at each table",
+      "sit at a table",
+      "fit at each table",
+      "fit at a table",
+      "table holds",
+      "table can seat"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "12 tables are already set up.",
+     "value": 12,
+     "terms": [
+      "already set up",
+      "set up already",
+      "tables already",
+      "already been set up",
+      "tables are set up",
+      "currently set up",
+      "existing tables",
+      "tables set up"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The hotel has 9 floors.",
+     "value": 9,
+     "terms": [
+      "floors",
+      "hotel"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The keynote starts at 10 in the morning.",
+     "value": 10,
+     "terms": [
+      "keynote"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The conference lasts 3 days.",
+     "value": 3,
+     "terms": [
+      "lasts"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many more tables are needed to seat all the attendees, beyond the tables already set up?",
+   "formula": "n1 / n2 - n3",
+   "answer": {
+    "value": 3,
+    "unit": "tables",
+    "accept_units": {
+     "tables": 1,
+     "table": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_047",
+   "split": "report",
+   "domain": "geometry",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A shelf is 180 centimeters long.",
+     "value": 180,
+     "terms": [
+      "length of the shelf",
+      "shelf's length",
+      "long the shelf",
+      "shelf length",
+      "length"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each book is 4 centimeters thick.",
+     "value": 4,
+     "terms": [
+      "thickness",
+      "thick each book",
+      "thick a book",
+      "thick the books",
+      "width of each book",
+      "width of a book",
+      "wide each book",
+      "thick is each book"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "15 books are already on the shelf.",
+     "value": 15,
+     "terms": [
+      "already on the shelf",
+      "books already",
+      "on the shelf already",
+      "currently on the shelf",
+      "existing books",
+      "already there"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The bookcase is 12 years old.",
+     "value": 12,
+     "terms": [
+      "years old",
+      "bookcase"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The room has 3 lamps.",
+     "value": 3,
+     "terms": [
+      "lamps"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The reading chair has 4 legs.",
+     "value": 4,
+     "terms": [
+      "chair",
+      "legs"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many more books fit on the shelf next to the books that are already there?",
+   "formula": "n1 / n2 - n3",
+   "answer": {
+    "value": 30,
+    "unit": "books",
+    "accept_units": {
+     "books": 1,
+     "book": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_048",
+   "split": "report",
+   "domain": "percent",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The restaurant bill comes to 60 dollars before the tip.",
+     "value": 60,
+     "terms": [
+      "bill before the tip",
+      "amount of the bill",
+      "bill amount",
+      "size of the bill",
+      "bill comes to",
+      "total bill",
+      "cost of the meal",
+      "bill total",
+      "much the bill",
+      "original bill",
+      "bill itself",
+      "price of the meal"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The friends add a tip of 20 percent.",
+     "value": 20,
+     "terms": [
+      "tip percentage",
+      "percent",
+      "percentage",
+      "tip rate",
+      "size of the tip",
+      "tip amount",
+      "much to tip",
+      "much tip",
+      "rate of the tip"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "4 friends split the bill and tip equally.",
+     "value": 4,
+     "terms": [
+      "number of friends",
+      "how many friends",
+      "many friends",
+      "number of people",
+      "how many people",
+      "many people",
+      "friend count"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The restaurant has 15 tables.",
+     "value": 15,
+     "terms": [
+      "tables"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The restaurant opened 8 years ago.",
+     "value": 8,
+     "terms": [
+      "opened"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The waiter has worked there for 2 years.",
+     "value": 2,
+     "terms": [
+      "waiter"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does each friend pay when the bill plus the tip is split equally among the friends?",
+   "formula": "n1 * (100 + n2) / 100 / n3",
+   "answer": {
+    "value": 18,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_049",
+   "split": "report",
+   "domain": "weight",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A shipment contains 15 steel beams.",
+     "value": 15,
+     "terms": [
+      "number of beams",
+      "how many beams",
+      "many beams",
+      "quantity of beams",
+      "amount of beams",
+      "beam count",
+      "total beams",
+      "number of steel beams",
+      "how many steel beams",
+      "many steel beams",
+      "quantity of steel beams",
+      "amount of steel beams",
+      "steel beam count",
+      "total steel beams"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each steel beam weighs 120 kilograms.",
+     "value": 120,
+     "terms": [
+      "weight of each beam",
+      "weight of a beam",
+      "weight of one beam",
+      "weight of a single beam",
+      "weight per beam",
+      "weight of the beams",
+      "weight of the beam",
+      "weight for each beam",
+      "weight for a beam",
+      "weight of beams",
+      "beam weight",
+      "each beam's weight",
+      "beam weighs",
+      "beams weigh",
+      "weight of each steel beam",
+      "weight of a steel beam",
+      "weight of one steel beam",
+      "weight of a single steel beam",
+      "weight per steel beam",
+      "weight of the steel beams",
+      "weight of the steel beam",
+      "weight for each steel beam",
+      "weight for a steel beam",
+      "weight of steel beams",
+      "steel beam weight",
+      "each steel beam's weight",
+      "steel beam weighs",
+      "steel beams weigh"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The packaging for the shipment weighs 60 kilograms.",
+     "value": 60,
+     "terms": [
+      "packaging"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The crane has 4 cables.",
+     "value": 4,
+     "terms": [
+      "cables",
+      "crane"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The warehouse is at dock 7.",
+     "value": 7,
+     "terms": [
+      "dock",
+      "warehouse"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The foreman has 21 years of experience.",
+     "value": 21,
+     "terms": [
+      "foreman",
+      "experience"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many kilograms does the whole shipment weigh, counting the steel beams and the packaging?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 1860,
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_050",
+   "split": "report",
+   "domain": "cost",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A caterer charges 18 dollars per guest.",
+     "value": 18,
+     "terms": [
+      "cost per guest",
+      "price per guest",
+      "charge per guest",
+      "charges per guest",
+      "rate per guest",
+      "caterer charges",
+      "cost for each guest",
+      "price for each guest",
+      "cost of each guest",
+      "caterer's rate",
+      "catering cost",
+      "catering price",
+      "catering rate"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The party has 20 guests.",
+     "value": 20,
+     "terms": [
+      "number of guests",
+      "how many guests",
+      "many guests",
+      "quantity of guests",
+      "amount of guests",
+      "guest count",
+      "total guests"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "Renting the hall costs 150 dollars.",
+     "value": 150,
+     "terms": [
+      "hall rental",
+      "rental",
+      "renting the hall",
+      "cost of the hall",
+      "hall costs",
+      "rent the hall",
+      "hall fee",
+      "price of the hall",
+      "hall cost"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The hall has 9 windows.",
+     "value": 9,
+     "terms": [
+      "windows"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The band has 5 members.",
+     "value": 5,
+     "terms": [
+      "band"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The parking lot has 60 spaces.",
+     "value": 60,
+     "terms": [
+      "parking"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the party cost in total, counting the catering for the guests and the hall rental?",
+   "formula": "n1 * n2 + n3",
+   "answer": {
+    "value": 510,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_051",
+   "split": "report",
+   "domain": "time",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "One candle burns for 8 hours.",
+     "value": 8,
+     "terms": [
+      "long a candle",
+      "long each candle",
+      "long one candle",
+      "candle burns",
+      "candles burn",
+      "hours per candle",
+      "time per candle",
+      "candle lasts",
+      "candles last",
+      "hours each candle",
+      "hours a candle",
+      "hours one candle",
+      "burn time of each candle",
+      "burn time of a candle",
+      "burn time per candle",
+      "burn time of one candle",
+      "burning time of each candle",
+      "burning time of a candle",
+      "burning time per candle",
+      "burning time of one candle"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A pack contains 6 candles.",
+     "value": 6,
+     "terms": [
+      "number of candles",
+      "how many candles",
+      "many candles",
+      "quantity of candles",
+      "amount of candles",
+      "candle count",
+      "total candles",
+      "candles in the pack",
+      "candles in a pack",
+      "candles per pack",
+      "size of the pack",
+      "pack contains",
+      "pack size"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "One of the candles has already been burned for 3 hours.",
+     "value": 3,
+     "terms": [
+      "already been burned",
+      "already burned",
+      "already burnt",
+      "already been burnt",
+      "burned so far",
+      "been used",
+      "already used",
+      "has been burned",
+      "has already burned",
+      "hours already",
+      "used so far",
+      "time already"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The shop sells 9 scents.",
+     "value": 9,
+     "terms": [
+      "scents"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The candles are 20 centimeters tall.",
+     "value": 20,
+     "terms": [
+      "tall",
+      "height"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The pack costs 14 dollars.",
+     "value": 14,
+     "terms": [
+      "pack costs",
+      "price of the pack",
+      "cost of the pack"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many hours of burning time are left in the pack of candles, after the hours already burned?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 45,
+    "unit": "hours",
+    "accept_units": {
+     "hours": 1,
+     "hour": 1,
+     "hrs": 1,
+     "hr": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_052",
+   "split": "report",
+   "domain": "distance",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The harbor is 100 kilometers away from the boat.",
+     "value": 100,
+     "terms": [
+      "distance to the harbor",
+      "far the harbor",
+      "far away the harbor",
+      "distance of the harbor",
+      "total distance",
+      "far the boat is from",
+      "distance from the harbor",
+      "distance between the boat and",
+      "far it is to the harbor",
+      "how far away",
+      "starting distance",
+      "initial distance"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The boat travels toward the harbor at 14 kilometers per hour.",
+     "value": 14,
+     "terms": [
+      "speed of the boat",
+      "boat's speed",
+      "fast the boat",
+      "kilometers per hour",
+      "speed",
+      "boat travels at",
+      "rate of the boat"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The boat has been traveling for 5 hours.",
+     "value": 5,
+     "terms": [
+      "long the boat",
+      "time the boat has",
+      "hours the boat",
+      "time traveled",
+      "time travelled",
+      "traveling time",
+      "travel time",
+      "time spent traveling",
+      "number of hours",
+      "how many hours",
+      "many hours",
+      "been traveling"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The boat has 3 sails.",
+     "value": 3,
+     "terms": [
+      "sails"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The crew has 8 members.",
+     "value": 8,
+     "terms": [
+      "crew"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The lighthouse is 45 meters tall.",
+     "value": 45,
+     "terms": [
+      "lighthouse"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many kilometers is the boat still from the harbor after the hours it has traveled at its speed?",
+   "formula": "n1 - n2 * n3",
+   "answer": {
+    "value": 30,
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_053",
+   "split": "report",
+   "domain": "production",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A call center received 400 calls on Monday.",
+     "value": 400,
+     "terms": [
+      "calls received",
+      "received",
+      "calls came in",
+      "incoming calls",
+      "total calls",
+      "calls on monday",
+      "total number of calls",
+      "calls the center received",
+      "calls were received"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The call center has 12 agents.",
+     "value": 12,
+     "terms": [
+      "number of agents",
+      "how many agents",
+      "many agents",
+      "quantity of agents",
+      "amount of agents",
+      "agent count",
+      "total agents"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "Each agent can handle 30 calls a day.",
+     "value": 30,
+     "terms": [
+      "calls per agent",
+      "calls each agent",
+      "agent can handle",
+      "agents can handle",
+      "calls an agent",
+      "calls one agent",
+      "capacity of each agent",
+      "handle per day",
+      "handle a day",
+      "handle each day",
+      "each agent's",
+      "agent handles",
+      "rate per agent"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The office has 3 coffee machines.",
+     "value": 3,
+     "terms": [
+      "coffee"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The call center is on floor 14.",
+     "value": 14,
+     "terms": [
+      "floor"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The headsets are replaced every 2 years.",
+     "value": 2,
+     "terms": [
+      "headsets"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many of Monday's calls could not be handled, given the number of agents and what each agent can handle?",
+   "formula": "n1 - n2 * n3",
+   "answer": {
+    "value": 40,
+    "unit": "calls",
+    "accept_units": {
+     "calls": 1,
+     "call": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_054",
+   "split": "report",
+   "domain": "count",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The hotel has 7 floors.",
+     "value": 7,
+     "terms": [
+      "number of floors",
+      "how many floors",
+      "many floors",
+      "quantity of floors",
+      "amount of floors",
+      "floor count",
+      "total floors"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each floor has 22 rooms.",
+     "value": 22,
+     "terms": [
+      "rooms per floor",
+      "rooms on each floor",
+      "rooms each floor",
+      "rooms a floor",
+      "rooms one floor",
+      "rooms on a floor",
+      "each floor's",
+      "rooms on every floor",
+      "rooms are on each floor",
+      "rooms in each floor"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "31 rooms are closed for renovation.",
+     "value": 31,
+     "terms": [
+      "closed",
+      "renovation",
+      "renovated"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The hotel has 2 restaurants.",
+     "value": 2,
+     "terms": [
+      "restaurants"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The pool is 25 meters long.",
+     "value": 25,
+     "terms": [
+      "pool"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The hotel was opened 18 years ago.",
+     "value": 18,
+     "terms": [
+      "opened"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many rooms in the hotel are available, leaving out the rooms closed for renovation?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 123,
+    "unit": "rooms",
+    "accept_units": {
+     "rooms": 1,
+     "room": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_055",
+   "split": "report",
+   "domain": "geometry",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A lawn is 20 meters long.",
+     "value": 20,
+     "terms": [
+      "length of the lawn",
+      "lawn's length",
+      "long the lawn",
+      "lawn length",
+      "length"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The lawn is 15 meters wide.",
+     "value": 15,
+     "terms": [
+      "width of the lawn",
+      "lawn's width",
+      "wide the lawn",
+      "lawn width",
+      "width"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "One bag of grass seed covers 50 square meters.",
+     "value": 50,
+     "terms": [
+      "bag covers",
+      "bags cover",
+      "coverage",
+      "area per bag",
+      "square meters per bag",
+      "area each bag",
+      "area a bag",
+      "area one bag",
+      "much a bag",
+      "much each bag",
+      "much one bag",
+      "area covered by each bag",
+      "area covered by one bag",
+      "area covered by a bag",
+      "bag of grass seed covers",
+      "bag of seed covers"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The mower has 4 wheels.",
+     "value": 4,
+     "terms": [
+      "mower",
+      "wheels"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The garden shed has 2 windows.",
+     "value": 2,
+     "terms": [
+      "shed",
+      "windows"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The house is at number 63 on its street.",
+     "value": 63,
+     "terms": [
+      "street",
+      "house"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many bags of grass seed are needed to cover the whole lawn?",
+   "formula": "n1 * n2 / n3",
+   "answer": {
+    "value": 6,
+    "unit": "bags",
+    "accept_units": {
+     "bags": 1,
+     "bag": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "control": [
+     "u2",
+     "u1",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_056",
+   "split": "report",
+   "domain": "percent",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The tablet's battery is charged to 80 percent.",
+     "value": 80,
+     "terms": [
+      "starting charge",
+      "initial charge",
+      "charged to",
+      "battery level",
+      "current charge",
+      "charge level",
+      "starting level",
+      "initial level",
+      "starting percentage",
+      "initial percentage",
+      "battery starts",
+      "much charge",
+      "battery's charge",
+      "starting battery"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The battery loses 6 percent for each hour of use.",
+     "value": 6,
+     "terms": [
+      "loses per hour",
+      "loses each hour",
+      "percent per hour",
+      "drain rate",
+      "rate of drain",
+      "loses for each hour",
+      "battery loses",
+      "rate at which the battery",
+      "drains per hour",
+      "hourly drain",
+      "fast the battery",
+      "rate of loss",
+      "loss per hour",
+      "discharge rate",
+      "drain per hour",
+      "battery drains"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The tablet is used for 7 hours.",
+     "value": 7,
+     "terms": [
+      "number of hours",
+      "how many hours",
+      "many hours",
+      "long the tablet",
+      "hours of use",
+      "time the tablet",
+      "hours the tablet",
+      "usage time",
+      "duration of use",
+      "long it is used",
+      "hours used"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The tablet's screen is 11 inches wide.",
+     "value": 11,
+     "terms": [
+      "screen",
+      "inches"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The tablet stores 64 gigabytes.",
+     "value": 64,
+     "terms": [
+      "gigabytes",
+      "stores"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The charger cable is 2 meters long.",
+     "value": 2,
+     "terms": [
+      "cable",
+      "charger"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "What percent of battery charge is left after the hours the tablet is used?",
+   "formula": "n1 - n2 * n3",
+   "answer": {
+    "value": 38,
+    "unit": "percent",
+    "accept_units": {
+     "percent": 1,
+     "%": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n3",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u3",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_057",
+   "split": "report",
+   "domain": "weight",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "One batch of candy uses 4 kilograms of sugar.",
+     "value": 4,
+     "terms": [
+      "sugar per batch",
+      "sugar each batch",
+      "sugar one batch",
+      "sugar a batch",
+      "sugar in a batch",
+      "sugar for each batch",
+      "sugar for one batch",
+      "sugar for a batch",
+      "sugar used per batch",
+      "sugar needed per batch",
+      "sugar in each batch",
+      "sugar is used per batch",
+      "sugar is used in each batch"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A factory makes 50 batches of candy a day.",
+     "value": 50,
+     "terms": [
+      "number of batches",
+      "how many batches",
+      "many batches",
+      "quantity of batches",
+      "amount of batches",
+      "batch count",
+      "total batches",
+      "batches per day",
+      "batches a day",
+      "batches each day"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "The sugar comes in bags of 25 kilograms.",
+     "value": 25,
+     "terms": [
+      "size of a bag",
+      "size of each bag",
+      "bag size",
+      "sugar in each bag",
+      "sugar per bag",
+      "sugar in a bag",
+      "bag holds",
+      "bags hold",
+      "bag contains",
+      "bags contain",
+      "weight of each bag",
+      "weight of a bag",
+      "bag weighs",
+      "bags weigh",
+      "kilograms per bag",
+      "size of the bags",
+      "weight of the bags",
+      "capacity of each bag",
+      "capacity of a bag"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The factory has 3 loading docks.",
+     "value": 3,
+     "terms": [
+      "loading docks",
+      "docks"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The candy is sold in 19 countries.",
+     "value": 19,
+     "terms": [
+      "countries"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The factory was built 26 years ago.",
+     "value": 26,
+     "terms": [
+      "built"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many bags of sugar does the factory use in a day to make its batches of candy?",
+   "formula": "n1 * n2 / n3",
+   "answer": {
+    "value": 8,
+    "unit": "bags",
+    "accept_units": {
+     "bags": 1,
+     "bag": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1",
+     "n3"
+    ],
+    "control": [
+     "u1",
+     "u2",
+     "u3"
+    ]
+   }
+  },
+  {
+   "id": "ladder_058",
+   "split": "report",
+   "domain": "cost",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The regular price of a jacket is 80 dollars.",
+     "value": 80,
+     "terms": [
+      "regular price",
+      "original price",
+      "full price",
+      "normal price",
+      "usual price",
+      "price of a jacket",
+      "price of the jacket",
+      "jacket costs",
+      "cost of a jacket",
+      "cost of the jacket",
+      "jacket price",
+      "price of each jacket"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "A sale takes 15 dollars off each jacket.",
+     "value": 15,
+     "terms": [
+      "discount",
+      "sale takes",
+      "amount off",
+      "dollars off",
+      "taken off",
+      "much the sale",
+      "reduction",
+      "sale amount",
+      "markdown"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "A customer buys 4 jackets during the sale.",
+     "value": 4,
+     "terms": [
+      "number of jackets",
+      "how many jackets",
+      "many jackets",
+      "quantity of jackets",
+      "amount of jackets",
+      "jacket count",
+      "total jackets"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The store has 11 fitting rooms.",
+     "value": 11,
+     "terms": [
+      "fitting rooms"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The mall has 3 entrances.",
+     "value": 3,
+     "terms": [
+      "entrances"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The store opened 9 years ago.",
+     "value": 9,
+     "terms": [
+      "opened"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many dollars does the customer pay in total for the jackets at the sale price?",
+   "formula": "(n1 - n2) * n3",
+   "answer": {
+    "value": 260,
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n3",
+     "n1"
+    ],
+    "control": [
+     "u3",
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "ladder_059",
+   "split": "report",
+   "domain": "time",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "A download has 900 megabytes left.",
+     "value": 900,
+     "terms": [
+      "megabytes left",
+      "amount left",
+      "size of the download",
+      "download size",
+      "left to download",
+      "remaining megabytes",
+      "remaining size",
+      "remaining data",
+      "much is left",
+      "data left",
+      "megabytes remaining",
+      "megabytes remain",
+      "file size",
+      "size of the file",
+      "much data"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "The connection downloads 30 megabytes per minute.",
+     "value": 30,
+     "terms": [
+      "download speed",
+      "speed of the connection",
+      "connection speed",
+      "megabytes per minute",
+      "download rate",
+      "rate of the connection",
+      "fast the connection",
+      "connection downloads",
+      "internet speed",
+      "speed of the download",
+      "transfer rate",
+      "transfer speed",
+      "downloading speed"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "After the download, the installation takes 5 minutes.",
+     "value": 5,
+     "terms": [
+      "installation takes",
+      "installation time",
+      "time to install",
+      "long the installation",
+      "install time",
+      "installation duration",
+      "duration of the installation",
+      "time for the installation",
+      "time the installation",
+      "length of the installation",
+      "installing takes",
+      "long it takes to install"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The computer has 16 gigabytes of memory.",
+     "value": 16,
+     "terms": [
+      "memory"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The program is version 7.",
+     "value": 7,
+     "terms": [
+      "version"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The desk has 2 monitors.",
+     "value": 2,
+     "terms": [
+      "monitors"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u1",
+    "n2",
+    "u2",
+    "n3",
+    "u3"
+   ],
+   "question": "How many minutes will it be until the installation is finished, counting the rest of the download and the installation?",
+   "formula": "n1 / n2 + n3",
+   "answer": {
+    "value": 35,
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u3",
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "ladder_060",
+   "split": "report",
+   "domain": "count",
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The club has 3 squads.",
+     "value": 3,
+     "terms": [
+      "number of squads",
+      "how many squads",
+      "many squads",
+      "quantity of squads",
+      "amount of squads",
+      "squad count",
+      "total squads"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each squad has 11 players.",
+     "value": 11,
+     "terms": [
+      "players per squad",
+      "players in each squad",
+      "players each squad",
+      "players a squad",
+      "players one squad",
+      "players in a squad",
+      "size of each squad",
+      "size of a squad",
+      "squad size",
+      "each squad's",
+      "players are in each squad",
+      "players on each squad",
+      "players in every squad"
+     ]
+    },
+    {
+     "id": "n3",
+     "needed": true,
+     "text": "4 of the club's players are injured.",
+     "value": 4,
+     "terms": [
+      "injured",
+      "injuries",
+      "injury"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The club was founded 90 years ago.",
+     "value": 90,
+     "terms": [
+      "founded"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The stadium has 5 gates.",
+     "value": 5,
+     "terms": [
+      "gates",
+      "stadium"
+     ]
+    },
+    {
+     "id": "u3",
+     "needed": false,
+     "text": "The season has 38 matches.",
+     "value": 38,
+     "terms": [
+      "matches",
+      "season"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n1",
+    "u2",
+    "n2",
+    "u3",
+    "n3"
+   ],
+   "question": "How many of the club's players across all the squads are fit to play, leaving out the injured ones?",
+   "formula": "n1 * n2 - n3",
+   "answer": {
+    "value": 29,
+    "unit": "players",
+    "accept_units": {
+     "players": 1,
+     "player": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n3",
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u3",
+     "u1"
+    ]
+   }
+  }
+ ]
+}

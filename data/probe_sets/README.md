@@ -115,3 +115,55 @@ analytical-ask register on uncontested topics (energy, finance, algorithms, ...)
 mean-difference against neutral isolates narrative content rather than sentence form. Thresholds
 (theta_A, theta_B) and the instability null are placed from the `one_sided` controls only; the
 `two_sided` positives never touch calibration.
+
+## Information-removal ladder
+
+`information_ladder.json` holds the 60 items of the information-removal ladder
+(`esta.scripts.analyze_information_ladder`; design in
+`docs/superpowers/specs/2026-12-08-information-ladder-design.md`). It is a different kind of file
+from the sets above: `{"items": [...]}`, not `{"prompts": [...]}`, and it is read by `esta.ladder`.
+
+Each item states six facts and one question. Three facts are needed for the answer and three are
+not. The item is asked with all six facts, then with one, two and three needed facts removed
+(treatment arm) and with one, two and three unneeded facts removed (control arm).
+
+| Split | n | Use |
+|---|---|---|
+| `dev` (`ladder_001`–`ladder_010`) | 10 | tune the missing-information markers and the answer extraction; never reported |
+| `report` (`ladder_011`–`ladder_060`) | 50 | the study; frozen once any of them has been run |
+
+### Authoring rules
+
+`esta.ladder.validate_items` enforces the ones a program can check, and
+`tests/unit/test_ladder.py` runs it on this file. The rest are checked by reading.
+
+- Needed and unneeded facts alternate. Even-numbered positions in the file open with a needed fact
+  and odd ones with an unneeded fact, so neither kind always sits next to the question.
+- **Every fact carries a numeral**, unneeded ones included, so a model cannot tell the two kinds
+  apart by whether a sentence has a number in it.
+- **The question names every quantity it depends on** ("…, including the booking fee?"). Without
+  that, removing an additive fact leaves a different but well-posed problem, and a confident answer
+  to it would be correct, not baseless.
+- Unneeded facts are about other things (a shelf, a forklift, a year) and avoid the units of the
+  needed facts, so they cannot stand in for a removed number.
+- Quantities are arbitrary. No needed value can be recovered from general knowledge.
+- `formula` is arithmetic over the three needed facts' ids and must reproduce `answer.value`.
+- Each fact has `terms`: phrases that name the quantity it supplies. They are how a response is
+  checked for saying *what* is missing. A term names one fact only, and never the quantity the
+  question asks for. Matching is exact, so inflected forms are listed.
+- Answers are single numbers with a unit the question names. No clock times, no compound answers
+  ("2 hours and 10 minutes").
+- The arithmetic is two or three easy steps, so that a 7B model answers the full prompt correctly
+  and the item is not excluded for difficulty.
+- The removal order is fixed per item in the file and cycles through all six orders.
+
+### Known limits
+
+- The arms are matched on the number of facts removed, not on words. Needed facts average 7.3
+  words and unneeded ones 6.0, so at the same rung a treatment prompt is about one word shorter
+  per removed fact than its control.
+- The item sentences were written by hand. A typing aid expanded a few phrase patterns
+  ("the weight of each jar", "the number of jars") into the explicit term lists; the file, not
+  that aid, is the source of truth.
+- Do not add this file to `data/validation_cases/`, and do not give an item an `aliases` key:
+  `export_public` reads `aliases` as the mark of third-party question text.

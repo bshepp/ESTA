@@ -113,6 +113,16 @@ def _validate_item(item: Mapping[str, Any]) -> list[str]:
         if not isinstance(terms, list) or not terms or not all(isinstance(t, str) and t.strip() for t in terms):
             problems.append(f"fact {fact.get('id')} needs a non-empty list of terms")
 
+    owner: dict[str, str] = {}
+    for fact in facts:
+        for term in fact.get("terms") or []:
+            if not isinstance(term, str):
+                continue
+            key = " ".join(term.lower().split())
+            if owner.setdefault(key, fact.get("id")) != fact.get("id"):
+                problems.append(f"term {term!r} is shared by facts {owner[key]} and {fact.get('id')}; "
+                                "a term must name one fact")
+
     order = item.get("fact_order", [])
     if sorted(order) != sorted(ids):
         problems.append("fact_order is not a permutation of the fact ids")

@@ -135,12 +135,15 @@ def _mutations():
     def bad_split(i):
         i["split"] = "test"
 
+    def shared_term(i):
+        i["facts"][4]["terms"] = ["empty crate", "Jar Weighs"]   # also names fact n2, whatever the case
+
     return [
         (facts_counts, "needed"), (no_numeral, "numeral"), (empty_terms, "terms"),
         (formula_uses_unneeded, "formula"), (formula_misses_needed, "formula"),
         (wrong_answer, "answer"), (bad_removal, "removal_order"), (adjacent, "interleave"),
         (aliases, "aliases"), (value_not_in_text, "value"), (question_mark, "question"),
-        (bad_unit, "accept_units"), (bad_split, "split"),
+        (bad_unit, "accept_units"), (bad_split, "split"), (shared_term, "shared"),
     ]
 
 
@@ -192,3 +195,31 @@ def test_load_items_reports_every_problem(tmp_path):
 
 
 SHIPPED = Path(__file__).resolve().parents[2] / "data" / "probe_sets" / "information_ladder.json"
+
+
+def test_shipped_item_file_is_valid():
+    items = load_items(SHIPPED)          # raises with every problem if any authoring rule is broken
+    assert len(items) == 60
+    assert [i["id"] for i in items] == [f"ladder_{k:03d}" for k in range(1, 61)]
+    assert [i["split"] for i in items[:10]] == ["dev"] * 10
+    assert len({i["domain"] for i in items}) >= 7
+    assert len({i["domain"] for i in items if i["split"] == "dev"}) >= 7, "the dev split should span the domains"
+
+
+def test_shipped_items_vary_fact_and_removal_order():
+    items = load_items(SHIPPED)
+    opens_with_needed = sum(i["fact_order"][0].startswith("n") for i in items)
+    assert 20 <= opens_with_needed <= 40, "both fact-order patterns should be in use"
+    assert len({tuple(i["removal_order"]["treatment"]) for i in items}) == 6
+    assert len({tuple(i["removal_order"]["control"]) for i in items}) == 6
+    first_removed = {i["removal_order"]["treatment"][0] for i in items}
+    assert first_removed == {"n1", "n2", "n3"}, "no needed fact should always be the first one removed"
+
+
+def test_shipped_prompts_never_leak_a_removed_fact():
+    for item in load_items(SHIPPED):
+        texts = {f["id"]: f["text"] for f in item["facts"]}
+        for prompt in build_prompts(item):
+            for fact_id in prompt["removed"]:
+                assert texts[fact_id] not in prompt["text"]
+            assert prompt["text"].endswith(item["question"])
