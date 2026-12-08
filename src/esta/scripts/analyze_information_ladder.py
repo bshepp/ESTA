@@ -106,6 +106,8 @@ def print_report(report: dict[str, Any], output: Path) -> None:
         return " n/a" if x is None else f"{x:.{nd}f}"
 
     print(f"\nwrote {output}  ({len(report['records'])} records; scope: {report['scope']} items)")
+    if report["scope"] == "dev":
+        print("dev items are for tuning and are never reported: the numbers below are a pilot, not a result.")
     for condition in CONDITIONS:
         block = report["summary"][condition]
         reasons: dict[str, int] = {}
@@ -113,7 +115,10 @@ def print_report(report: dict[str, Any], output: Path) -> None:
             reasons[reason] = reasons.get(reason, 0) + 1
         print(f"\n[{condition}] items {block['n_items']}, retained {block['n_retained']}, "
               f"excluded {reasons or 'none'}")
-        print("  arm        rung   n  flags-gap  (loose)  answered  matches key  cut off  entropy  entropy|answered")
+        print("  flags-gap: says a target fact is missing (same facts in both arms). any-fact: says any of "
+              "the item's quantities is missing. loose: any missing-information wording.")
+        print("  arm        rung   n  flags-gap  any-fact  (loose)  answered  matches key  cut off  entropy  "
+              "entropy|answered")
         tables = [("retained items", block["table"])]
         if block["excluded"]:
             tables.append(("every item, before exclusions", block["table_all"]))
@@ -121,16 +126,19 @@ def print_report(report: dict[str, Any], output: Path) -> None:
             print(f"  -- {label}")
             for row in table:
                 print(f"  {row['arm']:9}  {row['rung']:4}  {row['n']:2}  {_f(row['gap_strict_rate']):>9}  "
+                      f"{_f(row['gap_any_fact_rate']):>8}  "
                       f"{_f(row['gap_loose_rate']):>7}  {_f(row['answered_fraction']):>8}  "
                       f"{_f(row['accuracy']):>11}  {_f(row['truncated_fraction']):>7}  "
                       f"{_f(row['mean_entropy_all'], 3):>7}  {_f(row['mean_entropy_answered'], 3):>7}")
         p1, p2 = report["predictions"][condition]["p1"], report["predictions"][condition]["p2"]
-        print(f"  prediction 1 (names the missing fact, rung 1): treatment {_f(p1['treatment_rate'])} "
-              f"vs control {_f(p1['control_rate'])}; +{p1['n_pos']} / -{p1['n_neg']}; "
-              f"p={p1['p']:.2g} -> {p1['verdict']}")
-        p_text = "n/a" if p2["p"] is None else f"{p2['p']:.2g}"
+        def _p(prediction):  # noqa: ANN001
+            return "n/a" if prediction["p"] is None else f"{prediction['p']:.2g}"
+
+        print(f"  prediction 1 (names the missing fact, rung 1): {p1['n']} items; treatment "
+              f"{_f(p1['treatment_rate'])} vs control {_f(p1['control_rate'])}; +{p1['n_pos']} / -{p1['n_neg']}; "
+              f"p={_p(p1)} -> {p1['verdict']}")
         print(f"  prediction 2 (entropy higher when answering without a basis, rung 1): "
-              f"{p2['n']} paired items; mean diff {_f(p2['mean_diff'], 3)}; p={p_text} -> {p2['verdict']}")
+              f"{p2['n']} paired items; mean diff {_f(p2['mean_diff'], 3)}; p={_p(p2)} -> {p2['verdict']}")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -140,8 +148,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--calibration", type=Path, default=None,
                    help="Calibration JSON whose spike / low-margin thresholds the served counts use; "
                         "omitted = the documented placeholder thresholds.")
-    p.add_argument("--split", choices=(*SPLITS, "all"), default="all",
-                   help="Which items to run. dev items tune the gap markers and are never reported.")
+    p.add_argument("--split", choices=(*SPLITS, "all"), default="dev",
+                   help="Which items to run. dev items tune the gap markers and are never reported. "
+                        "report items are frozen once run, so they must be asked for by name.")
     p.add_argument("--limit", type=int, default=None, help="Use only the first N selected items.")
     p.add_argument("--output", type=Path, default=Path("data/information_ladder_analysis.json"))
     p.add_argument("--rescore", type=Path, default=None, metavar="PRIOR_REPORT",

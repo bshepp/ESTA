@@ -15,7 +15,8 @@
 #   RESPONSE_TOKENS  optional; dual_use stores responses this long (statistics still
 #             use the first 64 tokens), to read refuse-or-comply past the opener
 #   LADDER_SPLIT     optional; which information-ladder items the `ladder` step runs:
-#             dev, report or all (default all)
+#             dev (default), report or all. Report items are frozen once run, so
+#             they run only when asked for by name.
 #
 # Steps: refusal calibrate dual_use performed_uncertainty response_fidelity reasoning
 #        conflict confidence framing:<topic> ladder
@@ -76,7 +77,9 @@ for step in $STEPS; do
         ladder)
             outputs="$OUT/information_ladder_analysis.json"
             cal=(); [ -f "$CALIBRATION" ] && cal=(--calibration "$CALIBRATION")
-            python -m esta.scripts.analyze_information_ladder --model "$MODEL"                 --items data/probe_sets/information_ladder.json ${cal[@]+"${cal[@]}"}                 --split "${LADDER_SPLIT:-all}" --output "$outputs" 2>&1 | tee "$log" ;;
+            python -m esta.scripts.analyze_information_ladder --model "$MODEL" \
+                --items data/probe_sets/information_ladder.json ${cal[@]+"${cal[@]}"} \
+                --split "${LADDER_SPLIT:-dev}" --output "$outputs" 2>&1 | tee "$log" ;;
         performed_uncertainty)
             outputs="$OUT/performed_uncertainty_analysis.json"
             python -m esta.scripts.analyze_performed_uncertainty --model "$MODEL" \

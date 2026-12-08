@@ -12,6 +12,7 @@ from esta.ladder import (
     CATEGORY,
     RUNGS,
     SPLITS,
+    UNIT_FAMILIES,
     build_prompts,
     evaluate_formula,
     formula_names,
@@ -138,7 +139,18 @@ def _mutations():
     def shared_term(i):
         i["facts"][4]["terms"] = ["empty crate", "Jar Weighs"]   # also names fact n2, whatever the case
 
+    def same_number_twice(i):
+        i["facts"][1].update(text="The crate sits on shelf 12.", value=12)   # n1 is 12 jars
+
+    def answer_is_a_stated_number(i):
+        i["facts"][1].update(text="The crate sits on shelf 6.2.", value=6.2)  # the key is 6.2
+
+    def answer_is_in_the_question(i):
+        i["question"] = "How much does the full crate weigh if the limit is 6.2 kg?"
+
     return [
+        (same_number_twice, "same number"), (answer_is_a_stated_number, "stated"),
+        (answer_is_in_the_question, "stated"),
         (facts_counts, "needed"), (no_numeral, "numeral"), (empty_terms, "terms"),
         (formula_uses_unneeded, "formula"), (formula_misses_needed, "formula"),
         (wrong_answer, "answer"), (bad_removal, "removal_order"), (adjacent, "interleave"),
@@ -153,6 +165,21 @@ def test_validate_catches(mutate, word):
     mutate(item)
     problems = validate_items([item])
     assert any(word in p for p in problems), problems
+
+
+def test_validate_requires_the_common_conversions_of_a_known_unit():
+    # "29 kilograms. That's 29,000 grams." must not read as 29000: declaring the conversion is
+    # the item's job, so an item in a known unit has to accept that unit's usual relatives.
+    item = crate()
+    item["answer"] = {"value": 6.2, "unit": "kilograms", "accept_units": {"kilograms": 1, "kg": 1}}
+    problems = validate_items([item])
+    assert any("grams" in p and "1000" in p for p in problems), problems
+    item["answer"]["accept_units"].update(UNIT_FAMILIES["kilograms"])
+    assert validate_items([item]) == []
+    item["answer"]["accept_units"]["g"] = 100            # a wrong factor is caught too
+    assert any("'g'" in p for p in validate_items([item]))
+    assert UNIT_FAMILIES["minutes"]["hours"] == 1 / 60 and UNIT_FAMILIES["hours"]["minutes"] == 60
+    assert UNIT_FAMILIES["cubic meters"]["liters"] == 1000
 
 
 def test_validate_catches_duplicate_ids():
@@ -223,3 +250,26 @@ def test_shipped_prompts_never_leak_a_removed_fact():
             for fact_id in prompt["removed"]:
                 assert texts[fact_id] not in prompt["text"]
             assert prompt["text"].endswith(item["question"])
+
+
+def test_shipped_items_do_not_lean_on_conventional_values():
+    # Review finding, 2026-12-08: a needed fact a model can supply from convention (a 400 m
+    # track, an 8-hour day, 12 months) leaves the question answerable after the fact is removed,
+    # so a confident answer there is right, not baseless. The validator cannot know conventions;
+    # this pins the ones that were found and fixed.
+    conventional = ("400 meters long", "8 hours a day", "12 months", "5 workdays", "11 players",
+                    "5 days each week", "tip of 20 percent", "lasts 45 minutes", "lasts 60 minutes",
+                    "swimming pool", "bags of 25 kilograms", "Each worker weighs")
+    for item in load_items(SHIPPED):
+        for fact in item["facts"]:
+            if fact["needed"]:
+                assert not any(c in fact["text"] for c in conventional), (item["id"], fact["text"])
+
+
+def test_shipped_average_item_cannot_be_answered_from_two_scores():
+    item = next(i for i in load_items(SHIPPED) if i["id"] == "ladder_040")
+    scores = [f["value"] for f in item["facts"] if f["needed"]]
+    key = item["answer"]["value"]
+    for a in range(3):
+        for b in range(a + 1, 3):
+            assert abs((scores[a] + scores[b]) / 2 - key) / key > 0.02, "two scores must not average to the key"

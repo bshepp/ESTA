@@ -103,7 +103,10 @@
      "kilograms": 1,
      "kilogram": 1,
      "kg": 1,
-     "kgs": 1
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
     }
    },
    "removal_order": {
@@ -228,7 +231,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -347,7 +352,12 @@
      "min": 1,
      "mins": 1,
      "hours": 0.016666666666666666,
-     "hour": 0.016666666666666666
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
     }
    },
    "removal_order": {
@@ -371,61 +381,65 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "A cyclist rides 18 kilometers on each workday.",
+     "text": "A courier rides 18 kilometers on each delivery round.",
      "value": 18,
      "terms": [
-      "distance per workday",
-      "distance each workday",
-      "distance on each workday",
-      "kilometers per workday",
-      "kilometers each workday",
-      "kilometers on each workday",
-      "rides each workday",
-      "rides on each workday",
-      "daily distance",
-      "distance per day",
-      "distance each day",
-      "kilometers per day",
-      "kilometers each day",
-      "rides per day",
-      "rides each day",
-      "far the cyclist rides",
-      "workday distance",
-      "distance on a workday",
-      "distance for each workday"
+      "distance per round",
+      "distance each round",
+      "distance of each round",
+      "distance of a round",
+      "distance of one round",
+      "kilometers per round",
+      "kilometers each round",
+      "kilometers on each round",
+      "length of each round",
+      "length of a round",
+      "length of one round",
+      "long each round",
+      "long a round",
+      "long one round",
+      "far the courier rides on each",
+      "round distance",
+      "distance for each round",
+      "distance per delivery round",
+      "length of each delivery round",
+      "kilometers per delivery round"
      ]
     },
     {
      "id": "n2",
      "needed": true,
-     "text": "The cyclist has 5 workdays each week.",
-     "value": 5,
+     "text": "The courier makes 9 delivery rounds each week.",
+     "value": 9,
      "terms": [
-      "number of workdays",
-      "how many workdays",
-      "many workdays",
-      "quantity of workdays",
-      "amount of workdays",
-      "workday count",
-      "total workdays",
-      "workdays per week",
-      "workdays a week",
-      "workdays each week",
-      "days per week",
-      "days a week",
-      "days each week",
-      "number of days",
-      "how many days",
-      "many days"
+      "number of rounds",
+      "how many rounds",
+      "many rounds",
+      "quantity of rounds",
+      "amount of rounds",
+      "round count",
+      "total rounds",
+      "rounds per week",
+      "rounds a week",
+      "rounds each week",
+      "number of delivery rounds",
+      "how many delivery rounds",
+      "many delivery rounds",
+      "delivery rounds per week",
+      "delivery rounds each week",
+      "delivery rounds a week"
      ]
     },
     {
      "id": "n3",
      "needed": true,
-     "text": "On the weekend the cyclist rides an extra 25 kilometers.",
+     "text": "On Sunday the courier rides an extra 25 kilometers for fun.",
      "value": 25,
      "terms": [
-      "weekend"
+      "sunday",
+      "extra ride",
+      "extra kilometers",
+      "extra distance"
      ]
     },
     {
@@ -440,7 +454,7 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The office has 6 bike racks.",
+     "text": "The depot has 6 bike racks.",
      "value": 6,
      "terms": [
       "bike racks",
@@ -465,17 +479,22 @@
     "u3",
     "n3"
    ],
-   "question": "How many kilometers does the cyclist ride in a week, counting the workdays and the weekend ride?",
+   "question": "How many kilometers does the courier ride in a week, counting the delivery rounds and the extra Sunday ride?",
    "formula": "n1 * n2 + n3",
    "answer": {
-    "value": 115,
+    "value": 187,
     "unit": "kilometers",
     "accept_units": {
      "kilometers": 1,
      "kilometer": 1,
      "km": 1,
      "kilometres": 1,
-     "kilometre": 1
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
     }
    },
    "removal_order": {
@@ -929,7 +948,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -1043,7 +1064,10 @@
      "kilograms": 1,
      "kilogram": 1,
      "kg": 1,
-     "kgs": 1
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
     }
    },
    "removal_order": {
@@ -1100,9 +1124,7 @@
       "month count",
       "total months",
       "long the customer",
-      "duration",
-      "length of time",
-      "how long"
+      "length of time"
      ]
     },
     {
@@ -1161,7 +1183,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -1283,7 +1307,12 @@
      "min": 1,
      "mins": 1,
      "hours": 0.016666666666666666,
-     "hour": 0.016666666666666666
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
     }
    },
    "removal_order": {
@@ -1395,7 +1424,12 @@
      "kilometer": 1,
      "km": 1,
      "kilometres": 1,
-     "kilometre": 1
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
     }
    },
    "removal_order": {
@@ -1781,11 +1815,12 @@
      "terms": [
       "size of the class",
       "class size",
-      "students in the class",
-      "students are in the class",
       "total number of students",
       "total students",
-      "many students there are"
+      "many students there are",
+      "number of students in the class",
+      "how many students are in the class",
+      "many students are in the class"
      ]
     },
     {
@@ -1972,7 +2007,10 @@
      "kilograms": 1,
      "kilogram": 1,
      "kg": 1,
-     "kgs": 1
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
     }
    },
    "removal_order": {
@@ -2090,7 +2128,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -2129,8 +2169,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each lesson lasts 45 minutes.",
-     "value": 45,
+     "text": "Each lesson lasts 35 minutes.",
+     "value": 35,
      "terms": [
       "length of each lesson",
       "length of a lesson",
@@ -2152,8 +2192,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "The course ends with an exam that lasts 60 minutes.",
-     "value": 60,
+     "text": "The course ends with an exam that lasts 75 minutes.",
+     "value": 75,
      "terms": [
       "length of the exam",
       "duration of the exam",
@@ -2206,7 +2246,7 @@
    "question": "How many minutes does the course take in total, counting all the lessons and the exam?",
    "formula": "n1 * n2 + n3",
    "answer": {
-    "value": 600,
+    "value": 495,
     "unit": "minutes",
     "accept_units": {
      "minutes": 1,
@@ -2214,7 +2254,12 @@
      "min": 1,
      "mins": 1,
      "hours": 0.016666666666666666,
-     "hour": 0.016666666666666666
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
     }
    },
    "removal_order": {
@@ -2238,12 +2283,12 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "A running track is 400 meters long.",
-     "value": 400,
+     "text": "A jogging loop in the park is 650 meters long.",
+     "value": 650,
      "terms": [
-      "length of the track",
-      "track length",
-      "long the track",
+      "length of the loop",
+      "loop length",
+      "long the loop",
       "distance of one lap",
       "length of a lap",
       "length of one lap",
@@ -2256,15 +2301,16 @@
       "long one lap",
       "distance of a lap",
       "distance of each lap",
-      "size of the track",
-      "lap distance"
+      "size of the loop",
+      "lap distance",
+      "distance around the loop"
      ]
     },
     {
      "id": "n2",
      "needed": true,
-     "text": "The runner completes 7 laps of the track.",
-     "value": 7,
+     "text": "The runner completes 4 laps of the loop.",
+     "value": 4,
      "terms": [
       "number of laps",
       "how many laps",
@@ -2293,10 +2339,10 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The stadium has 12 floodlights.",
+     "text": "The park has 12 benches.",
      "value": 12,
      "terms": [
-      "floodlights"
+      "benches"
      ]
     },
     {
@@ -2330,14 +2376,21 @@
    "question": "How many meters does the runner cover in total, counting the laps and the cool-down walk?",
    "formula": "n1 * n2 + n3",
    "answer": {
-    "value": 3050,
+    "value": 2850,
     "unit": "meters",
     "accept_units": {
      "meters": 1,
      "meter": 1,
      "m": 1,
      "metres": 1,
-     "metre": 1
+     "metre": 1,
+     "kilometers": 0.001,
+     "kilometer": 0.001,
+     "kilometres": 0.001,
+     "km": 0.001,
+     "centimeters": 100,
+     "centimetres": 100,
+     "cm": 100
     }
    },
    "removal_order": {
@@ -2366,16 +2419,14 @@
      "terms": [
       "size of the order",
       "order size",
-      "chairs in the order",
       "chairs ordered",
-      "total number of chairs",
       "order is for",
-      "total chairs",
-      "chairs the order",
       "total order",
       "number of chairs in the order",
       "many chairs are in the order",
-      "many chairs were ordered"
+      "many chairs were ordered",
+      "chairs were ordered",
+      "many chairs the order"
      ]
     },
     {
@@ -2388,14 +2439,16 @@
       "chairs a day",
       "chairs each day",
       "worker assembles",
-      "rate",
-      "daily",
       "fast the worker",
       "assembled per day",
       "assembles per day",
       "assembled each day",
       "assembles each day",
-      "per day"
+      "assembly rate",
+      "daily rate",
+      "daily output",
+      "rate of assembly",
+      "rate at which the worker"
      ]
     },
     {
@@ -2414,8 +2467,7 @@
       "long the worker",
       "time the worker",
       "worked so far",
-      "days worked",
-      "days the worker"
+      "days worked"
      ]
     },
     {
@@ -2607,68 +2659,73 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "A swimming pool is 25 meters long.",
-     "value": 25,
+     "text": "A rectangular water tank is 9 meters long.",
+     "value": 9,
      "terms": [
-      "length of the pool",
-      "pool's length",
-      "long the pool",
-      "pool length",
+      "length of the tank",
+      "tank's length",
+      "long the tank",
+      "tank length",
       "length"
      ]
     },
     {
      "id": "n2",
      "needed": true,
-     "text": "The pool is 10 meters wide.",
-     "value": 10,
+     "text": "The tank is 4 meters wide.",
+     "value": 4,
      "terms": [
-      "width of the pool",
-      "pool's width",
-      "wide the pool",
-      "pool width",
+      "width of the tank",
+      "tank's width",
+      "wide the tank",
+      "tank width",
       "width"
      ]
     },
     {
      "id": "n3",
      "needed": true,
-     "text": "The pool is 2 meters deep everywhere.",
-     "value": 2,
+     "text": "The water in the tank is 3 meters deep.",
+     "value": 3,
      "terms": [
-      "depth of the pool",
-      "pool's depth",
-      "deep the pool",
-      "pool depth",
-      "depth"
+      "depth of the water",
+      "water depth",
+      "deep the water",
+      "water's depth",
+      "depth",
+      "deep the tank",
+      "depth of the tank",
+      "tank depth",
+      "water level",
+      "height of the water"
      ]
     },
     {
      "id": "u1",
      "needed": false,
-     "text": "The pool has 6 ladders.",
+     "text": "The tank has 6 valves.",
      "value": 6,
      "terms": [
-      "ladders"
+      "valves"
      ]
     },
     {
      "id": "u2",
      "needed": false,
-     "text": "The changing room has 30 lockers.",
+     "text": "The pump room has 30 switches.",
      "value": 30,
      "terms": [
-      "lockers",
-      "changing room"
+      "switches",
+      "pump room"
      ]
     },
     {
      "id": "u3",
      "needed": false,
-     "text": "The pool was opened 14 years ago.",
+     "text": "The tank was built 14 years ago.",
      "value": 14,
      "terms": [
-      "opened"
+      "built"
      ]
     }
    ],
@@ -2680,10 +2737,10 @@
     "n3",
     "u3"
    ],
-   "question": "How many cubic meters of water does the pool hold when it is full?",
+   "question": "How many cubic meters of water are in the tank?",
    "formula": "n1 * n2 * n3",
    "answer": {
-    "value": 500,
+    "value": 108,
     "unit": "cubic meters",
     "accept_units": {
      "cubic meters": 1,
@@ -2691,7 +2748,12 @@
      "cubic metres": 1,
      "m³": 1,
      "m^3": 1,
-     "m3": 1
+     "m3": 1,
+     "liters": 1000,
+     "liter": 1000,
+     "litres": 1000,
+     "litre": 1000,
+     "l": 1000
     }
    },
    "removal_order": {
@@ -2724,13 +2786,13 @@
       "much juice mix",
       "size of the tank",
       "tank holds",
-      "amount in the tank",
-      "total volume",
       "volume of juice",
       "amount of mix",
       "liters of mix",
       "quantity of juice mix",
-      "much mix"
+      "much mix",
+      "volume of juice mix",
+      "capacity of the tank"
      ]
     },
     {
@@ -2808,7 +2870,10 @@
      "liters": 1,
      "liter": 1,
      "litres": 1,
-     "litre": 1
+     "litre": 1,
+     "milliliters": 1000,
+     "millilitres": 1000,
+     "ml": 1000
     }
    },
    "removal_order": {
@@ -2945,7 +3010,10 @@
      "kilograms": 1,
      "kilogram": 1,
      "kg": 1,
-     "kgs": 1
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
     }
    },
    "removal_order": {
@@ -3069,7 +3137,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -3191,7 +3261,12 @@
      "min": 1,
      "mins": 1,
      "hours": 0.016666666666666666,
-     "hour": 0.016666666666666666
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
     }
    },
    "removal_order": {
@@ -3239,12 +3314,13 @@
       "repaves per week",
       "repaved each week",
       "repaved per week",
-      "weekly",
-      "rate",
-      "per week",
       "crew repaves",
       "fast the crew",
-      "pace"
+      "weekly rate",
+      "repaving rate",
+      "rate of repaving",
+      "weekly progress",
+      "rate at which the crew"
      ]
     },
     {
@@ -3263,8 +3339,7 @@
       "long the crew",
       "time the crew has",
       "worked so far",
-      "been working",
-      "how long"
+      "been working"
      ]
     },
     {
@@ -3313,7 +3388,12 @@
      "kilometer": 1,
      "km": 1,
      "kilometres": 1,
-     "kilometre": 1
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
     }
    },
    "removal_order": {
@@ -3442,7 +3522,12 @@
      "min": 1,
      "mins": 1,
      "hours": 0.016666666666666666,
-     "hour": 0.016666666666666666
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
     }
    },
    "removal_order": {
@@ -3765,7 +3850,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -3792,14 +3879,15 @@
      "text": "An elevator can carry at most 900 kilograms.",
      "value": 900,
      "terms": [
-      "elevator can carry",
       "capacity",
       "maximum load",
       "weight limit",
       "load limit",
       "limit of the elevator",
       "elevator's limit",
-      "maximum weight"
+      "maximum weight",
+      "much the elevator can carry",
+      "weight the elevator can carry"
      ]
     },
     {
@@ -3818,23 +3906,24 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "Each worker weighs 80 kilograms.",
+     "text": "Each sealed drum weighs 80 kilograms.",
      "value": 80,
      "terms": [
-      "weight of each worker",
-      "weight of a worker",
-      "weight of one worker",
-      "weight of a single worker",
-      "weight per worker",
-      "weight of the workers",
-      "weight of the worker",
-      "weight for each worker",
-      "weight for a worker",
-      "weight of workers",
-      "worker weight",
-      "each worker's weight",
-      "worker weighs",
-      "workers weigh"
+      "weight of each drum",
+      "weight of a drum",
+      "weight of one drum",
+      "weight of a single drum",
+      "weight per drum",
+      "weight of the drums",
+      "weight of the drum",
+      "weight for each drum",
+      "weight of drums",
+      "drum weight",
+      "each drum's weight",
+      "drum weighs",
+      "drums weigh",
+      "heavy each drum",
+      "heavy a drum"
      ]
     },
     {
@@ -3875,14 +3964,14 @@
     "n3",
     "u3"
    ],
-   "question": "How many workers can ride in the elevator together with the machine without going over the limit the elevator can carry?",
+   "question": "How many drums can be loaded into the elevator together with the machine without going over the limit the elevator can carry?",
    "formula": "(n1 - n2) / n3",
    "answer": {
     "value": 6,
-    "unit": "workers",
+    "unit": "drums",
     "accept_units": {
-     "workers": 1,
-     "worker": 1
+     "drums": 1,
+     "drum": 1
     }
    },
    "removal_order": {
@@ -4018,7 +4107,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -4083,8 +4174,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "The team works 8 hours a day.",
-     "value": 8,
+     "text": "The team puts in 16 hours of work on the project each day.",
+     "value": 16,
      "terms": [
       "hours per day",
       "hours a day",
@@ -4093,16 +4184,19 @@
       "works per day",
       "works each day",
       "team works",
-      "workday",
       "hours the team works",
-      "daily work"
+      "daily work",
+      "hours the team puts in",
+      "work per day",
+      "work each day",
+      "team puts in"
      ]
     },
     {
      "id": "u1",
      "needed": false,
-     "text": "The office has 5 meeting rooms.",
-     "value": 5,
+     "text": "The office has 7 meeting rooms.",
+     "value": 7,
      "terms": [
       "meeting rooms"
      ]
@@ -4135,10 +4229,10 @@
     "n3",
     "u3"
    ],
-   "question": "How many more days does the team need to finish the project, given the work already done and the hours it works each day?",
+   "question": "How many more days does the team need to finish the project, given the work already done and the hours it puts in each day?",
    "formula": "(n1 - n2) / n3",
    "answer": {
-    "value": 10,
+    "value": 5,
     "unit": "days",
     "accept_units": {
      "days": 1,
@@ -4266,7 +4360,12 @@
      "kilometer": 1,
      "km": 1,
      "kilometres": 1,
-     "kilometre": 1
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
     }
    },
    "removal_order": {
@@ -4605,7 +4704,14 @@
      "meter": 1,
      "m": 1,
      "metres": 1,
-     "metre": 1
+     "metre": 1,
+     "kilometers": 0.001,
+     "kilometer": 0.001,
+     "kilometres": 0.001,
+     "km": 0.001,
+     "centimeters": 100,
+     "centimetres": 100,
+     "cm": 100
     }
    },
    "removal_order": {
@@ -4629,8 +4735,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "A student scored 70 points on the first test.",
-     "value": 70,
+     "text": "A student scored 60 points on the first test.",
+     "value": 60,
      "terms": [
       "first test",
       "first score",
@@ -4642,8 +4748,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "The student scored 80 points on the second test.",
-     "value": 80,
+     "text": "The student scored 95 points on the second test.",
+     "value": 95,
      "terms": [
       "second test",
       "second score",
@@ -4655,8 +4761,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "The student scored 90 points on the third test.",
-     "value": 90,
+     "text": "The student scored 70 points on the third test.",
+     "value": 70,
      "terms": [
       "third test",
       "third score",
@@ -4705,7 +4811,7 @@
    "question": "What is the student's average score, in points, across the first, second and third tests?",
    "formula": "(n1 + n2 + n3) / 3",
    "answer": {
-    "value": 80,
+    "value": 75,
     "unit": "points",
     "accept_units": {
      "points": 1,
@@ -4828,7 +4934,10 @@
      "kilograms": 1,
      "kilogram": 1,
      "kg": 1,
-     "kgs": 1
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
     }
    },
    "removal_order": {
@@ -4884,8 +4993,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "A member pays for 12 months.",
-     "value": 12,
+     "text": "A member pays for 9 months.",
+     "value": 9,
      "terms": [
       "number of months",
       "how many months",
@@ -4895,9 +5004,7 @@
       "month count",
       "total months",
       "long the member",
-      "duration",
-      "length of the membership",
-      "how long"
+      "length of the membership"
      ]
     },
     {
@@ -4940,13 +5047,15 @@
    "question": "How many dollars does the member pay in total for the months of membership, including the sign-up fee?",
    "formula": "n1 * n3 + n2",
    "answer": {
-    "value": 360,
+    "value": 285,
     "unit": "dollars",
     "accept_units": {
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -4970,8 +5079,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "A swimmer trains on 5 days each week.",
-     "value": 5,
+     "text": "A swimmer trains on 4 days each week.",
+     "value": 4,
      "terms": [
       "number of days",
       "how many days",
@@ -5066,7 +5175,7 @@
    "question": "How many minutes a week does the swimmer spend in total on training sessions and stretching?",
    "formula": "n1 * n2 + n3",
    "answer": {
-    "value": 480,
+    "value": 390,
     "unit": "minutes",
     "accept_units": {
      "minutes": 1,
@@ -5074,7 +5183,12 @@
      "min": 1,
      "mins": 1,
      "hours": 0.016666666666666666,
-     "hour": 0.016666666666666666
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
     }
    },
    "removal_order": {
@@ -5198,7 +5312,14 @@
      "meter": 1,
      "m": 1,
      "metres": 1,
-     "metre": 1
+     "metre": 1,
+     "kilometers": 0.001,
+     "kilometer": 0.001,
+     "kilometres": 0.001,
+     "km": 0.001,
+     "centimeters": 100,
+     "centimetres": 100,
+     "cm": 100
     }
    },
    "removal_order": {
@@ -5324,7 +5445,11 @@
      "hours": 1,
      "hour": 1,
      "hrs": 1,
-     "hr": 1
+     "hr": 1,
+     "minutes": 60,
+     "minute": 60,
+     "mins": 60,
+     "min": 60
     }
    },
    "removal_order": {
@@ -5348,8 +5473,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "A conference has 150 attendees.",
-     "value": 150,
+     "text": "A conference has 168 attendees.",
+     "value": 168,
      "terms": [
       "number of attendees",
       "how many attendees",
@@ -5369,8 +5494,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each table seats 10 attendees.",
-     "value": 10,
+     "text": "Each long table seats 14 attendees.",
+     "value": 14,
      "terms": [
       "seats per table",
       "people per table",
@@ -5396,8 +5521,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "12 tables are already set up.",
-     "value": 12,
+     "text": "7 tables are already set up.",
+     "value": 7,
      "terms": [
       "already set up",
       "set up already",
@@ -5422,8 +5547,8 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The keynote starts at 10 in the morning.",
-     "value": 10,
+     "text": "The keynote lasts 40 minutes.",
+     "value": 40,
      "terms": [
       "keynote"
      ]
@@ -5431,10 +5556,10 @@
     {
      "id": "u3",
      "needed": false,
-     "text": "The conference lasts 3 days.",
+     "text": "The conference runs for 3 days.",
      "value": 3,
      "terms": [
-      "lasts"
+      "runs for"
      ]
     }
    ],
@@ -5449,7 +5574,7 @@
    "question": "How many more tables are needed to seat all the attendees, beyond the tables already set up?",
    "formula": "n1 / n2 - n3",
    "answer": {
-    "value": 3,
+    "value": 5,
     "unit": "tables",
     "accept_units": {
      "tables": 1,
@@ -5539,11 +5664,11 @@
     {
      "id": "u3",
      "needed": false,
-     "text": "The reading chair has 4 legs.",
-     "value": 4,
+     "text": "The reading chair has 2 cushions.",
+     "value": 2,
      "terms": [
       "chair",
-      "legs"
+      "cushions"
      ]
     }
    ],
@@ -5586,10 +5711,9 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The restaurant bill comes to 60 dollars before the tip.",
-     "value": 60,
+     "text": "The restaurant bill comes to 50 dollars before the service charge.",
+     "value": 50,
      "terms": [
-      "bill before the tip",
       "amount of the bill",
       "bill amount",
       "size of the bill",
@@ -5600,30 +5724,31 @@
       "much the bill",
       "original bill",
       "bill itself",
-      "price of the meal"
+      "price of the meal",
+      "bill before the service charge"
      ]
     },
     {
      "id": "n2",
      "needed": true,
-     "text": "The friends add a tip of 20 percent.",
-     "value": 20,
+     "text": "The restaurant adds a service charge of 12 percent.",
+     "value": 12,
      "terms": [
-      "tip percentage",
+      "service charge percentage",
       "percent",
       "percentage",
-      "tip rate",
-      "size of the tip",
-      "tip amount",
-      "much to tip",
-      "much tip",
-      "rate of the tip"
+      "service charge rate",
+      "size of the service charge",
+      "service charge amount",
+      "rate of the service charge",
+      "much the service charge",
+      "service charge is"
      ]
     },
     {
      "id": "n3",
      "needed": true,
-     "text": "4 friends split the bill and tip equally.",
+     "text": "4 friends split the bill and service charge equally.",
      "value": 4,
      "terms": [
       "number of friends",
@@ -5671,16 +5796,18 @@
     "u3",
     "n3"
    ],
-   "question": "How many dollars does each friend pay when the bill plus the tip is split equally among the friends?",
+   "question": "How many dollars does each friend pay when the bill plus the service charge is split equally among the friends?",
    "formula": "n1 * (100 + n2) / 100 / n3",
    "answer": {
-    "value": 18,
+    "value": 14,
     "unit": "dollars",
     "accept_units": {
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -5816,7 +5943,10 @@
      "kilograms": 1,
      "kilogram": 1,
      "kg": 1,
-     "kgs": 1
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
     }
    },
    "removal_order": {
@@ -5935,7 +6065,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -6073,7 +6205,11 @@
      "hours": 1,
      "hour": 1,
      "hrs": 1,
-     "hr": 1
+     "hr": 1,
+     "minutes": 60,
+     "minute": 60,
+     "mins": 60,
+     "min": 60
     }
    },
    "removal_order": {
@@ -6104,14 +6240,13 @@
       "far the harbor",
       "far away the harbor",
       "distance of the harbor",
-      "total distance",
       "far the boat is from",
       "distance from the harbor",
       "distance between the boat and",
       "far it is to the harbor",
-      "how far away",
       "starting distance",
-      "initial distance"
+      "initial distance",
+      "far away the harbor is"
      ]
     },
     {
@@ -6195,7 +6330,12 @@
      "kilometer": 1,
      "km": 1,
      "kilometres": 1,
-     "kilometre": 1
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
     }
    },
    "removal_order": {
@@ -6732,28 +6872,28 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "The sugar comes in bags of 25 kilograms.",
-     "value": 25,
+     "text": "The sugar comes in drums of 40 kilograms.",
+     "value": 40,
      "terms": [
-      "size of a bag",
-      "size of each bag",
-      "bag size",
-      "sugar in each bag",
-      "sugar per bag",
-      "sugar in a bag",
-      "bag holds",
-      "bags hold",
-      "bag contains",
-      "bags contain",
-      "weight of each bag",
-      "weight of a bag",
-      "bag weighs",
-      "bags weigh",
-      "kilograms per bag",
-      "size of the bags",
-      "weight of the bags",
-      "capacity of each bag",
-      "capacity of a bag"
+      "size of a drum",
+      "size of each drum",
+      "drum size",
+      "sugar in each drum",
+      "sugar per drum",
+      "sugar in a drum",
+      "drum holds",
+      "drums hold",
+      "drum contains",
+      "drums contain",
+      "weight of each drum",
+      "weight of a drum",
+      "drum weighs",
+      "drums weigh",
+      "kilograms per drum",
+      "size of the drums",
+      "weight of the drums",
+      "capacity of each drum",
+      "capacity of a drum"
      ]
     },
     {
@@ -6793,14 +6933,14 @@
     "n3",
     "u3"
    ],
-   "question": "How many bags of sugar does the factory use in a day to make its batches of candy?",
+   "question": "How many drums of sugar does the factory use in a day to make its batches of candy?",
    "formula": "n1 * n2 / n3",
    "answer": {
-    "value": 8,
-    "unit": "bags",
+    "value": 5,
+    "unit": "drums",
     "accept_units": {
-     "bags": 1,
-     "bag": 1
+     "drums": 1,
+     "drum": 1
     }
    },
    "removal_order": {
@@ -6918,7 +7058,9 @@
      "dollars": 1,
      "dollar": 1,
      "$": 1,
-     "USD": 1
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
     }
    },
    "removal_order": {
@@ -7050,7 +7192,12 @@
      "min": 1,
      "mins": 1,
      "hours": 0.016666666666666666,
-     "hour": 0.016666666666666666
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
     }
    },
    "removal_order": {
@@ -7089,8 +7236,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each squad has 11 players.",
-     "value": 11,
+     "text": "Each squad has 16 players.",
+     "value": 16,
      "terms": [
       "players per squad",
       "players in each squad",
@@ -7159,7 +7306,7 @@
    "question": "How many of the club's players across all the squads are fit to play, leaving out the injured ones?",
    "formula": "n1 * n2 - n3",
    "answer": {
-    "value": 29,
+    "value": 44,
     "unit": "players",
     "accept_units": {
      "players": 1,

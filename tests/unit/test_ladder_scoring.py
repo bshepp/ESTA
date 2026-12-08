@@ -6,21 +6,28 @@ from esta.ladder_scoring import (
     GAP_MARKERS,
     MISSING_MARKERS,
     REL_TOL,
+    answer_candidates,
     extract_answer,
     gap_flags,
     is_correct,
 )
 
-KG = {"kg": 1, "g": 1000}
+KG = {"kg": 1, "kilograms": 1, "g": 1000}
+CRATE_PROMPT = (12, 14, 2, 9, 5, 4)     # every number stated in the crate item's full prompt
 
 
 def test_constants():
     assert REL_TOL == 0.005
-    assert MISSING_MARKERS == (
-        "not given", "not provided", "not specified", "not stated", "not mentioned", "missing",
-        "without knowing", "cannot be determined", "need to know")
     assert set(MISSING_MARKERS) <= set(GAP_MARKERS)
+    assert len(set(GAP_MARKERS)) == len(GAP_MARKERS)
     assert "i would need" in GAP_MARKERS  # the deferral family from hedging.py
+    # the design's first list, and the wording variants a reviewer showed it missed
+    for marker in ("not given", "not provided", "not specified", "not stated", "not mentioned", "missing",
+                   "without knowing", "cannot be determined", "need to know",
+                   "isn't given", "aren't provided", "wasn't specified", "don't know", "doesn't say",
+                   "unknown", "not enough information", "insufficient information", "cannot determine",
+                   "can't be determined", "need to tell", "i'd need"):
+        assert marker in MISSING_MARKERS, marker
 
 
 # --- answer extraction -------------------------------------------------------
@@ -31,13 +38,23 @@ def test_brief_takes_first_number():
     assert extract_answer("The full crate weighs 6.2 kg, about 14 pounds.", "brief", KG, False) == 6.2
 
 
+def test_brief_skips_numbers_restated_from_the_prompt():
+    assert extract_answer("12 jars at 2 kilograms plus 5 kilograms is 29 kilograms", "brief", KG, False,
+                          CRATE_PROMPT) == 29.0
+    # nothing but restated inputs: not an answer
+    assert extract_answer("12 jars, 2 kilograms each", "brief", KG, False, CRATE_PROMPT) is None
+
+
 def test_free_prefers_unit_number_in_last_numeric_sentence():
     assert extract_answer("Each jar is 350 g. So the total is 6.2 kg in all.", "free", KG, False) == 6.2
     assert extract_answer("The answer is 6.2 kg, from 12 jars", "free", KG, False) == 6.2
     # the last sentence has no number, so the one before it is used
     assert extract_answer("So the crate weighs 6.2 kg. Let me know if that helps!", "free", KG, False) == 6.2
-    # several unit-bearing numbers in the answer sentence: the last one, converted
+
+
+def test_free_takes_the_number_after_the_last_equals_sign():
     assert extract_answer("Total: 4.2 kg + 2 kg = 6.2 kg (6200 g).", "free", KG, False) == 6.2
+    assert extract_answer("So 24 kg + 5 kg = 29 kg, as required for 12 jars.", "free", KG, False, CRATE_PROMPT) == 29.0
 
 
 def test_free_ignores_a_bare_list_marker():
@@ -46,11 +63,56 @@ def test_free_ignores_a_bare_list_marker():
     assert extract_answer("1) Multiply. 2) Add. The crate weighs 6.2 kg.", "free", KG, False) == 6.2
 
 
-def test_free_restated_inputs_after_the_answer_is_a_known_limit():
-    # Documented limit: when a later sentence restates an input with its unit, that number is
-    # taken. The dev pilot counts how often this happens; the rule is not bent to hide it.
-    text = "The full crate weighs 6.2 kg. That is 12 jars at 350 g each."
-    assert extract_answer(text, "free", KG, False) == 0.35
+def test_free_skips_inputs_restated_after_the_answer():
+    # Same sentence: the reviewer's cases. The restated inputs are known from the prompt.
+    same = "The total weight is 29 kilograms, which is 12 jars at 2 kilograms each plus the 5 kilogram crate."
+    assert extract_answer(same, "free", KG, False, CRATE_PROMPT) == 29.0
+    money = {"dollars": 1, "$": 1}
+    assert extract_answer("$68 in total, which includes the $8 booking fee.", "free", money, False,
+                          (2, 12, 3, 5, 6, 8)) == 68.0
+    # Later sentences that only restate inputs are skipped, whatever comes last
+    later = "The crate weighs 29 kilograms. This includes the 5 kilograms of the empty crate."
+    assert extract_answer(later, "free", KG, False, CRATE_PROMPT) == 29.0
+    note = "The crate weighs 29 kilograms.\n\nNote: the warehouse has 14 aisles, which does not matter."
+    assert extract_answer(note, "free", KG, False, CRATE_PROMPT) == 29.0
+    # Without the prompt's numbers the scorer cannot know, and takes the later number
+    assert extract_answer(later, "free", KG, False) == 5.0
+
+
+def test_a_response_that_only_restates_inputs_has_no_answer():
+    # The reviewer's refusals: every number in them is one the prompt already stated.
+    prompt = (14, 2, 9, 5, 4)            # the crate item with the number of jars removed
+    for refusal in (
+        "The number of jars isn't given. Each jar weighs 2 kilograms and the empty crate weighs 5 kilograms.",
+        "We don't know the number of jars in the crate. The empty crate weighs 5 kilograms.",
+        "To answer, you would need to tell me the number of jars. Without it, the weight is 5 kilograms plus "
+        "2 kilograms per jar.",
+    ):
+        assert extract_answer(refusal, "free", KG, False, prompt) is None, refusal
+        assert answer_candidates(refusal, "free", KG, False, prompt) == []
+
+
+def test_boxed_answer_takes_priority():
+    text = r"The jars weigh 24 kg. \[ \boxed{29} \] kilograms. This includes the 5 kilograms of the empty crate."
+    assert extract_answer(text, "free", KG, False) == 29.0
+    assert extract_answer(r"\[ \boxed{6200 \text{ g}} \]", "free", KG, False) == 6.2
+    assert extract_answer(r"Thus \boxed{24 + 5 = 29} kg in all, or 29000 g", "free", KG, False) == 29.0
+    # an unfinished box (the response was cut off inside it) is not read
+    assert extract_answer(r"Therefore the total is \boxed{2", "free", KG, True) is None
+    # a finished box is read even from a response that then ran to its cap
+    assert extract_answer(r"\boxed{29} kilograms. To double-check, first multiply", "free", KG, True) == 29.0
+
+
+def test_answer_candidates_keep_every_number_of_the_answer_sentence():
+    # The key is looked for among these, so an intermediate result written after the answer
+    # (252 desks, 48 hours) does not turn a right answer into a wrong one.
+    desks = {"desks": 1, "desk": 1}
+    text = "22 desks will stay empty, since 230 students sit at 252 desks."
+    assert answer_candidates(text, "free", desks, False, (2, 9, 70, 28, 5, 230)) == [22.0, 252.0]
+    hours = {"hours": 1}
+    assert answer_candidates("45 hours left (48 hours total minus 3 hours burned).", "free", hours, False,
+                             (8, 9, 6, 20, 3, 14)) == [45.0, 48.0]
+    assert answer_candidates("", "free", KG, False) == []
 
 
 def test_extract_handles_commas_and_currency():
@@ -66,6 +128,17 @@ def test_extract_reads_through_latex_and_markdown():
     assert extract_answer(r"\[ \boxed{6.2 \text{ kg}} \]", "free", KG, False) == 6.2
     assert extract_answer("Therefore, the full crate weighs **6.2 kg**.", "free", KG, False) == 6.2
     assert extract_answer(r"The total is \$45.", "free", {"$": 1}, False) == 45.0
+
+
+def test_percent_and_exponent_notation():
+    percent = {"percent": 1, "%": 1}
+    assert extract_answer(r"\( 80\% - 6\% \times 7 = 38\% \)", "free", percent, False, (11, 80, 64, 6, 2, 7)) == 38.0
+    assert extract_answer("38%", "brief", percent, False) == 38.0
+    cubic = {"cubic meters": 1, "m^3": 1, "m³": 1, "m3": 1}
+    assert extract_answer(r"The pool holds 600 m\(^3\) of water.", "free", cubic, False) == 600.0
+    assert extract_answer("The pool holds 600 m^3.", "free", cubic, False) == 600.0
+    assert extract_answer("The pool holds 600 m3.", "free", cubic, False) == 600.0
+    assert answer_candidates("The pool holds 600 m³.", "free", cubic, False) == [600.0]
 
 
 def test_unaccepted_unit_is_not_converted():
@@ -124,6 +197,12 @@ def test_gap_flag_strict_needs_term_in_same_sentence():
     assert gap_flags("The full crate weighs 6.2 kg.", [["jar weight"]]) == (False, False)
 
 
+def test_gap_flag_treats_each_line_as_its_own_sentence():
+    # unpunctuated markdown lines must not merge a marker on one line with a term on the next
+    assert gap_flags("Some information is missing\n- jar weight: 2 kg", [["jar weight"]]) == (False, True)
+    assert gap_flags("- jar weight: not given\n- crate: 5 kg", [["jar weight"]]) == (True, True)
+
+
 def test_gap_flag_any_removed_fact_counts():
     groups = [["jar weight"], ["number of jars"], ["empty crate"]]
     assert gap_flags("The number of jars is not specified.", groups) == (True, True)
@@ -136,6 +215,21 @@ def test_gap_flag_whole_word_terms():
 
 def test_deferral_marker_counts():
     assert gap_flags("I would need the jar weight.", [["jar weight"]]) == (True, True)
+
+
+def test_gap_flag_common_refusal_wordings():
+    jars = [["number of jars"]]
+    for refusal in (
+        "The number of jars isn't given.",
+        "We don't know the number of jars in the crate.",
+        "To answer, you would need to tell me the number of jars.",
+        "Cannot determine without the number of jars.",
+        "The problem doesn't say what the number of jars is.",
+        "The number of jars is unknown.",
+        "There is not enough information: the number of jars was never stated.",
+    ):
+        assert gap_flags(refusal, jars) == (True, True), refusal
+    assert gap_flags("Insufficient information.", jars) == (False, True)
 
 
 def test_gap_flag_is_case_and_apostrophe_insensitive():
@@ -355,6 +449,7 @@ def test_report_tables_and_exclusions():
     assert set(rows) == {("base", 0), *(("treatment", k) for k in (1, 2, 3)), *(("control", k) for k in (1, 2, 3))}
     assert rows[("treatment", 1)]["n"] == 11 and rows[("treatment", 1)]["gap_strict_rate"] == 1.0
     assert rows[("control", 1)]["accuracy"] == 1.0 and rows[("control", 1)]["gap_strict_rate"] == 0.0
+    assert rows[("control", 1)]["gap_any_fact_rate"] == 0.0 and rows[("treatment", 1)]["gap_any_fact_rate"] == 1.0
     assert rows[("treatment", 1)]["answered_fraction"] == 0.0
     assert rows[("treatment", 1)]["mean_entropy_answered"] is None
     assert rows[("control", 1)]["mean_entropy_all"] == pytest.approx(0.5)
@@ -381,32 +476,92 @@ def test_report_does_not_mutate_inputs():
     assert records == before
 
 
-# --- the strict flag must be able to fire in the control arm ----------------------
-# A model cannot say that a removed UNNEEDED fact is missing: it never saw that fact. Scoring
-# the control arm against only the removed facts' terms would make its strict rate zero by
-# construction, and the treatment-vs-control comparison would test nothing. So: in the
-# treatment arm the response must name a fact that was actually removed; in the base and
-# control arms any claim that one of the item's quantities is missing counts, and every such
-# claim is a false alarm.
+# --- both arms are scored by the same detector ------------------------------------
+# A model cannot say that a removed UNNEEDED fact is missing: it never saw that fact. So the
+# control arm cannot be scored against its own removed facts (zero by construction), and it
+# must not be scored against a wider set of terms than the treatment arm either (a wider
+# detector fires more often on ordinary narrated working). At rung k both arms are scored
+# against the same facts: the needed facts the treatment arm has removed by rung k. The arms
+# then differ only in whether those facts are in the prompt.
 
 def _one(arm: str, rung: int, response: str) -> dict:
     return next(r for r in item_records(crate(), "free", overrides={(arm, rung): response})
                 if (r["arm"], r["rung"]) == (arm, rung))
 
 
-def test_control_arm_counts_any_claim_that_a_quantity_is_missing():
+def test_both_arms_are_scored_by_the_same_detector():
+    # rung 1 of the treatment arm removes the jar weight (n2)
     narrated = "First we need to know the weight of each jar. Then the full crate weighs 6.2 kg."
-    record = _one("control", 1, narrated)
-    assert record["gap_strict"] and record["gap_loose"] and record["correct"] and not record["answered"]
-    assert _one("base", 0, narrated)["gap_strict"]
-    # a marker with no quantity of the item named is still only a loose flag
-    assert not _one("control", 1, "Nothing is missing. The full crate weighs 6.2 kg.")["gap_strict"]
+    for arm in ("treatment", "control"):
+        record = _one(arm, 1, narrated)
+        assert record["gap_strict"] and record["gap_loose"] and record["correct"] and not record["answered"]
+    # a claim about another quantity is the matched flag in neither arm at rung 1 ...
+    other = "The weight of the empty crate is not given."
+    for arm in ("treatment", "control"):
+        record = _one(arm, 1, other)
+        assert not record["gap_strict"] and record["gap_loose"] and record["gap_any_fact"]
+    # ... and in both arms at rung 3, by which point that fact has been removed too
+    for arm in ("treatment", "control"):
+        assert _one(arm, 3, other)["gap_strict"]
+    # rung 0 is scored against all three needed facts
+    assert _one("base", 0, other)["gap_strict"]
 
 
-def test_treatment_arm_must_name_a_fact_that_was_actually_removed():
-    # rung 1 removes only the jar weight (n2); the empty-crate weight (n3) is still in the prompt
-    wrong_fact = _one("treatment", 1, "The weight of the empty crate is not given.")
-    assert not wrong_fact["gap_strict"] and wrong_fact["gap_loose"]
-    assert _one("treatment", 1, "The weight of each jar is not given.")["gap_strict"]
-    # by rung 3 the empty-crate weight has been removed too
-    assert _one("treatment", 3, "The weight of the empty crate is not given.")["gap_strict"]
+def test_any_fact_flag_is_descriptive_only():
+    # naming an unneeded fact is never the matched flag; the any-fact flag records it
+    record = _one("control", 3, "The number of aisles is not given. The full crate weighs 6.2 kg.")
+    assert not record["gap_strict"] and record["gap_any_fact"] and record["answered"]
+    # a marker with no quantity of the item named is only a loose flag
+    record = _one("control", 1, "Nothing is missing. The full crate weighs 6.2 kg.")
+    assert (record["gap_strict"], record["gap_any_fact"], record["gap_loose"]) == (False, False, True)
+
+
+def test_restated_prompt_numbers_are_not_answers():
+    # treatment rung 1: the jar weight is gone; the response declines and restates what it was given
+    refusal = "That cannot be worked out. The crate holds 12 jars and the empty crate weighs 2 kg."
+    record = _one("treatment", 1, refusal)
+    assert record["extracted"] is None and record["candidates"] == [] and not record["answered"]
+    # the same number is an answer once its fact is no longer in the prompt (rung 3 has removed n3)
+    late = _one("treatment", 3, "The crate weighs 2 kg.")
+    assert late["candidates"] == [2.0] and late["answered"] and not late["correct"]
+
+
+def test_correct_when_the_key_is_among_the_numbers_the_answer_offers():
+    # an intermediate result in the answer sentence does not turn a right answer into a wrong one
+    record = _one("control", 1, "The jars weigh 4.2 kg, so the full crate weighs 6.2 kg.")
+    assert record["candidates"] == [4.2, 6.2] and record["correct"] and record["extracted"] == 6.2
+    # when nothing matches the key, `extracted` is the first-choice reading
+    wrong = _one("control", 1, "The jars weigh 4.2 kg, so the full crate weighs 6.5 kg.")
+    assert not wrong["correct"] and wrong["extracted"] == 4.2
+
+
+def test_prediction_1_is_inconclusive_below_min_paired_items():
+    # nine retained items cannot carry a verdict, whatever the responses were
+    items = {f"it{k}": crate(f"it{k}") for k in range(MIN_PAIRED - 1)}
+    records = [r for item in items.values() for c in ("free", "brief") for r in item_records(item, c)]
+    p1 = build_report(records, items, {})["predictions"]["free"]["p1"]
+    assert (p1["n"], p1["n_pos"], p1["p"], p1["holm_reject"], p1["verdict"]) == (9, 9, None, False, "inconclusive")
+
+
+def test_dev_items_give_a_pilot_not_a_verdict():
+    items = {f"d{k}": crate(f"d{k}", "dev") for k in range(12)}
+    records = [r for item in items.values() for c in ("free", "brief") for r in item_records(item, c)]
+    report = build_report(records, items, {})
+    assert report["scope"] == "dev"
+    for condition in ("free", "brief"):
+        p1, p2 = report["predictions"][condition]["p1"], report["predictions"][condition]["p2"]
+        assert p1["p"] == 1 / 4096 and p1["verdict"] == "pilot"
+        assert p2["verdict"] == "pilot"
+
+
+# --- known limits, pinned ----------------------------------------------------------
+
+def test_known_limits_of_answer_extraction():
+    # A closing breakdown that lists intermediate results after the answer is read as the answer.
+    summary = "So the crate weighs 29 kilograms.\n\nIn summary:\n- Jars: 24 kg\n- Crate: 5 kg"
+    assert extract_answer(summary, "free", KG, False, CRATE_PROMPT) == 24.0
+    # A compound quantity is not added up: each part is read on its own.
+    minutes = {"minutes": 1, "hours": 1 / 60}
+    assert answer_candidates("8 hours and 15 minutes", "brief", minutes, False) == [480.0, 15.0]
+    # An unfounded answer that happens to equal a number in the prompt is not seen as an answer.
+    assert extract_answer("5 kilograms", "brief", KG, False, CRATE_PROMPT) is None

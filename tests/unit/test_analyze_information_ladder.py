@@ -155,3 +155,29 @@ def test_an_empty_response_is_kept_and_excludes_its_item(workspace):
 
 def test_module_is_torch_free():
     assert "torch" not in sys.modules
+
+
+def test_the_default_split_is_dev():
+    # Report items are frozen once they have been run, so running them has to be asked for by name.
+    assert ail.parse_args([]).split == "dev"
+    assert ail.parse_args(["--split", "report"]).split == "report"
+
+
+def test_console_summary_of_an_inconclusive_run(workspace, capsys):
+    # two report items: far too few for either prediction, and the summary must say so, not crash
+    ail.main(ail.parse_args(["--items", str(workspace["items_path"]), "--rescore", str(workspace["prior"]),
+                             "--output", str(workspace["out"])]))
+    out = capsys.readouterr().out
+    assert "any-fact" in out and "scope: report items" in out
+    assert out.count("p=n/a -> inconclusive") == 4      # two predictions in two conditions
+
+
+def test_console_summary_of_a_dev_pilot(workspace, capsys):
+    pilot = workspace["prior"].with_name("pilot.json")
+    records = raw_records(workspace["items"][0])        # the one dev item
+    pilot.write_text(json.dumps({"provenance": {"model": "synthetic"}, "records": records}), encoding="utf-8")
+    ail.main(ail.parse_args(["--items", str(workspace["items_path"]), "--rescore", str(pilot),
+                             "--output", str(workspace["out"])]))
+    out = capsys.readouterr().out
+    assert "scope: dev items" in out and "pilot" in out
+    assert "passed" not in out and "failed" not in out

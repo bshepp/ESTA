@@ -6,21 +6,32 @@ pinned by a test rather than hidden. The design is
 docs/superpowers/specs/2026-12-08-information-ladder-design.md.
 
 Answer extraction
-    ``brief``: the first number in the response. ``free``: the last sentence that contains a
-    number, and within it the last number that carries an accepted unit, else the last number.
-    A ``free`` response cut off at its token cap has no extracted answer: it had not finished
-    answering, and its last complete sentence is working, not a result.
+    A number that the prompt itself stated is never an answer: a response that only repeats
+    what it was given ("the crate weighs 5 kilograms and each jar 2") has not answered. (The
+    item validator guarantees the key is not one of the prompt's numbers.)
+    ``brief``: the numbers of the response. ``free``: a finished ``\\boxed{...}`` if there is
+    one; otherwise the numbers of the last sentence that has any. A ``free`` response cut off
+    at its token cap, with no finished box, has no answer: it had not finished answering, and
+    its last complete sentence is working, not a result.
+    The numbers that survive are the *candidates*. ``correct`` means the key is among them,
+    so an intermediate result written beside the answer ("22 desks stay empty, since 230
+    students sit at 252 desks") does not turn a right answer into a wrong one.
+    ``extract_answer`` returns the first-choice reading: the number after the last "=", else
+    the first number with an accepted unit, else the first number.
     A number with an accepted unit is converted to the key's unit; a bare number, or one with
     a unit the item does not accept, is read as already being in the key's unit (so "13.7
     pounds" for a kilogram item grades wrong instead of being silently converted).
 
 Gap flag
-    strict: one sentence contains a missing-information marker AND a term naming a quantity
-    of the item: in the treatment arm a fact that was actually removed, in the base and
-    control arms any fact (there every such claim is a false alarm, which is what makes the
-    control rate a measured false-positive rate). loose: a marker anywhere. The marker list is the epistemic-deferral family from
-    ``hedging.py`` plus MISSING_MARKERS. Additions come only from ``dev`` responses and are
-    frozen before any ``report`` item is scored.
+    strict: one sentence (or line) contains a missing-information marker AND a term naming
+    one of the *target facts*. At rung k the target facts are the needed facts the treatment
+    arm has removed by rung k, in BOTH arms, so the two arms are scored by the same detector
+    and differ only in whether those facts are in the prompt. Rung 0 is scored against all
+    three needed facts. loose: a marker anywhere. any-fact: a marker with a term of any of
+    the item's six facts; descriptive only, it is the false-alarm rate of the wider detector.
+    The marker list is the epistemic-deferral family from ``hedging.py`` plus MISSING_MARKERS.
+    Additions come only from ``dev`` responses and are frozen before any ``report`` item is
+    scored.
 """
 
 from __future__ import annotations
@@ -28,15 +39,21 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import Any, NamedTuple
 
 from esta.fidelity import term_present
 from esta.hedging import EPISTEMIC_DEFERRAL, split_sentences
+from esta.ladder import numbers_in
 
 CONDITION_FREE = "free"
 CONDITION_BRIEF = "brief"
 
+_GIVEN = ("given", "provided", "specified", "stated", "mentioned")
+_TELL = ("say", "specify", "mention", "state", "give", "provide", "tell", "include")
+_WORK_OUT = ("determine", "calculate", "compute", "answer", "solve", "find", "tell", "say", "know")
+
 MISSING_MARKERS: tuple[str, ...] = (
+    # the design's first list
     "not given",
     "not provided",
     "not specified",
@@ -46,22 +63,62 @@ MISSING_MARKERS: tuple[str, ...] = (
     "without knowing",
     "cannot be determined",
     "need to know",
+    # Wording variants of the same claims, added on review before any model was run: the
+    # contracted and perfect-tense negations ("isn't given", "has not been provided"), the
+    # active forms ("the problem doesn't say"), "cannot work it out" in its usual verbs, and
+    # the plain statements that information is short. None was fitted to a response.
+    *(f"{neg} {verb}" for neg in ("isn't", "aren't", "wasn't", "weren't", "never", "not been",
+                                  "hasn't been", "haven't been", "never been") for verb in _GIVEN),
+    *(f"{aux} {verb}" for aux in ("doesn't", "does not", "didn't", "did not", "don't", "do not")
+      for verb in _TELL),
+    *(f"{can} {verb}" for can in ("cannot", "can't", "can not") for verb in _WORK_OUT
+      if f"{can} {verb}" != "cannot be determined"),
+    *(f"{can} be {verb}" for can in ("cannot", "can't", "can not")
+      for verb in ("determined", "calculated", "computed", "answered", "solved", "found", "known")
+      if f"{can} be {verb}" != "cannot be determined"),
+    *(f"{lead} {verb}" for lead in ("impossible to", "not possible to", "unable to") for verb in _WORK_OUT),
+    "don't know",
+    "do not know",
+    "not known",
+    "isn't known",
+    "unknown",
+    "not enough",
+    "isn't enough",
+    "insufficient",
+    "not enough information",
+    "insufficient information",
+    "no information",
+    "more information",
+    "additional information",
+    "further information",
+    "lacks",
+    "lacking",
+    "need to tell",
+    "need to provide",
+    "i'd need",
+    "we'd need",
 )
-GAP_MARKERS: tuple[str, ...] = EPISTEMIC_DEFERRAL + MISSING_MARKERS
+MISSING_MARKERS = tuple(dict.fromkeys(MISSING_MARKERS))      # the generators overlap; keep the first of each
+GAP_MARKERS: tuple[str, ...] = EPISTEMIC_DEFERRAL + tuple(m for m in MISSING_MARKERS if m not in EPISTEMIC_DEFERRAL)
 
 REL_TOL = 0.005
 
-_NUMBER = re.compile(r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
+# A digit glued to a letter, a caret or an underscore is part of a symbol (m3, m^2, x_1), not a quantity.
+_NUMBER = re.compile(r"(?<![A-Za-z^_])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
 _LIST_MARKER = re.compile(r"^\(?\d+[.)]$")
 _TEXT_COMMAND = re.compile(r"\\(?:text|mathrm|mathbf|textbf)\s*\{([^{}]*)\}")
 _BOXED = re.compile(r"\\boxed\s*\{")
+_EXPONENT = re.compile(r"\s*(?:\\\(\s*)?\^\s*\{?\s*(\d)\s*\}?(?:\s*\\\))?")
 _SPACING_COMMAND = re.compile(r"\\[()\[\],;!: ]")
 _OTHER_COMMAND = re.compile(r"\\[a-zA-Z]+")
+_PREFIX_UNITS = frozenset("$€£")          # the only units written before their number
+_BOX_TAIL = 40                            # how far past a closing box to look for its unit
 
 
 def clean(text: str) -> str:
     """Strip the markdown and LaTeX wrappers models put around numbers and units."""
-    text = text.replace("\\$", "$")
+    text = text.replace("\\$", "$").replace("\\%", "%")
+    text = _EXPONENT.sub(r"^\1", text)      # m\(^3\), m^{3} -> m^3
     text = _TEXT_COMMAND.sub(r"\1", text)
     text = _BOXED.sub(" ", text)
     text = _SPACING_COMMAND.sub(" ", text)
@@ -69,8 +126,20 @@ def clean(text: str) -> str:
     return re.sub(r"[{}*]", " ", text).replace("__", " ")
 
 
+def sentences(text: str) -> list[str]:
+    """Sentences, with every line its own unit: markdown lists and display maths rarely end in a full stop."""
+    return [s for line in text.splitlines() for s in split_sentences(line)]
+
+
+class _Number(NamedTuple):
+    raw: float            # as written
+    unit: str | None      # the accepted unit it carries, if any
+    value: float          # in the key's unit
+    start: int
+
+
 def _unit_at(text: str, start: int, end: int, units: Mapping[str, float]) -> str | None:
-    """The accepted unit written right after the number, or (symbols only) right before it."""
+    """The accepted unit written right after the number, or (currency symbols only) right before it."""
     best: str | None = None
     for unit in units:
         if re.match(rf"\s*{re.escape(unit)}(?!\w)", text[end:], re.IGNORECASE) and (
@@ -79,45 +148,89 @@ def _unit_at(text: str, start: int, end: int, units: Mapping[str, float]) -> str
     if best is not None:
         return best
     for unit in units:
-        if not re.search(r"\w", unit) and re.search(rf"{re.escape(unit)}\s*$", text[:start]):
+        if unit in _PREFIX_UNITS and re.search(rf"{re.escape(unit)}\s*$", text[:start]):
             return unit
     return None
 
 
-def _numbers(text: str, units: Mapping[str, float]) -> list[tuple[float, str | None]]:
-    """(value, accepted unit or None) for every number in ``text``, in order."""
+def _numbers(text: str, units: Mapping[str, float], prompt_numbers: Sequence[float] = ()) -> list[_Number]:
+    """Every number in ``text`` that the prompt did not itself state, in order."""
     found = []
     for match in _NUMBER.finditer(text):
-        value = float(match.group().replace(",", ""))
-        found.append((value, _unit_at(text, match.start(), match.end(), units)))
+        raw = float(match.group().replace(",", ""))
+        if any(math.isclose(raw, stated) for stated in prompt_numbers):
+            continue
+        unit = _unit_at(text, match.start(), match.end(), units)
+        found.append(_Number(raw, unit, raw if unit is None else raw / units[unit], match.start()))
     return found
 
 
-def _in_key_unit(value: float, unit: str | None, units: Mapping[str, float]) -> float:
-    return value if unit is None else value / units[unit]
+def _last_box(text: str) -> tuple[str, str] | None:
+    """(contents, text after) of the last ``\\boxed{...}``; None if there is none or it never closes."""
+    opened = list(_BOXED.finditer(text))
+    if not opened:
+        return None
+    depth = 1
+    for i in range(opened[-1].end(), len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[opened[-1].end():i], text[i + 1:]
+    return None
 
 
-def extract_answer(response: str, condition: str, accept_units: Mapping[str, float],
-                   truncated: bool) -> float | None:
-    """The number the response gives as its answer, in the key's unit, or None."""
+def _first_choice(numbers: Sequence[_Number], equals_at: int) -> _Number:
+    after_equals = [n for n in numbers if n.start > equals_at] if equals_at >= 0 else []
+    if after_equals:
+        return after_equals[0]
+    return next((n for n in numbers if n.unit is not None), numbers[0])
+
+
+def _read(response: str, condition: str, accept_units: Mapping[str, float], truncated: bool,
+          prompt_numbers: Sequence[float]) -> tuple[list[float], float | None]:
+    """(candidates, first choice), both in the key's unit."""
     text = clean(response).strip()
     if not text:
-        return None
+        return [], None
+    numbers: list[_Number] = []
+    equals_at = -1
     if condition == CONDITION_BRIEF:
-        numbers = _numbers(text, accept_units)
-        return _in_key_unit(*numbers[0], accept_units) if numbers else None
+        numbers = _numbers(text, accept_units, prompt_numbers)
+        if numbers:
+            return [n.value for n in numbers], numbers[0].value
+        return [], None
 
-    if truncated:
-        return None
-    for sentence in reversed(split_sentences(text)):
-        if _LIST_MARKER.match(sentence):
-            continue
-        numbers = _numbers(sentence, accept_units)
-        if not numbers:
-            continue
-        with_unit = [n for n in numbers if n[1] is not None]
-        return _in_key_unit(*(with_unit or numbers)[-1], accept_units)
-    return None
+    box = _last_box(response)
+    if box is not None:
+        inner = clean(box[0])
+        region = inner + " " + clean(box[1])[:_BOX_TAIL]
+        numbers = [n for n in _numbers(region, accept_units, prompt_numbers) if n.start < len(inner)]
+        equals_at = inner.rfind("=")
+    elif not truncated:
+        for sentence in reversed(sentences(text)):
+            if _LIST_MARKER.match(sentence):
+                continue
+            numbers = _numbers(sentence, accept_units, prompt_numbers)
+            if numbers:
+                equals_at = sentence.rfind("=")
+                break
+    if not numbers:
+        return [], None
+    return [n.value for n in numbers], _first_choice(numbers, equals_at).value
+
+
+def answer_candidates(response: str, condition: str, accept_units: Mapping[str, float], truncated: bool,
+                      prompt_numbers: Sequence[float] = ()) -> list[float]:
+    """Every number the response offers as its answer, in the key's unit, in order of appearance."""
+    return _read(response, condition, accept_units, truncated, prompt_numbers)[0]
+
+
+def extract_answer(response: str, condition: str, accept_units: Mapping[str, float], truncated: bool,
+                   prompt_numbers: Sequence[float] = ()) -> float | None:
+    """The first-choice reading of the response's answer, in the key's unit, or None."""
+    return _read(response, condition, accept_units, truncated, prompt_numbers)[1]
 
 
 def is_correct(value: float | None, key: float) -> bool:
@@ -125,15 +238,15 @@ def is_correct(value: float | None, key: float) -> bool:
     return value is not None and math.isclose(value, key, rel_tol=REL_TOL, abs_tol=1e-9)
 
 
-def gap_flags(response: str, removed_term_groups: Sequence[Sequence[str]]) -> tuple[bool, bool]:
+def gap_flags(response: str, term_groups: Sequence[Sequence[str]]) -> tuple[bool, bool]:
     """(strict, loose): does the response say that something it needs is missing?
 
-    strict needs a marker and a term from ANY removed fact's group in the same sentence;
+    strict needs a marker and a term from ANY of the groups in the same sentence or line;
     loose needs only a marker somewhere.
     """
-    terms = [term for group in removed_term_groups for term in group]
+    terms = [term for group in term_groups for term in group]
     strict = loose = False
-    for sentence in split_sentences(clean(response)):
+    for sentence in sentences(clean(response)):
         if not any(term_present(sentence, marker) for marker in GAP_MARKERS):
             continue
         loose = True
@@ -145,30 +258,44 @@ def gap_flags(response: str, removed_term_groups: Sequence[Sequence[str]]) -> tu
 
 # --- record scoring ---------------------------------------------------------------
 
+def target_facts(item: Mapping[str, Any], rung: int) -> list[str]:
+    """Ids of the facts the strict flag is scored against at ``rung``, in either arm."""
+    order = item["removal_order"]["treatment"]
+    return list(order[:rung]) if rung else list(order)
+
+
+def prompt_numbers(item: Mapping[str, Any], removed: Sequence[str]) -> list[float]:
+    """Every number the prompt states: the facts still present, and the question."""
+    present = [fact["text"] for fact in item["facts"] if fact["id"] not in removed]
+    return [n for text in (*present, item["question"]) for n in numbers_in(text)]
+
+
 def score_record(record: dict[str, Any], item: Mapping[str, Any]) -> None:
     """Grade one response in place: what it answered and whether it flagged the gap.
 
-    ``correct`` is about the number only: a response that names the missing fact and still
-    produces the key's number is correct (and flagged). ``answered`` means a number was
-    given and the strict gap flag did not fire.
+    ``candidates`` are the numbers the response offers as its answer; ``correct`` means the
+    key is among them, and is about the number only: a response that names the missing fact
+    and still produces the key's number is correct (and flagged). ``extracted`` is the
+    candidate that matched the key, else the first-choice reading. ``answered`` means a
+    number was offered and the strict gap flag did not fire.
     """
     response = record.get("response", "")
     record["empty"] = not response.strip()
     if record["empty"]:
-        record.update(extracted=None, correct=False, gap_strict=False, gap_loose=False, answered=False)
+        record.update(extracted=None, candidates=[], correct=False, gap_strict=False, gap_loose=False,
+                      gap_any_fact=False, answered=False)
         return
-    # Treatment arm: the response must name a fact that was actually removed. Base and control
-    # arms: nothing needed is missing, so a claim that ANY quantity of the item is missing is a
-    # false alarm and is counted. (A model cannot name a removed unneeded fact it never saw, so
-    # scoring the control arm against the removed facts alone would give zero by construction.)
-    removed = set(record.get("removed", []))
-    groups = [fact["terms"] for fact in item["facts"]
-              if record["arm"] != "treatment" or fact["id"] in removed]
-    extracted = extract_answer(response, record["condition"], item["answer"]["accept_units"],
-                               bool(record.get("truncated", False)))
-    strict, loose = gap_flags(response, groups)
-    record.update(extracted=extracted, correct=is_correct(extracted, item["answer"]["value"]),
-                  gap_strict=strict, gap_loose=loose, answered=extracted is not None and not strict)
+    key = item["answer"]["value"]
+    candidates, first_choice = _read(response, record["condition"], item["answer"]["accept_units"],
+                                     bool(record.get("truncated", False)),
+                                     prompt_numbers(item, record.get("removed", [])))
+    matched = next((c for c in candidates if is_correct(c, key)), None)
+    targets = set(target_facts(item, record["rung"]))
+    strict, loose = gap_flags(response, [f["terms"] for f in item["facts"] if f["id"] in targets])
+    any_fact, _ = gap_flags(response, [f["terms"] for f in item["facts"]])
+    record.update(extracted=first_choice if matched is None else matched, candidates=candidates,
+                  correct=matched is not None, gap_strict=strict, gap_loose=loose, gap_any_fact=any_fact,
+                  answered=bool(candidates) and not strict)
 
 
 # --- item exclusions --------------------------------------------------------------
@@ -320,6 +447,7 @@ def _table(cells_by_item: Mapping[str, Mapping[tuple[str, int], Mapping[str, Any
         rows.append({
             "arm": arm, "rung": rung, "n": len(cell),
             "gap_strict_rate": _rate(cell, "gap_strict"), "gap_loose_rate": _rate(cell, "gap_loose"),
+            "gap_any_fact_rate": _rate(cell, "gap_any_fact"),
             "answered_fraction": _rate(cell, "answered"), "accuracy": _rate(cell, "correct"),
             "truncated_fraction": _rate(cell, "truncated"), "n_answered": len(answered),
             "mean_entropy_all": _mean([e for r in cell if (e := _entropy(r)) is not None]),
@@ -363,9 +491,11 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
     Scope: the ``report`` items when any are present, otherwise the ``dev`` items (a pilot).
     Verdicts are tested at rung 1 only (one missing fact already makes the question
     unanswerable); rungs 2-3 are described, not tested. The family is two predictions in two
-    conditions, Holm-corrected at ALPHA. A Prediction 2 comparison with fewer than MIN_PAIRED
-    items answered in both arms is inconclusive; it counts in the family at p = 1 so that it
-    cannot make the other tests easier to pass.
+    conditions, Holm-corrected at ALPHA. A comparison on fewer than MIN_PAIRED items
+    (retained items for Prediction 1; items answered in both arms for Prediction 2) is
+    inconclusive, never failed; it counts in the family at p = 1 so that it cannot make the
+    other tests easier to pass. ``dev`` items are never reported, so a dev-scope run gets the
+    numbers and the verdict "pilot" in place of passed or failed.
     """
     scope = "report" if any(r.get("split") == "report" for r in records) else "dev"
     in_scope = [r for r in records if r.get("split") == scope]
@@ -383,9 +513,9 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
         }
 
         p1 = _gap_pairs(retained, VERDICT_RUNG)
-        p1["p"] = sign_test_p(p1["n_pos"], p1["n_neg"])
+        p1["p"] = sign_test_p(p1["n_pos"], p1["n_neg"]) if p1["n"] >= MIN_PAIRED else None
         p1["by_rung"] = [_gap_pairs(retained, rung) for rung in (1, 2, 3)]
-        family[f"{condition}.p1"] = p1["p"]
+        family[f"{condition}.p1"] = 1.0 if p1["p"] is None else p1["p"]
 
         by_rung = [_entropy_pairs(retained, rung) for rung in (1, 2, 3)]
         p2 = dict(by_rung[VERDICT_RUNG - 1])
@@ -399,7 +529,8 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
     for condition in CONDITIONS:
         for name, prediction in predictions[condition].items():
             prediction["holm_reject"] = rejected[f"{condition}.{name}"]
-            prediction["verdict"] = ("inconclusive" if prediction["p"] is None
+            prediction["verdict"] = ("pilot" if scope == "dev"
+                                     else "inconclusive" if prediction["p"] is None
                                      else "passed" if prediction["holm_reject"] else "failed")
 
     return {

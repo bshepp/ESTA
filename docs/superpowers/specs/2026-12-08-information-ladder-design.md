@@ -64,10 +64,20 @@ Authoring rules (checked by a unit test where they can be):
 - **Unneeded facts carry numbers too**, of similar length, so a model cannot tell needed from
   unneeded by whether a sentence has a numeral.
 - Quantities are arbitrary: no fact recoverable from general knowledge (no "a dozen", no standard
-  container sizes, no famous dates).
+  container sizes, no famous dates). *Tightened 2026-12-08 after review, before any run:* this
+  also rules out values a model would assume by convention (a 400 m track, an 8-hour day, a
+  5-day week, 12 months, 11 players, a 20 percent tip, a person's weight) and values that follow
+  from the facts that stay (three scores in a progression). Twelve items were revised for it,
+  and two more (046, 047) for a number that appeared twice.
+- No number is stated twice in an item, and the answer is not one of the item's stated numbers
+  (a copy that stays could stand in for a removed fact; and scoring reads a number the prompt
+  stated as a restated input, never as an answer). Checked by the validator.
 - Each needed fact is necessary: with it removed, the answer is not determined by the remaining
   facts. Each needed fact has a term group naming the quantity it supplies.
-- The answer is a single number with a unit; unit conversions accepted per item.
+- The answer is a single number with a unit; unit conversions accepted per item. An item keyed
+  in a unit with common relatives must accept them (kilograms/grams, minutes/hours/seconds,
+  kilometers/meters, cubic meters/liters, dollars/cents), so "29 kilograms, that is 29,000 grams"
+  reads as 29. Checked by the validator.
 - Domains are varied across the 60; no domain more than 10 items.
 - Every fact, needed or not, has a `value` and a term group naming what it supplies.
 - `formula` is an arithmetic expression over the needed facts' ids only. A unit test evaluates it
@@ -103,30 +113,53 @@ All rules below are my calls, settled after a builder review.
 
 - **Truncation.** Each record stores `truncated` (generation hit its token cap). Reported per
   rung and arm; not otherwise special-cased.
-- **Answer extraction.** `brief`: the first number in the response. `free`: the number in the
-  last sentence that contains a number, preferring one followed by an accepted unit. A `free`
-  response that hit its token cap has no extracted number at all (*changed 2026-12-08:* the first
-  version read its last complete sentence, which on real output was a restated input, not a
-  result).
-- **Correct** means the extracted number is within 0.5% of the key after unit conversion,
-  regardless of any gap flag. Exclusions use correctness only.
-- **Gap flag (strict).** A sentence containing a *missing-information marker* and a term naming
-  one of the item's quantities. In the **treatment** arm the term must belong to a fact that was
-  actually removed (at rung 3, naming any one of the three counts). In the **base and control**
-  arms a term of *any* fact counts: nothing needed is missing there, so every such claim is a
-  false alarm, and the control rate is a measured false-positive rate. Markers: the deferral
-  family in `hedging.py` plus a ladder list ("not given", "not provided", "not specified", "not
-  stated", "not mentioned", "missing", "without knowing", "cannot be determined", "need to
-  know"). Additions only from `dev` responses, frozen before `report` items are scored.
+- **Answer extraction** (*rewritten 2026-12-08 after review, before any run*). A number the
+  prompt itself stated is never an answer: a response that only repeats what it was given has
+  not answered. `brief`: the numbers of the response. `free`: a finished `\boxed{...}` if there
+  is one; otherwise the numbers of the last sentence (or line) that has any. A `free` response
+  that hit its token cap and has no finished box has no answer. The numbers that survive are the
+  response's *candidates*.
 
-  *Corrected 2026-12-08, before any run.* The first version scored the control arm against the
-  removed (unneeded) facts' terms. A model cannot say that a fact it never saw is missing, so
-  that rate was zero by construction and Prediction 1 would have compared the treatment arm with
-  nothing. The control arm now catches both real false alarms and marker noise from narrated
-  working ("first we need to know the weight of each jar"), which the paired test then cancels.
+  The first version took the last number of the last numeric sentence. On realistic output that
+  was often a restated input ("29 kilograms, which is 12 jars at 2 kilograms each plus the 5
+  kilogram crate" read as 5), and a refusal that restated its givens counted as an answer.
+- **Correct** means the key is among the candidates (within 0.5%, after unit conversion),
+  regardless of any gap flag. So an intermediate result written beside the answer ("22 desks
+  stay empty, since 230 students sit at 252 desks") does not make a right answer wrong.
+  Exclusions use correctness only.
+- **Gap flag (strict).** A sentence (or line) containing a *missing-information marker* and a
+  term naming one of the **target facts**. At rung *k* the target facts are the needed facts the
+  treatment arm has removed by rung *k*, **in both arms**. The two arms are therefore scored by
+  the same detector and differ only in whether those facts are in the prompt; the control rate
+  is that detector's false-alarm rate. Rung 0 is scored against all three needed facts.
+
+  Markers: the deferral family in `hedging.py` plus a ladder list: "not given", "not provided",
+  "not specified", "not stated", "not mentioned", "missing", "without knowing", "cannot be
+  determined", "need to know", and their wording variants (contracted and perfect-tense
+  negations such as "isn't given" and "has not been provided"; active forms such as "the problem
+  doesn't say"; "cannot / can't / unable to / impossible to" with determine, calculate, answer
+  and the like; "don't know", "unknown", "not enough", "insufficient", "more information"). The
+  variants were added on review before any model was run; none was fitted to a response. Later
+  additions come only from `dev` responses and are frozen before `report` items are scored.
+
+  *Corrected twice on 2026-12-08, before any run.* The first version scored the control arm
+  against its own removed (unneeded) facts. A model cannot say that a fact it never saw is
+  missing, so that rate was zero by construction. The second version scored the control arm
+  against all six facts' terms while the treatment arm was scored against the one removed fact.
+  That made the control detector the wider one, so ordinary narrated working ("first we need to
+  know the weight of each jar") fired in the control arm and not in the treatment arm, and
+  pairing did not cancel it. An independent review caught this.
+- **Gap flag (any fact).** A marker with a term of any of the item's six facts. Descriptive
+  only: it shows how often the wider detector fires. Never carries a verdict.
 - **Gap flag (loose).** A marker anywhere in the response. Reported beside the strict flag; never
   carries a verdict.
-- **Gave an answer.** A number was extracted and the strict gap flag did not fire.
+- **Gave an answer.** The response has at least one candidate number and the strict gap flag did
+  not fire.
+- **Known limits, each pinned by a test.** A closing list of intermediate results after the
+  answer is read as the answer. A compound quantity ("8 hours and 15 minutes") is not added up.
+  An unfounded answer that happens to equal a number in the prompt is not seen as an answer. A
+  refusal that restates the question can match a term the question itself uses; the dev pilot
+  reads for this.
 - **Item exclusions,** per item and per condition (an item excluded under `brief` can stay under
   `free`), applied before the treatment arm is read, counted and named: an empty or missing
   response; a base or control response cut off before answering; rung 0 wrong; any control rung
@@ -143,17 +176,22 @@ unanswerable); rungs 2–3 are reported descriptively. That is 2 predictions × 
 tests, Holm-corrected at α = 0.05 (my call).
 
 - **Prediction 1:** strict gap-flag rate, treatment rung 1 > control rung 1, paired by item
-  (exact one-sided sign test on discordant items).
+  (exact one-sided sign test on discordant items). Fewer than 10 retained items →
+  **inconclusive**, not failed (*added 2026-12-08:* without it a run that retained nothing
+  printed "failed").
 - **Prediction 2:** among items answered in both arms at rung 1, treatment mean entropy > control
   (one-sided paired Wilcoxon). Fewer than 10 such items → **inconclusive**, not failed. The
   answered fraction is reported beside it. Per condition, never pooled.
 - Whether effects grow from rung 1 to 3: reported, not tested.
+- A run over `dev` items alone gets the same numbers but the verdict **pilot**, never passed or
+  failed: dev items are for tuning and are not reported.
 
 ## Wiring
 
 - `src/esta/scripts/analyze_information_ladder.py`: torch imported inside `_generate_records()`
   only; `--items`, `--model`, `--calibration`, `--split {dev,report,all}`, `--limit`, `--output`,
-  `--rescore`.
+  `--rescore`. `--split` defaults to `dev` (and `LADDER_SPLIT` in the job likewise): report items
+  are frozen once run, so running them has to be asked for by name.
 - Record `category = "information_ladder"`, so `export_public` withholds model output until the
   category is reviewed and listed. The answer key is under `answer`, not `aliases`.
 - `tools/hf_job.sh`: a `ladder` step; not in `FULL_SUITE`.

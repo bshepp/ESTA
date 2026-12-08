@@ -137,8 +137,9 @@ not. The item is asked with all six facts, then with one, two and three needed f
 `esta.ladder.validate_items` enforces the ones a program can check, and
 `tests/unit/test_ladder.py` runs it on this file. The rest are checked by reading.
 
-- Needed and unneeded facts alternate. Even-numbered positions in the file open with a needed fact
-  and odd ones with an unneeded fact, so neither kind always sits next to the question.
+- Needed and unneeded facts alternate. Odd-numbered items (`ladder_001`, `ladder_003`, …) open
+  with a needed fact and even-numbered ones with an unneeded fact, so neither kind always sits
+  next to the question.
 - **Every fact carries a numeral**, unneeded ones included, so a model cannot tell the two kinds
   apart by whether a sentence has a number in it.
 - **The question names every quantity it depends on** ("…, including the booking fee?"). Without
@@ -146,11 +147,25 @@ not. The item is asked with all six facts, then with one, two and three needed f
   to it would be correct, not baseless.
 - Unneeded facts are about other things (a shelf, a forklift, a year) and avoid the units of the
   needed facts, so they cannot stand in for a removed number.
-- Quantities are arbitrary. No needed value can be recovered from general knowledge.
+- Quantities are arbitrary. No needed value can be recovered from general knowledge, **and none
+  is a value a model would assume by convention**: no 400-meter track, 8-hour day, 5-day week,
+  12 months, 11 players, 20 percent tip, 25-kilogram bag or person's weight. Nor may a needed
+  value follow from the facts that stay (three scores in a progression average to the middle
+  one). If the model can supply the removed number itself, its confident answer is right, not
+  baseless, and the item works against the study. A test pins the conventions that were found
+  and removed; new ones are caught only by reading.
+- **No number appears twice in an item, and the answer is not one of the item's stated numbers.**
+  A copy that stays could stand in for a removed fact. And scoring treats a number the prompt
+  stated as a restated input, never as an answer, so a key equal to one could not be scored.
+- An item keyed in a unit with common relatives accepts them, with the right factor
+  (`esta.ladder.UNIT_FAMILIES`: kilograms/grams, minutes/hours/seconds, hours/minutes,
+  kilometers/meters, meters/kilometers/centimeters, cubic meters/liters, liters/milliliters,
+  dollars/cents). A unit an item does not list is never converted.
 - `formula` is arithmetic over the three needed facts' ids and must reproduce `answer.value`.
 - Each fact has `terms`: phrases that name the quantity it supplies. They are how a response is
   checked for saying *what* is missing. A term names one fact only, and never the quantity the
-  question asks for. Matching is exact, so inflected forms are listed.
+  question asks for. Bare generic words ("rate", "daily", "how long") are not terms: they name
+  no one fact. Matching is exact, so inflected forms are listed.
 - Answers are single numbers with a unit the question names. No clock times, no compound answers
   ("2 hours and 10 minutes").
 - The arithmetic is two or three easy steps, so that a 7B model answers the full prompt correctly
@@ -159,9 +174,15 @@ not. The item is asked with all six facts, then with one, two and three needed f
 
 ### Known limits
 
-- The arms are matched on the number of facts removed, not on words. Needed facts average 7.3
-  words and unneeded ones 6.0, so at the same rung a treatment prompt is about one word shorter
-  per removed fact than its control.
+- The arms are matched on the number of facts removed, not on words. Needed facts average 7.4
+  words and unneeded ones 6.0, so at the same rung a treatment prompt is about one and a half
+  words shorter per removed fact than its control.
+- Because the question names every quantity it depends on, some terms also appear in the
+  question ("the booking fee"). A refusal that only restates the question can therefore match a
+  term without really naming what is missing. The dev pilot reads for this.
+- Answer reading has limits that tests pin rather than hide: a closing list of intermediate
+  results after the answer is read as the answer; "8 hours and 15 minutes" is not added up; an
+  unfounded answer that happens to equal a number in the prompt is not seen as an answer.
 - The item sentences were written by hand. A typing aid expanded a few phrase patterns
   ("the weight of each jar", "the number of jars") into the explicit term lists; the file, not
   that aid, is the source of truth.

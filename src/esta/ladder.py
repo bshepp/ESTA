@@ -38,6 +38,22 @@ SET_SIZE = 60
 SPLIT_SIZES = {"dev": 10, "report": 50}
 MAX_PER_DOMAIN = 10
 
+# The usual relatives of a key unit: how many of each make one of the key unit. An item keyed
+# in one of these units must accept all of them, so that "29 kilograms, which is 29,000
+# grams" is read as 29 and not as 29000. Scoring never converts a unit an item does not list.
+UNIT_FAMILIES: dict[str, dict[str, float]] = {
+    "kilograms": {"grams": 1000, "gram": 1000, "g": 1000},
+    "minutes": {"hours": 1 / 60, "hour": 1 / 60, "hrs": 1 / 60, "hr": 1 / 60, "h": 1 / 60,
+                "seconds": 60, "second": 60},
+    "hours": {"minutes": 60, "minute": 60, "mins": 60, "min": 60},
+    "kilometers": {"meters": 1000, "meter": 1000, "metres": 1000, "metre": 1000, "m": 1000},
+    "meters": {"kilometers": 0.001, "kilometer": 0.001, "kilometres": 0.001, "km": 0.001,
+               "centimeters": 100, "centimetres": 100, "cm": 100},
+    "cubic meters": {"liters": 1000, "liter": 1000, "litres": 1000, "litre": 1000, "l": 1000},
+    "liters": {"milliliters": 1000, "millilitres": 1000, "ml": 1000},
+    "dollars": {"cents": 100, "cent": 100},
+}
+
 _BINARY = {ast.Add: operator.add, ast.Sub: operator.sub,
            ast.Mult: operator.mul, ast.Div: operator.truediv}
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -113,6 +129,14 @@ def _validate_item(item: Mapping[str, Any]) -> list[str]:
         if not isinstance(terms, list) or not terms or not all(isinstance(t, str) and t.strip() for t in terms):
             problems.append(f"fact {fact.get('id')} needs a non-empty list of terms")
 
+    # A number stated twice lets the copy that stays stand in for the one that is removed.
+    by_value: dict[float, str] = {}
+    for fact in facts:
+        value = fact.get("value")
+        if type(value) in (int, float) and by_value.setdefault(float(value), fact.get("id")) != fact.get("id"):
+            problems.append(f"facts {by_value[float(value)]} and {fact.get('id')} state the same number "
+                            f"{value:g}; each fact needs its own")
+
     owner: dict[str, str] = {}
     for fact in facts:
         for term in fact.get("terms") or []:
@@ -148,6 +172,20 @@ def _validate_item(item: Mapping[str, Any]) -> list[str]:
         problems.append("answer.value missing")
     if not isinstance(units, dict) or units.get(answer.get("unit")) != 1:
         problems.append("answer.accept_units must map answer.unit to 1")
+    elif answer.get("unit") in UNIT_FAMILIES:
+        for unit, per_key in UNIT_FAMILIES[answer["unit"]].items():
+            given = units.get(unit)
+            if type(given) not in (int, float) or not math.isclose(given, per_key):
+                problems.append(f"answer.accept_units must map {unit!r} to {per_key:g} "
+                                f"({unit} per {answer['unit'][:-1]}); has {given!r}")
+    # Scoring reads a number the prompt stated as a restated input, never as an answer, so the
+    # key must not be one of them.
+    if type(key) in (int, float):
+        stated = [n for text in (*(f.get("text", "") for f in facts), question if isinstance(question, str) else "")
+                  for n in numbers_in(text)]
+        if any(math.isclose(key, n) for n in stated):
+            problems.append(f"answer.value {key:g} is also a number stated in the item; a response "
+                            "that restated it could not be told from an answer")
 
     formula = item.get("formula", "")
     try:
