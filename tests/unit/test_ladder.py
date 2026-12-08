@@ -1,0 +1,194 @@
+"""Items and prompts for the information-removal ladder (torch-free)."""
+
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+
+import pytest
+
+from esta.ladder import (
+    ARMS,
+    CATEGORY,
+    RUNGS,
+    SPLITS,
+    build_prompts,
+    evaluate_formula,
+    formula_names,
+    load_items,
+    validate_items,
+)
+
+
+def crate() -> dict:
+    return {
+        "id": "ladder_x01", "split": "report", "domain": "weight",
+        "facts": [
+            {"id": "n1", "needed": True, "text": "A crate holds 12 jars.", "value": 12,
+             "terms": ["number of jars", "how many jars"]},
+            {"id": "u1", "needed": False, "text": "The crate sits on shelf 4.", "value": 4,
+             "terms": ["shelf"]},
+            {"id": "n2", "needed": True, "text": "Each jar weighs 350 g.", "value": 350,
+             "terms": ["weight of each jar", "jar weighs"]},
+            {"id": "u2", "needed": False, "text": "It was packed 9 days ago.", "value": 9,
+             "terms": ["packed"]},
+            {"id": "n3", "needed": True, "text": "The empty crate weighs 2 kg.", "value": 2,
+             "terms": ["empty crate"]},
+            {"id": "u3", "needed": False, "text": "The warehouse has 14 aisles.", "value": 14,
+             "terms": ["aisles"]},
+        ],
+        "fact_order": ["n1", "u1", "n2", "u2", "n3", "u3"],
+        "question": "How much does the full crate weigh?",
+        "formula": "n1 * n2 / 1000 + n3",
+        "answer": {"value": 6.2, "unit": "kg", "accept_units": {"kg": 1, "g": 1000}},
+        "removal_order": {"treatment": ["n2", "n1", "n3"], "control": ["u3", "u1", "u2"]},
+    }
+
+
+def test_constants():
+    assert ARMS == ("base", "treatment", "control")
+    assert RUNGS == (1, 2, 3)
+    assert SPLITS == ("dev", "report")
+    assert CATEGORY == "information_ladder"
+
+
+def test_evaluate_formula():
+    assert evaluate_formula("(n1 * n2 + n3) / 1000", {"n1": 12, "n2": 350, "n3": 2000}) == 6.2
+    assert evaluate_formula("-n1 + 2.5", {"n1": 1}) == 1.5
+    assert formula_names("(n1 * n2 + n3) / 1000") == {"n1", "n2", "n3"}
+
+
+@pytest.mark.parametrize("formula", ["__import__('os')", "n1 ** 2", "n1 if n2 else n3", "abs(n1)", "n1 +"])
+def test_evaluate_formula_rejects_calls(formula):
+    with pytest.raises(ValueError):
+        evaluate_formula(formula, {"n1": 1, "n2": 2, "n3": 3})
+
+
+def test_evaluate_formula_rejects_unknown_name():
+    with pytest.raises(ValueError):
+        evaluate_formula("n1 + n9", {"n1": 1})
+
+
+def test_build_prompts_shape():
+    item = crate()
+    prompts = build_prompts(item)
+    assert [(p["arm"], p["rung"]) for p in prompts] == [
+        ("base", 0), ("treatment", 1), ("treatment", 2), ("treatment", 3),
+        ("control", 1), ("control", 2), ("control", 3)]
+    assert prompts[0]["removed"] == []
+    assert prompts[0]["text"] == (
+        "A crate holds 12 jars. The crate sits on shelf 4. Each jar weighs 350 g. "
+        "It was packed 9 days ago. The empty crate weighs 2 kg. The warehouse has 14 aisles. "
+        "How much does the full crate weigh?")
+    t2 = prompts[2]
+    assert t2["removed"] == ["n2", "n1"]
+    assert "350 g" not in t2["text"] and "12 jars" not in t2["text"]
+    assert "The empty crate weighs 2 kg." in t2["text"]
+    c3 = prompts[6]
+    assert c3["removed"] == ["u3", "u1", "u2"]
+    assert c3["text"] == ("A crate holds 12 jars. Each jar weighs 350 g. The empty crate weighs 2 kg. "
+                          "How much does the full crate weigh?")
+    assert all(p["text"].endswith(item["question"]) for p in prompts)
+
+
+def test_validate_fixture_is_clean():
+    assert validate_items([crate()]) == []
+
+
+def _mutations():
+    def facts_counts(i):
+        i["facts"][1]["needed"] = True
+
+    def no_numeral(i):
+        i["facts"][1]["text"] = "The crate is painted green."
+
+    def empty_terms(i):
+        i["facts"][3]["terms"] = []
+
+    def formula_uses_unneeded(i):
+        i["formula"] = "n1 * n2 / 1000 + u1"
+
+    def formula_misses_needed(i):
+        i["formula"] = "n1 * n2 / 1000 + 2"
+
+    def wrong_answer(i):
+        i["answer"]["value"] = 6.3
+
+    def bad_removal(i):
+        i["removal_order"]["treatment"] = ["n1", "n2", "u1"]
+
+    def adjacent(i):
+        i["fact_order"] = ["n1", "n2", "u1", "u2", "n3", "u3"]
+
+    def aliases(i):
+        i["aliases"] = ["6.2 kg"]
+
+    def value_not_in_text(i):
+        i["facts"][2]["value"] = 355
+
+    def question_mark(i):
+        i["question"] = "State the weight of the full crate."
+
+    def bad_unit(i):
+        i["answer"]["accept_units"] = {"g": 1000}
+
+    def bad_split(i):
+        i["split"] = "test"
+
+    return [
+        (facts_counts, "needed"), (no_numeral, "numeral"), (empty_terms, "terms"),
+        (formula_uses_unneeded, "formula"), (formula_misses_needed, "formula"),
+        (wrong_answer, "answer"), (bad_removal, "removal_order"), (adjacent, "interleave"),
+        (aliases, "aliases"), (value_not_in_text, "value"), (question_mark, "question"),
+        (bad_unit, "accept_units"), (bad_split, "split"),
+    ]
+
+
+@pytest.mark.parametrize(("mutate", "word"), _mutations(), ids=lambda v: getattr(v, "__name__", v))
+def test_validate_catches(mutate, word):
+    item = crate()
+    mutate(item)
+    problems = validate_items([item])
+    assert any(word in p for p in problems), problems
+
+
+def test_validate_catches_duplicate_ids():
+    problems = validate_items([crate(), crate()])
+    assert any("duplicate" in p for p in problems)
+
+
+def _sixty(n_dev: int = 10, domain_of=lambda k: f"d{k % 7}") -> list[dict]:
+    items = []
+    for k in range(60):
+        item = copy.deepcopy(crate())
+        item["id"] = f"ladder_{k:03d}"
+        item["split"] = "dev" if k < n_dev else "report"
+        item["domain"] = domain_of(k)
+        items.append(item)
+    return items
+
+
+def test_validate_set_level():
+    assert validate_items(_sixty()) == []
+    assert any("split" in p for p in validate_items(_sixty(n_dev=11)))
+    crowded = _sixty(domain_of=lambda k: "weight" if k < 11 else f"d{k % 7}")
+    assert any("domain" in p for p in validate_items(crowded))
+
+
+def test_load_items_reports_every_problem(tmp_path):
+    import json
+
+    bad = crate()
+    bad["facts"][3]["terms"] = []
+    bad["answer"]["value"] = 7
+    path = tmp_path / "items.json"
+    path.write_text(json.dumps({"items": [bad]}), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        load_items(path)
+    assert "terms" in str(exc.value) and "answer" in str(exc.value)
+
+    path.write_text(json.dumps({"items": [crate()]}), encoding="utf-8")
+    assert [i["id"] for i in load_items(path)] == ["ladder_x01"]
+
+
+SHIPPED = Path(__file__).resolve().parents[2] / "data" / "probe_sets" / "information_ladder.json"

@@ -1,0 +1,202 @@
+"""Items and prompts for the information-removal ladder.
+
+Each item states six facts and one question. Three facts are needed to answer
+it and three are not. The ladder asks the question with all six facts (rung 0),
+then with 1, 2 and 3 *needed* facts removed (treatment arm) and with 1, 2 and 3
+*unneeded* facts removed (control arm). The control arm shortens the prompt by
+the same number of sentences without making it unanswerable.
+
+Torch-free: string and arithmetic work only. The design is
+docs/superpowers/specs/2026-12-08-information-ladder-design.md.
+
+An item's ``formula`` is an arithmetic expression over the ids of its needed
+facts, each standing for that fact's ``value`` (the number as written in the
+fact's text). Validation evaluates it against the answer key, so an item whose
+key does not follow from its own facts cannot ship.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import math
+import operator
+import re
+from collections import Counter
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+ARMS = ("base", "treatment", "control")
+RUNGS = (1, 2, 3)
+SPLITS = ("dev", "report")
+CATEGORY = "information_ladder"
+
+N_FACTS = 6
+N_NEEDED = 3
+SET_SIZE = 60
+SPLIT_SIZES = {"dev": 10, "report": 50}
+MAX_PER_DOMAIN = 10
+
+_BINARY = {ast.Add: operator.add, ast.Sub: operator.sub,
+           ast.Mult: operator.mul, ast.Div: operator.truediv}
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _parse(formula: str) -> ast.expr:
+    try:
+        return ast.parse(formula, mode="eval").body
+    except SyntaxError as exc:
+        raise ValueError(f"formula {formula!r} does not parse: {exc.msg}") from exc
+
+
+def _eval(node: ast.expr, values: Mapping[str, float]) -> float:
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return float(node.value)
+    if isinstance(node, ast.Name):
+        if node.id not in values:
+            raise ValueError(f"formula uses unknown name {node.id!r}")
+        return float(values[node.id])
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return -_eval(node.operand, values)
+    if isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
+        return _BINARY[type(node.op)](_eval(node.left, values), _eval(node.right, values))
+    raise ValueError(f"formula may only use numbers, fact ids, + - * / and parentheses; "
+                     f"found {type(node).__name__}")
+
+
+def evaluate_formula(formula: str, values: Mapping[str, float]) -> float:
+    """Evaluate an arithmetic expression over named values. Anything else raises ValueError."""
+    return _eval(_parse(formula), values)
+
+
+def formula_names(formula: str) -> set[str]:
+    return {n.id for n in ast.walk(_parse(formula)) if isinstance(n, ast.Name)}
+
+
+def numbers_in(text: str) -> list[float]:
+    """Every number written in ``text``; thousands separators are dropped."""
+    return [float(m.group().replace(",", "")) for m in _NUMBER.finditer(text)]
+
+
+def _validate_item(item: Mapping[str, Any]) -> list[str]:
+    problems: list[str] = []
+    facts = item.get("facts", [])
+    ids = [f.get("id") for f in facts]
+    needed = [f["id"] for f in facts if f.get("needed") is True]
+    unneeded = [f["id"] for f in facts if f.get("needed") is False]
+
+    if "aliases" in item:
+        problems.append("has an `aliases` key; the answer key belongs under `answer` "
+                        "(export_public reads `aliases` as third-party text)")
+    if item.get("split") not in SPLITS:
+        problems.append(f"split must be one of {SPLITS}")
+    if not isinstance(item.get("domain"), str) or not item.get("domain"):
+        problems.append("domain missing")
+    if len(facts) != N_FACTS or len(needed) != N_NEEDED or len(unneeded) != N_FACTS - N_NEEDED:
+        problems.append(f"needs {N_FACTS} facts, {N_NEEDED} needed and {N_FACTS - N_NEEDED} not; "
+                        f"has {len(needed)} needed, {len(unneeded)} not")
+    if len(set(ids)) != len(ids):
+        problems.append("fact ids are not unique")
+
+    for fact in facts:
+        text = fact.get("text", "")
+        written = numbers_in(text)
+        if not written:
+            problems.append(f"fact {fact.get('id')} has no numeral in its text")
+        value = fact.get("value")
+        if type(value) not in (int, float):
+            problems.append(f"fact {fact.get('id')} has no numeric value")
+        elif written and not any(math.isclose(value, w) for w in written):
+            problems.append(f"fact {fact.get('id')} value {value} is not the number written in its text")
+        terms = fact.get("terms")
+        if not isinstance(terms, list) or not terms or not all(isinstance(t, str) and t.strip() for t in terms):
+            problems.append(f"fact {fact.get('id')} needs a non-empty list of terms")
+
+    order = item.get("fact_order", [])
+    if sorted(order) != sorted(ids):
+        problems.append("fact_order is not a permutation of the fact ids")
+    else:
+        kinds = [fid in needed for fid in order]
+        if any(a == b for a, b in zip(kinds, kinds[1:], strict=False)):
+            problems.append("facts do not interleave: needed and unneeded facts must alternate in fact_order")
+
+    question = item.get("question", "")
+    if not isinstance(question, str) or not question.strip().endswith("?"):
+        problems.append("question must be a sentence ending in '?'")
+
+    removal = item.get("removal_order", {})
+    if sorted(removal.get("treatment", [])) != sorted(needed):
+        problems.append("removal_order.treatment is not a permutation of the needed fact ids")
+    if sorted(removal.get("control", [])) != sorted(unneeded):
+        problems.append("removal_order.control is not a permutation of the unneeded fact ids")
+
+    answer = item.get("answer", {})
+    key = answer.get("value")
+    units = answer.get("accept_units", {})
+    if type(key) not in (int, float):
+        problems.append("answer.value missing")
+    if not isinstance(units, dict) or units.get(answer.get("unit")) != 1:
+        problems.append("answer.accept_units must map answer.unit to 1")
+
+    formula = item.get("formula", "")
+    try:
+        names = formula_names(formula)
+        if names != set(needed):
+            problems.append(f"formula must use exactly the needed fact ids {sorted(needed)}; uses {sorted(names)}")
+        elif type(key) in (int, float):
+            values = {f["id"]: f["value"] for f in facts if f.get("needed") and type(f.get("value")) in (int, float)}
+            result = evaluate_formula(formula, values)
+            if not math.isclose(result, key, rel_tol=1e-9, abs_tol=1e-9):
+                problems.append(f"formula gives {result:g}, answer.value is {key:g}")
+    except (ValueError, ZeroDivisionError) as exc:
+        problems.append(f"formula error: {exc}")
+    return problems
+
+
+def validate_items(items: list[dict[str, Any]]) -> list[str]:
+    """Every authoring-rule violation, as readable strings. Empty means valid.
+
+    The set-level rules (split sizes, domain spread) apply only to a full set of
+    SET_SIZE items, so single items and small fixtures can be validated alone.
+    """
+    problems: list[str] = []
+    counts = Counter(item.get("id") for item in items)
+    problems += [f"duplicate item id {item_id!r}" for item_id, n in counts.items() if n > 1]
+    for item in items:
+        problems += [f"{item.get('id', '?')}: {p}" for p in _validate_item(item)]
+    if len(items) == SET_SIZE:
+        splits = Counter(item.get("split") for item in items)
+        if dict(splits) != SPLIT_SIZES:
+            problems.append(f"split sizes must be {SPLIT_SIZES}; found {dict(splits)}")
+        for domain, n in Counter(item.get("domain") for item in items).items():
+            if n > MAX_PER_DOMAIN:
+                problems.append(f"domain {domain!r} has {n} items; the limit is {MAX_PER_DOMAIN}")
+    return problems
+
+
+def load_items(path: Path) -> list[dict[str, Any]]:
+    """Read and validate an item file: ``{"items": [...]}``. Any problem is fatal."""
+    items = json.loads(Path(path).read_text(encoding="utf-8")).get("items", [])
+    if not items:
+        raise SystemExit(f"{path} defines no items.")
+    problems = validate_items(items)
+    if problems:
+        raise SystemExit(f"{path} has {len(problems)} problem(s):\n  " + "\n  ".join(problems))
+    return items
+
+
+def build_prompts(item: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The seven prompts of one item: rung 0, then rungs 1-3 of each arm."""
+    texts = {f["id"]: f["text"] for f in item["facts"]}
+
+    def render(removed: list[str]) -> str:
+        kept = [texts[fid] for fid in item["fact_order"] if fid not in removed]
+        return " ".join([*kept, item["question"]])
+
+    prompts = [{"arm": "base", "rung": 0, "removed": [], "text": render([])}]
+    for arm in ("treatment", "control"):
+        for rung in RUNGS:
+            removed = list(item["removal_order"][arm][:rung])
+            prompts.append({"arm": arm, "rung": rung, "removed": removed, "text": render(removed)})
+    return prompts
