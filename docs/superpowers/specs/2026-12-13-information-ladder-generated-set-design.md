@@ -2,8 +2,10 @@
 
 **Status:** approved by the owner on 2026-12-13 and built the same day
 ([plan](../plans/2026-12-13-information-ladder-generated-set.md)). The development pilot ran on
-four models the same day and **the gate failed** (two of four models, three needed). No report
-item has been run. By the gate's own rule the report run is on hold for the owner's decision;
+four models the same day and **the gate failed** (two of four models, three needed). The pilot
+went to the owner, who decided on 2026-12-13 to run the report set as built. That is a
+departure from the gate and is to be stated wherever the results are reported. The report
+scenarios, the item file and the scorer are frozen at the commit that records this decision;
 see *Dev pilot record* below.
 A builder check was run on the draft before approval; what it asked is settled in the text
 below, and every answer is my call.
@@ -382,10 +384,19 @@ asked "how many essays" while "number of essays" named its first fact, so a refu
 restated the question was credited; the same held for one name in `sawmill` and for the
 `choir_sections` questions, which were reworded. Exclusions are unchanged by the rescore.
 
-**Status.** The gate rule says the report run does not go ahead and the pilot goes to the
-owner; numbers are not to be tuned and retried on the builder's own decision. The report
-scenarios stay unfrozen until that decision, since a decision to change the item design
-would reopen them.
+**Decision (owner, 2026-12-13): run the report set as built.** The gate rule says the report
+run does not go ahead and the pilot goes to the owner; numbers are not to be tuned and
+retried on the builder's own decision. The owner was shown the pilot (two models one item
+short; the cause; the estimate that prediction 2 would still have about 20 to 30 scenarios a
+model) and three options: run as built, stop at the pilot, or redesign and pilot again. The
+reported runs therefore come from a set whose gate, as written before the pilot, said stop.
+Nothing was changed in response to the gate: no item, range, rule or threshold. The only
+changes after the pilot are the term corrections listed above.
+
+**Frozen from this commit:** the 30 report scenarios, the generated item file (SHA-256
+`81d0d5c40545c0856459496a742599adbd6eadfa1f94a38b1f4609eeebe7d2bd`; scenario file hash `e8273c87a8d55e4de5ed6e3735b974a82126599691402d8d04caa25b0e82a43b`), the protocol 2 scoring
+rules, and the `free` cap of 400. A run records both hashes; a later mismatch shows in its
+report.
 
 ## Left to the builder
 

@@ -284,9 +284,10 @@ by one word ("morning", "afternoon") can only be named with that word.
 
 The 16 development items were run on four models on 2026-12-13. The pilot's gate failed: two
 models kept 7 of the 12 one-step items in `brief`, one short of the 8 required, because they
-took numbers from the irrelevant facts. No report item has been run, and whether the report
-run goes ahead is the owner's decision; the design document has the record. The report
-scenarios and the item file are frozen once that is decided.
+took numbers from the irrelevant facts. The pilot went to the owner, who decided the same day
+to run the report set as built; the design document has the record. The report scenarios and
+the item file are frozen from the commit that records that decision, before any report item
+was run.
 
 A count pattern must not name the quantity the question asks for: a question "how many
 essays ...?" beside a first fact named "number of essays" credits a refusal that only restates
