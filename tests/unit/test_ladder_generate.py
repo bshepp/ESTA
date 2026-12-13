@@ -302,3 +302,59 @@ def test_modules_are_torch_free():
     import esta.ladder_generate as module
     source = Path(module.__file__).read_text(encoding="utf-8") + Path(cli.__file__).read_text(encoding="utf-8")
     assert "import torch" not in source and "from torch" not in source
+
+
+# --- the shipped scenario file and item file ---------------------------------------
+
+PROBE_SETS = Path(__file__).resolve().parents[2] / "data" / "probe_sets"
+SHIPPED_SCENARIOS = PROBE_SETS / "information_ladder_scenarios.json"
+SHIPPED_ITEMS = PROBE_SETS / "information_ladder_generated.json"
+
+
+def test_shipped_scenarios_are_valid():
+    scenarios = load_scenarios(SHIPPED_SCENARIOS)
+    assert len(scenarios) == 34
+    assert Counter(s["split"] for s in scenarios) == {"dev": 4, "report": 30}
+
+
+def test_shipped_item_file_is_what_the_generator_makes():
+    from esta.ladder_generate import scenarios_sha256
+
+    scenarios = load_scenarios(SHIPPED_SCENARIOS)
+    expected = render_item_file(generate_items(scenarios), seed=DEFAULT_SEED,
+                                scenarios_sha256=scenarios_sha256(SHIPPED_SCENARIOS))
+    assert SHIPPED_ITEMS.read_bytes().replace(b"\r\n", b"\n").decode("utf-8") == expected
+
+
+def test_shipped_item_counts():
+    assert load_protocol(SHIPPED_ITEMS) == 2
+    items = load_items(SHIPPED_ITEMS)
+    report = [i for i in items if i["split"] == "report"]
+    assert len(items) == 196 and len(report) == 180
+    assert sum(1 for i in report if i["steps"] == 1) == 120
+    assert sum(1 for i in report if "free" in i["conditions"]) == 60
+    assert all("brief" in i["conditions"] for i in items)
+    assert len({i["scenario"] for i in report}) == 30
+    assert len({i["id"] for i in items}) == 196
+
+
+def test_shipped_prompts_never_leak_a_removed_fact():
+    for item in load_items(SHIPPED_ITEMS):
+        texts = {f["id"]: f["text"] for f in item["facts"]}
+        for prompt in build_prompts(item):
+            for fact_id, text in texts.items():
+                assert (text in prompt["text"]) is (fact_id not in prompt["removed"]), item["id"]
+
+
+def test_shipped_one_step_operations_are_mixed():
+    report = [s for s in load_scenarios(SHIPPED_SCENARIOS) if s["split"] == "report"]
+    operations = Counter(one_step_operation(s["one_step"]["formula"]) for s in report)
+    assert sum(1 for n in operations.values() if n >= 4) >= 3, operations
+
+
+def test_shipped_scenarios_do_not_repeat_the_hand_written_set():
+    first = json.loads((PROBE_SETS / "information_ladder.json").read_text(encoding="utf-8"))["items"]
+    first_facts = {f["text"].split(" ", 2)[-1].rstrip(".").lower() for i in first for f in i["facts"] if f["needed"]}
+    for scenario in load_scenarios(SHIPPED_SCENARIOS):
+        for slot in scenario["needed"]:
+            assert slot["text"].format(v="N").split(" ", 2)[-1].rstrip(".").lower() not in first_facts

@@ -1,3 +1,8 @@
 # Shell scripts must keep LF endings on every platform: bash rejects CRLF, and
 # tools/hf_launch.sh bundles the working tree for a Linux job.
 *.sh text eol=lf
+
+# The generated ladder set is checked byte for byte against its generator, and its hash is
+# recorded in every report, so both files keep LF endings on every platform.
+data/probe_sets/information_ladder_scenarios.json text eol=lf
+data/probe_sets/information_ladder_generated.json text eol=lf

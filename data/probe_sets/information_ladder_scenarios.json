@@ -1,0 +1,4985 @@
+{
+ "description": "Scenario templates of the information ladder's generated set. Hand-written; esta.scripts.generate_ladder_items fills them with seeded numbers. See docs/superpowers/specs/2026-12-13-information-ladder-generated-set-design.md and data/probe_sets/README.md.",
+ "scenarios": [
+  {
+   "id": "pottery_kilns",
+   "split": "report",
+   "domain": "production",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The pottery has {v} kilns.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "kilns"
+     ],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      2,
+      8
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each kiln fires {v} bowls at a time.",
+     "kind": "rate",
+     "names": [
+      "each kiln",
+      "per kiln",
+      "kiln fires",
+      "capacity",
+      "kiln holds"
+     ],
+     "nouns": [
+      "bowls"
+     ],
+     "one": [
+      4,
+      12
+     ],
+     "two": [
+      12,
+      40
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The kilns are fired {v} times this week.",
+     "kind": "count",
+     "names": [
+      "how many times",
+      "number of times",
+      "times the kilns are fired"
+     ],
+     "nouns": [
+      "firings"
+     ],
+     "two": [
+      3,
+      9
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The pottery has {v} potter's wheels.",
+     "names": [
+      "wheels"
+     ],
+     "range": [
+      2,
+      9
+     ]
+    },
+    {
+     "text": "The shop shelf displays {v} vases.",
+     "names": [
+      "vases"
+     ],
+     "range": [
+      11,
+      30
+     ]
+    },
+    {
+     "text": "The pottery opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      13,
+      40
+     ]
+    },
+    {
+     "text": "The pottery is at number {v} on its street.",
+     "names": [
+      "street"
+     ],
+     "range": [
+      41,
+      99
+     ]
+    },
+    {
+     "text": "The glaze room stocks {v} colours.",
+     "names": [
+      "colours",
+      "glaze"
+     ],
+     "range": [
+      6,
+      18
+     ]
+    },
+    {
+     "text": "The potter's apprentice is {v} years old.",
+     "names": [
+      "apprentice"
+     ],
+     "range": [
+      17,
+      24
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many bowls do all the kilns together fire at one time?",
+    "unit": "bowls",
+    "accept_units": {
+     "bowls": 1,
+     "bowl": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b * c",
+    "question": "How many bowls does the pottery fire this week, counting every kiln and every firing?",
+    "unit": "bowls",
+    "accept_units": {
+     "bowls": 1,
+     "bowl": 1
+    }
+   }
+  },
+  {
+   "id": "weaving_looms",
+   "split": "report",
+   "domain": "production",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The weaving shed has {v} looms.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "looms"
+     ],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      3,
+      9
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each loom weaves {v} scarves a day.",
+     "kind": "rate",
+     "names": [
+      "each loom",
+      "per loom",
+      "loom weaves",
+      "weaving rate"
+     ],
+     "nouns": [
+      "scarves"
+     ],
+     "one": [
+      4,
+      12
+     ],
+     "two": [
+      12,
+      30
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} of the scarves woven in a day have flaws and are set aside.",
+     "kind": "amount",
+     "names": [
+      "flaws",
+      "flawed",
+      "set aside",
+      "defective"
+     ],
+     "nouns": [],
+     "two": [
+      5,
+      30
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The shed has {v} skylights.",
+     "names": [
+      "skylights"
+     ],
+     "range": [
+      2,
+      8
+     ]
+    },
+    {
+     "text": "The dye room holds {v} vats.",
+     "names": [
+      "vats"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The shed was built {v} years ago.",
+     "names": [
+      "built"
+     ],
+     "range": [
+      31,
+      80
+     ]
+    },
+    {
+     "text": "The weavers' canteen has {v} benches.",
+     "names": [
+      "benches",
+      "canteen"
+     ],
+     "range": [
+      4,
+      10
+     ]
+    },
+    {
+     "text": "The shed stores {v} cones of yarn.",
+     "names": [
+      "cones",
+      "yarn"
+     ],
+     "range": [
+      40,
+      95
+     ]
+    },
+    {
+     "text": "The foreman has worked there for {v} years.",
+     "names": [
+      "foreman"
+     ],
+     "range": [
+      11,
+      29
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many scarves do all the looms together weave in a day?",
+    "unit": "scarves",
+    "accept_units": {
+     "scarves": 1,
+     "scarf": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b - c",
+    "question": "How many of the scarves woven in a day by all the looms are left after the flawed ones are set aside?",
+    "unit": "scarves",
+    "accept_units": {
+     "scarves": 1,
+     "scarf": 1
+    }
+   }
+  },
+  {
+   "id": "soap_workshop",
+   "split": "report",
+   "domain": "production",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The soap workshop made {v} bars in the morning.",
+     "kind": "amount",
+     "names": [
+      "morning"
+     ],
+     "nouns": [],
+     "one": [
+      12,
+      58
+     ],
+     "two": [
+      20,
+      90
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The soap workshop made {v} bars in the afternoon.",
+     "kind": "amount",
+     "names": [
+      "afternoon"
+     ],
+     "nouns": [],
+     "one": [
+      11,
+      57
+     ],
+     "two": [
+      15,
+      80
+     ]
+    },
+    {
+     "id": "c",
+     "text": "Each bar of soap sells for {v} dollars.",
+     "kind": "price",
+     "names": [
+      "each bar sells",
+      "price",
+      "bar sells"
+     ],
+     "nouns": [
+      "bar"
+     ],
+     "two": [
+      3,
+      9
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The workshop has {v} mixing tubs.",
+     "names": [
+      "tubs"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The workshop employs {v} people.",
+     "names": [
+      "employs",
+      "people"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The workshop sells {v} scents.",
+     "names": [
+      "scents"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    },
+    {
+     "text": "The workshop is at number {v} on its lane.",
+     "names": [
+      "lane"
+     ],
+     "range": [
+      61,
+      97
+     ]
+    },
+    {
+     "text": "The storeroom has {v} shelves.",
+     "names": [
+      "shelves",
+      "storeroom"
+     ],
+     "range": [
+      10,
+      18
+     ]
+    },
+    {
+     "text": "The delivery van is {v} years old.",
+     "names": [
+      "van"
+     ],
+     "range": [
+      4,
+      10
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a + b",
+    "question": "How many bars did the workshop make in the morning and the afternoon together?",
+    "unit": "bars",
+    "accept_units": {
+     "bars": 1,
+     "bar": 1
+    }
+   },
+   "two_step": {
+    "formula": "(a + b) * c",
+    "question": "How many dollars does the workshop take in total if every bar from the morning and the afternoon is sold at the price of a bar?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   }
+  },
+  {
+   "id": "juice_press",
+   "split": "report",
+   "domain": "production",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The press makes {v} liters of apple juice a day.",
+     "kind": "amount",
+     "names": [
+      "liters of apple juice",
+      "juice a day",
+      "juice the press makes",
+      "how much juice"
+     ],
+     "nouns": [],
+     "one": [
+      12,
+      108
+     ],
+     "two": [
+      120,
+      600,
+      20
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each jug holds {v} liters.",
+     "kind": "rate",
+     "names": [
+      "each jug",
+      "per jug",
+      "jug holds",
+      "size of a jug"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      2,
+      8
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The press works on {v} days this month.",
+     "kind": "count",
+     "names": [
+      "works this month"
+     ],
+     "nouns": [
+      "days"
+     ],
+     "two": [
+      11,
+      24
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The cider house has {v} oak barrels.",
+     "names": [
+      "barrels"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The orchard behind the press house has {v} rows of trees.",
+     "names": [
+      "rows",
+      "trees"
+     ],
+     "range": [
+      13,
+      30
+     ]
+    },
+    {
+     "text": "The press was bought {v} years ago.",
+     "names": [
+      "bought"
+     ],
+     "range": [
+      4,
+      10
+     ]
+    },
+    {
+     "text": "The farm shop has {v} fridges.",
+     "names": [
+      "fridges"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The farm is {v} kilometers from town.",
+     "names": [
+      "town",
+      "kilometers"
+     ],
+     "range": [
+      11,
+      35
+     ]
+    },
+    {
+     "text": "The cellar has {v} steps.",
+     "names": [
+      "cellar",
+      "steps"
+     ],
+     "range": [
+      14,
+      22
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a / b",
+    "question": "How many jugs are filled by the juice the press makes in a day, given what a jug holds?",
+    "unit": "jugs",
+    "accept_units": {
+     "jugs": 1,
+     "jug": 1
+    }
+   },
+   "two_step": {
+    "formula": "a / b * c",
+    "question": "How many jugs does the press fill this month, given its daily juice, the size of a jug and the days it works?",
+    "unit": "jugs",
+    "accept_units": {
+     "jugs": 1,
+     "jug": 1
+    }
+   }
+  },
+  {
+   "id": "sawmill",
+   "split": "report",
+   "domain": "production",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The sawmill cut {v} planks today.",
+     "kind": "amount",
+     "names": [
+      "planks cut",
+      "cut today",
+      "planks the sawmill cut",
+      "how many planks"
+     ],
+     "nouns": [],
+     "one": [
+      20,
+      60
+     ],
+     "two": [
+      100,
+      400,
+      10
+     ]
+    },
+    {
+     "id": "b",
+     "text": "{v} of today's planks were rejected at inspection.",
+     "kind": "amount",
+     "names": [
+      "rejected",
+      "failed inspection"
+     ],
+     "nouns": [],
+     "one": [
+      3,
+      18
+     ],
+     "two": [
+      10,
+      60,
+      5
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The planks that pass are stacked in piles of {v}.",
+     "kind": "rate",
+     "names": [
+      "piles of",
+      "per pile",
+      "each pile",
+      "size of a pile"
+     ],
+     "nouns": [],
+     "two": [
+      5,
+      15,
+      5
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The sawmill runs {v} saws.",
+     "names": [
+      "saws"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The yard has {v} forklifts.",
+     "names": [
+      "forklifts"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The sawmill is {v} years old.",
+     "names": [
+      "years old"
+     ],
+     "range": [
+      21,
+      47
+     ]
+    },
+    {
+     "text": "The office has {v} filing cabinets.",
+     "names": [
+      "cabinets"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The mill is {v} kilometers from the nearest town.",
+     "names": [
+      "town"
+     ],
+     "range": [
+      11,
+      29
+     ]
+    },
+    {
+     "text": "The night shift has {v} workers.",
+     "names": [
+      "night shift",
+      "workers"
+     ],
+     "range": [
+      4,
+      9
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a - b",
+    "question": "How many of the planks cut today were not rejected at inspection?",
+    "unit": "planks",
+    "accept_units": {
+     "planks": 1,
+     "plank": 1
+    }
+   },
+   "two_step": {
+    "formula": "(a - b) / c",
+    "question": "How many piles do the planks that were cut today and not rejected make, given the size of a pile?",
+    "unit": "piles",
+    "accept_units": {
+     "piles": 1,
+     "pile": 1
+    }
+   }
+  },
+  {
+   "id": "jam_kitchen",
+   "split": "dev",
+   "domain": "production",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The kitchen cooks {v} batches of jam a day.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "batches"
+     ],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      4,
+      12
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each batch of jam fills {v} jars.",
+     "kind": "rate",
+     "names": [
+      "each batch",
+      "per batch",
+      "batch fills"
+     ],
+     "nouns": [],
+     "one": [
+      4,
+      12
+     ],
+     "two": [
+      12,
+      36
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} of the jars filled in a day are set aside as samples.",
+     "kind": "amount",
+     "names": [
+      "samples",
+      "set aside"
+     ],
+     "nouns": [],
+     "two": [
+      5,
+      30
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The kitchen has {v} stoves.",
+     "names": [
+      "stoves"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The kitchen has {v} copper pans.",
+     "names": [
+      "pans"
+     ],
+     "range": [
+      3,
+      8
+     ]
+    },
+    {
+     "text": "The kitchen opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      11,
+      26
+     ]
+    },
+    {
+     "text": "The pantry has {v} shelves.",
+     "names": [
+      "pantry",
+      "shelves"
+     ],
+     "range": [
+      6,
+      14
+     ]
+    },
+    {
+     "text": "The kitchen is at number {v} on its road.",
+     "names": [
+      "road"
+     ],
+     "range": [
+      51,
+      99
+     ]
+    },
+    {
+     "text": "The delivery van is {v} years old.",
+     "names": [
+      "van"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many jars does the kitchen fill in a day from all its batches?",
+    "unit": "jars",
+    "accept_units": {
+     "jars": 1,
+     "jar": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b - c",
+    "question": "How many of the jars filled in a day from all the batches are left to sell after the samples are set aside?",
+    "unit": "jars",
+    "accept_units": {
+     "jars": 1,
+     "jar": 1
+    }
+   }
+  },
+  {
+   "id": "vineyard_rows",
+   "split": "report",
+   "domain": "count",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The vineyard has {v} rows of vines.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "rows"
+     ],
+     "one": [
+      3,
+      9
+     ],
+     "two": [
+      6,
+      15
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each row of the vineyard has {v} vines.",
+     "kind": "rate",
+     "names": [
+      "each row",
+      "per row",
+      "vines in a row"
+     ],
+     "nouns": [],
+     "one": [
+      5,
+      12
+     ],
+     "two": [
+      12,
+      30
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} vines grow beside the farmhouse, outside the rows.",
+     "kind": "amount",
+     "names": [
+      "beside the farmhouse",
+      "farmhouse"
+     ],
+     "nouns": [],
+     "two": [
+      11,
+      40
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The vineyard keeps {v} beehives.",
+     "names": [
+      "beehives"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The farm has {v} goats.",
+     "names": [
+      "goats"
+     ],
+     "range": [
+      4,
+      10
+     ]
+    },
+    {
+     "text": "The cellar is {v} years old.",
+     "names": [
+      "cellar"
+     ],
+     "range": [
+      60,
+      95
+     ]
+    },
+    {
+     "text": "The vineyard is {v} kilometers from the market.",
+     "names": [
+      "market"
+     ],
+     "range": [
+      13,
+      35
+     ]
+    },
+    {
+     "text": "The barn has {v} ladders.",
+     "names": [
+      "ladders",
+      "barn"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The farm hires {v} pickers.",
+     "names": [
+      "pickers"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many vines grow in all the rows of the vineyard together?",
+    "unit": "vines",
+    "accept_units": {
+     "vines": 1,
+     "vine": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b + c",
+    "question": "How many vines does the vineyard have in all, counting every row and the vines beside the farmhouse?",
+    "unit": "vines",
+    "accept_units": {
+     "vines": 1,
+     "vine": 1
+    }
+   }
+  },
+  {
+   "id": "campsite_tents",
+   "split": "report",
+   "domain": "count",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The campsite has {v} tents.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "tents"
+     ],
+     "one": [
+      3,
+      9
+     ],
+     "two": [
+      8,
+      20
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each tent sleeps {v} scouts.",
+     "kind": "rate",
+     "names": [
+      "each tent",
+      "per tent",
+      "tent sleeps"
+     ],
+     "nouns": [],
+     "one": [
+      4,
+      12
+     ],
+     "two": [
+      4,
+      12
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} leaders sleep in the lodge.",
+     "kind": "count",
+     "names": [
+      "lodge"
+     ],
+     "nouns": [
+      "leaders"
+     ],
+     "two": [
+      5,
+      25
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The campsite has {v} fire pits.",
+     "names": [
+      "fire pits"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The lake is {v} minutes away on foot.",
+     "names": [
+      "lake"
+     ],
+     "range": [
+      11,
+      25
+     ]
+    },
+    {
+     "text": "The campsite opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      14,
+      45
+     ]
+    },
+    {
+     "text": "The kitchen tent has {v} gas burners.",
+     "names": [
+      "burners"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The site has {v} canoes.",
+     "names": [
+      "canoes"
+     ],
+     "range": [
+      6,
+      14
+     ]
+    },
+    {
+     "text": "The camp flag is {v} years old.",
+     "names": [
+      "flag"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many scouts sleep in all the tents of the campsite together?",
+    "unit": "scouts",
+    "accept_units": {
+     "scouts": 1,
+     "scout": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b + c",
+    "question": "How many people sleep at the campsite in all, counting the scouts in every tent and the leaders in the lodge?",
+    "unit": "people",
+    "accept_units": {
+     "people": 1,
+     "person": 1,
+     "persons": 1
+    }
+   }
+  },
+  {
+   "id": "choir_sections",
+   "split": "report",
+   "domain": "count",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The choir has {v} sopranos.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "sopranos"
+     ],
+     "one": [
+      12,
+      40
+     ],
+     "two": [
+      20,
+      60
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The choir has {v} altos.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "altos"
+     ],
+     "one": [
+      11,
+      38
+     ],
+     "two": [
+      15,
+      50
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} of the choir's sopranos and altos are away tonight.",
+     "kind": "amount",
+     "names": [
+      "away tonight",
+      "absent",
+      "away"
+     ],
+     "nouns": [],
+     "two": [
+      3,
+      18
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The choir owns {v} folders of sheet music.",
+     "names": [
+      "folders"
+     ],
+     "range": [
+      61,
+      95
+     ]
+    },
+    {
+     "text": "The hall has {v} doors.",
+     "names": [
+      "doors"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The choir was founded {v} years ago.",
+     "names": [
+      "founded"
+     ],
+     "range": [
+      41,
+      88
+     ]
+    },
+    {
+     "text": "The conductor has led the choir for {v} years.",
+     "names": [
+      "conductor"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The rehearsal room has {v} windows.",
+     "names": [
+      "windows"
+     ],
+     "range": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "The next concert is in {v} days.",
+     "names": [
+      "concert"
+     ],
+     "range": [
+      10,
+      19
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a + b",
+    "question": "How many sopranos and altos does the choir have together?",
+    "unit": "singers",
+    "accept_units": {
+     "singers": 1,
+     "singer": 1
+    }
+   },
+   "two_step": {
+    "formula": "a + b - c",
+    "question": "How many of the choir's sopranos and altos are singing tonight, leaving out those who are away?",
+    "unit": "singers",
+    "accept_units": {
+     "singers": 1,
+     "singer": 1
+    }
+   }
+  },
+  {
+   "id": "archive_boxes",
+   "split": "report",
+   "domain": "count",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The archive must store {v} folders.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "folders"
+     ],
+     "one": [
+      12,
+      108
+     ],
+     "two": [
+      200,
+      600,
+      20
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each box holds {v} folders.",
+     "kind": "rate",
+     "names": [
+      "each box",
+      "per box",
+      "capacity"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      10,
+      25,
+      5
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} empty boxes are already on the shelf.",
+     "kind": "amount",
+     "names": [
+      "already on the shelf",
+      "empty boxes"
+     ],
+     "nouns": [],
+     "two": [
+      3,
+      12
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The archive has {v} reading desks.",
+     "names": [
+      "desks"
+     ],
+     "range": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "The archive is on floor {v} of the town hall.",
+     "names": [
+      "floor",
+      "town hall"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The archivist has worked there for {v} years.",
+     "names": [
+      "archivist"
+     ],
+     "range": [
+      13,
+      31
+     ]
+    },
+    {
+     "text": "The building is {v} years old.",
+     "names": [
+      "building"
+     ],
+     "range": [
+      70,
+      99
+     ]
+    },
+    {
+     "text": "The archive has {v} microfilm readers.",
+     "names": [
+      "microfilm"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The lobby has {v} display cases.",
+     "names": [
+      "display cases",
+      "lobby"
+     ],
+     "range": [
+      3,
+      8
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a / b",
+    "question": "How many boxes are needed to hold all the folders the archive must store, given what a box holds?",
+    "unit": "boxes",
+    "accept_units": {
+     "boxes": 1,
+     "box": 1
+    }
+   },
+   "two_step": {
+    "formula": "a / b - c",
+    "question": "How many more boxes must the archive get, beyond the empty ones already on the shelf, to hold all its folders?",
+    "unit": "boxes",
+    "accept_units": {
+     "boxes": 1,
+     "box": 1
+    }
+   }
+  },
+  {
+   "id": "bike_park",
+   "split": "report",
+   "domain": "count",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The station bike park has room for {v} bikes.",
+     "kind": "amount",
+     "names": [
+      "room for",
+      "capacity",
+      "total places"
+     ],
+     "nouns": [],
+     "one": [
+      20,
+      60
+     ],
+     "two": [
+      80,
+      300,
+      10
+     ]
+    },
+    {
+     "id": "b",
+     "text": "{v} bikes are parked in the bike park now.",
+     "kind": "amount",
+     "names": [
+      "parked",
+      "bikes parked"
+     ],
+     "nouns": [],
+     "one": [
+      5,
+      19
+     ],
+     "two": [
+      20,
+      70
+     ]
+    },
+    {
+     "id": "c",
+     "text": "A day's parking for one bike costs {v} dollars.",
+     "kind": "price",
+     "names": [
+      "a day's parking",
+      "daily price",
+      "price of parking",
+      "parking costs"
+     ],
+     "nouns": [],
+     "two": [
+      2,
+      9
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The bike park has {v} air pumps.",
+     "names": [
+      "pumps"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The station has {v} platforms.",
+     "names": [
+      "platforms"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The bike park opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      6,
+      14
+     ]
+    },
+    {
+     "text": "The station clock tower is {v} meters tall.",
+     "names": [
+      "clock tower"
+     ],
+     "range": [
+      21,
+      38
+     ]
+    },
+    {
+     "text": "A repair stand sells {v} kinds of tyre.",
+     "names": [
+      "repair stand",
+      "tyre"
+     ],
+     "range": [
+      11,
+      18
+     ]
+    },
+    {
+     "text": "The station kiosk has {v} newspaper racks.",
+     "names": [
+      "kiosk"
+     ],
+     "range": [
+      4,
+      8
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a - b",
+    "question": "How many more bikes fit in the bike park with those already parked in it?",
+    "unit": "bikes",
+    "accept_units": {
+     "bikes": 1,
+     "bike": 1
+    }
+   },
+   "two_step": {
+    "formula": "(a - b) * c",
+    "question": "How many dollars would the bike park take in a day if every free place were filled at the daily price?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   }
+  },
+  {
+   "id": "bus_depot",
+   "split": "dev",
+   "domain": "count",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The depot has {v} buses.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "buses"
+     ],
+     "one": [
+      3,
+      9
+     ],
+     "two": [
+      6,
+      15
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each bus of the depot has {v} seats.",
+     "kind": "rate",
+     "names": [
+      "each bus",
+      "per bus",
+      "seats on a bus"
+     ],
+     "nouns": [],
+     "one": [
+      6,
+      12
+     ],
+     "two": [
+      24,
+      50
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} of the depot's bus seats are reserved for a school trip.",
+     "kind": "amount",
+     "names": [
+      "reserved",
+      "school trip"
+     ],
+     "nouns": [],
+     "two": [
+      20,
+      90,
+      5
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The depot has {v} fuel pumps.",
+     "names": [
+      "pumps"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The depot employs {v} mechanics.",
+     "names": [
+      "mechanics"
+     ],
+     "range": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "The depot was built {v} years ago.",
+     "names": [
+      "built"
+     ],
+     "range": [
+      21,
+      55
+     ]
+    },
+    {
+     "text": "The wash bay has {v} brushes.",
+     "names": [
+      "wash bay"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    },
+    {
+     "text": "The depot is {v} kilometers from the city centre.",
+     "names": [
+      "city centre"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The drivers' room has {v} lockers.",
+     "names": [
+      "lockers"
+     ],
+     "range": [
+      31,
+      60
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many seats do all the buses of the depot have together?",
+    "unit": "seats",
+    "accept_units": {
+     "seats": 1,
+     "seat": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b - c",
+    "question": "How many seats on all the buses of the depot are free, leaving out the ones reserved for the school trip?",
+    "unit": "seats",
+    "accept_units": {
+     "seats": 1,
+     "seat": 1
+    }
+   }
+  },
+  {
+   "id": "flower_stall",
+   "split": "report",
+   "domain": "cost",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The customer buys {v} bunches of tulips.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "bunches"
+     ],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      6,
+      20
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each bunch of tulips costs {v} dollars.",
+     "kind": "price",
+     "names": [
+      "each bunch",
+      "per bunch",
+      "price"
+     ],
+     "nouns": [],
+     "one": [
+      3,
+      12
+     ],
+     "two": [
+      4,
+      15
+     ]
+    },
+    {
+     "id": "c",
+     "text": "Delivery costs {v} dollars.",
+     "kind": "price",
+     "names": [
+      "delivery"
+     ],
+     "nouns": [],
+     "two": [
+      5,
+      25
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The stall sells {v} kinds of flower.",
+     "names": [
+      "kinds of flower"
+     ],
+     "range": [
+      11,
+      24
+     ]
+    },
+    {
+     "text": "The stall has stood at the market for {v} years.",
+     "names": [
+      "market"
+     ],
+     "range": [
+      13,
+      30
+     ]
+    },
+    {
+     "text": "The florist has {v} buckets on display.",
+     "names": [
+      "buckets"
+     ],
+     "range": [
+      14,
+      28
+     ]
+    },
+    {
+     "text": "The stall is {v} meters from the fountain.",
+     "names": [
+      "fountain"
+     ],
+     "range": [
+      31,
+      60
+     ]
+    },
+    {
+     "text": "The florist employs {v} helpers.",
+     "names": [
+      "helpers"
+     ],
+     "range": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "The square has {v} stalls.",
+     "names": [
+      "stalls"
+     ],
+     "range": [
+      41,
+      90
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many dollars do all the bunches of tulips cost together, at the price of a bunch?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   },
+   "two_step": {
+    "formula": "a * b + c",
+    "question": "How many dollars does the customer pay in total for the bunches of tulips, including delivery?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   }
+  },
+  {
+   "id": "taxi_fare",
+   "split": "report",
+   "domain": "cost",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The taxi ride is {v} kilometers long.",
+     "kind": "length",
+     "names": [
+      "length",
+      "distance",
+      "how far",
+      "how long"
+     ],
+     "nouns": [],
+     "one": [
+      3,
+      12
+     ],
+     "two": [
+      6,
+      30
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The fare is {v} dollars for each kilometer.",
+     "kind": "price",
+     "names": [
+      "fare",
+      "per kilometer",
+      "each kilometer"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      2,
+      6
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The driver adds a booking fee of {v} dollars.",
+     "kind": "price",
+     "names": [
+      "booking fee"
+     ],
+     "nouns": [],
+     "two": [
+      3,
+      15
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The taxi has {v} seats.",
+     "names": [
+      "seats"
+     ],
+     "range": [
+      4,
+      7
+     ]
+    },
+    {
+     "text": "The driver has driven taxis for {v} years.",
+     "names": [
+      "driven taxis"
+     ],
+     "range": [
+      11,
+      29
+     ]
+    },
+    {
+     "text": "The taxi is {v} years old.",
+     "names": [
+      "years old"
+     ],
+     "range": [
+      5,
+      9
+     ]
+    },
+    {
+     "text": "The ride passes {v} traffic lights.",
+     "names": [
+      "traffic lights"
+     ],
+     "range": [
+      13,
+      24
+     ]
+    },
+    {
+     "text": "The taxi company has {v} cars.",
+     "names": [
+      "company"
+     ],
+     "range": [
+      31,
+      80
+     ]
+    },
+    {
+     "text": "The radio is tuned to channel {v}.",
+     "names": [
+      "radio",
+      "channel"
+     ],
+     "range": [
+      91,
+      99
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many dollars does the whole ride cost, given its length and the fare for each kilometer?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   },
+   "two_step": {
+    "formula": "a * b + c",
+    "question": "How many dollars does the passenger pay in total, counting the fare for every kilometer of the ride and the booking fee?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   }
+  },
+  {
+   "id": "coat_voucher",
+   "split": "report",
+   "domain": "cost",
+   "needed": [
+    {
+     "id": "a",
+     "text": "A coat costs {v} dollars.",
+     "kind": "price",
+     "names": [
+      "price of a coat",
+      "coat costs",
+      "price of the coat",
+      "cost of a coat",
+      "cost of the coat"
+     ],
+     "nouns": [],
+     "one": [
+      25,
+      60
+     ],
+     "two": [
+      60,
+      180,
+      5
+     ]
+    },
+    {
+     "id": "b",
+     "text": "A voucher takes {v} dollars off each coat.",
+     "kind": "price",
+     "names": [
+      "voucher"
+     ],
+     "nouns": [],
+     "one": [
+      5,
+      20
+     ],
+     "two": [
+      10,
+      40,
+      5
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The customer buys {v} coats.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "coats"
+     ],
+     "two": [
+      2,
+      6
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The shop has {v} fitting rooms.",
+     "names": [
+      "fitting rooms"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The shop stocks {v} colours of scarf.",
+     "names": [
+      "scarf",
+      "colours"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    },
+    {
+     "text": "The shop opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      21,
+      48
+     ]
+    },
+    {
+     "text": "The sale lasts {v} days.",
+     "names": [
+      "sale lasts"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The shop is at number {v} on the high street.",
+     "names": [
+      "high street"
+     ],
+     "range": [
+      61,
+      99
+     ]
+    },
+    {
+     "text": "The shop employs {v} assistants.",
+     "names": [
+      "assistants"
+     ],
+     "range": [
+      4,
+      9
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a - b",
+    "question": "How many dollars does one coat cost after the voucher is taken off?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   },
+   "two_step": {
+    "formula": "(a - b) * c",
+    "question": "How many dollars does the customer pay in total for the coats, with a voucher taken off each one?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   }
+  },
+  {
+   "id": "boat_hire",
+   "split": "report",
+   "domain": "cost",
+   "needed": [
+    {
+     "id": "a",
+     "text": "Hiring the boat for the day costs {v} dollars.",
+     "kind": "price",
+     "names": [
+      "hiring",
+      "cost of the boat",
+      "price of the boat",
+      "boat costs"
+     ],
+     "nouns": [],
+     "one": [
+      12,
+      108
+     ],
+     "two": [
+      120,
+      480,
+      20
+     ]
+    },
+    {
+     "id": "b",
+     "text": "{v} friends share the cost of the boat equally.",
+     "kind": "count",
+     "names": [
+      "share the cost"
+     ],
+     "nouns": [
+      "friends"
+     ],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      3,
+      8
+     ]
+    },
+    {
+     "id": "c",
+     "text": "Each friend pays {v} dollars for a life jacket.",
+     "kind": "price",
+     "names": [
+      "life jacket"
+     ],
+     "nouns": [],
+     "two": [
+      4,
+      15
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The boat is {v} meters long.",
+     "names": [
+      "meters long"
+     ],
+     "range": [
+      5,
+      9
+     ]
+    },
+    {
+     "text": "The lake has {v} islands.",
+     "names": [
+      "islands"
+     ],
+     "range": [
+      3,
+      7
+     ]
+    },
+    {
+     "text": "The boathouse rents out {v} boats.",
+     "names": [
+      "boathouse",
+      "rents"
+     ],
+     "range": [
+      11,
+      25
+     ]
+    },
+    {
+     "text": "The boathouse opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      31,
+      70
+     ]
+    },
+    {
+     "text": "The jetty is {v} meters from the car park.",
+     "names": [
+      "jetty"
+     ],
+     "range": [
+      41,
+      95
+     ]
+    },
+    {
+     "text": "The picnic basket holds {v} sandwiches.",
+     "names": [
+      "sandwiches"
+     ],
+     "range": [
+      13,
+      20
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a / b",
+    "question": "How many dollars does each friend pay for the boat when the cost is shared equally?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   },
+   "two_step": {
+    "formula": "a / b + c",
+    "question": "How many dollars does each friend pay in total, counting an equal share of the boat and a life jacket?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   }
+  },
+  {
+   "id": "stationery",
+   "split": "dev",
+   "domain": "cost",
+   "needed": [
+    {
+     "id": "a",
+     "text": "A notebook costs {v} dollars.",
+     "kind": "price",
+     "names": [
+      "notebook costs"
+     ],
+     "nouns": [
+      "notebook"
+     ],
+     "one": [
+      3,
+      25
+     ],
+     "two": [
+      3,
+      12
+     ]
+    },
+    {
+     "id": "b",
+     "text": "A pen costs {v} dollars.",
+     "kind": "price",
+     "names": [
+      "pen costs"
+     ],
+     "nouns": [
+      "pen"
+     ],
+     "one": [
+      2,
+      20
+     ],
+     "two": [
+      2,
+      9
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The teacher buys {v} sets, each with one notebook and one pen.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "sets"
+     ],
+     "two": [
+      5,
+      30
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The shop has {v} aisles.",
+     "names": [
+      "aisles"
+     ],
+     "range": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "The shop sells {v} kinds of eraser.",
+     "names": [
+      "eraser"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    },
+    {
+     "text": "The shop opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      21,
+      45
+     ]
+    },
+    {
+     "text": "The school is {v} minutes away on foot.",
+     "names": [
+      "on foot",
+      "minutes away"
+     ],
+     "range": [
+      13,
+      28
+     ]
+    },
+    {
+     "text": "The shop's car park has {v} spaces.",
+     "names": [
+      "car park"
+     ],
+     "range": [
+      31,
+      60
+     ]
+    },
+    {
+     "text": "The till is {v} years old.",
+     "names": [
+      "till"
+     ],
+     "range": [
+      5,
+      10
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a + b",
+    "question": "How many dollars do one notebook and one pen cost together?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   },
+   "two_step": {
+    "formula": "(a + b) * c",
+    "question": "How many dollars does the teacher pay in total for all the sets of one notebook and one pen?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   }
+  },
+  {
+   "id": "flour_sacks",
+   "split": "report",
+   "domain": "weight",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The mill loads {v} sacks of flour onto the cart.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "sacks"
+     ],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      8,
+      30
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each sack of flour weighs {v} kilograms.",
+     "kind": "amount",
+     "names": [
+      "each sack",
+      "per sack",
+      "weight of a sack",
+      "sack weighs"
+     ],
+     "nouns": [],
+     "one": [
+      5,
+      12
+     ],
+     "two": [
+      16,
+      44,
+      4
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The empty cart weighs {v} kilograms.",
+     "kind": "amount",
+     "names": [
+      "empty cart",
+      "weight of the cart"
+     ],
+     "nouns": [],
+     "two": [
+      60,
+      180,
+      10
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The mill has {v} grinding stones.",
+     "names": [
+      "grinding stones"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The mill wheel is {v} meters across.",
+     "names": [
+      "mill wheel"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The mill has stood for {v} years.",
+     "names": [
+      "stood for"
+     ],
+     "range": [
+      81,
+      99
+     ]
+    },
+    {
+     "text": "The miller keeps {v} cats.",
+     "names": [
+      "cats"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The cart horse is {v} years old.",
+     "names": [
+      "horse"
+     ],
+     "range": [
+      6,
+      14
+     ]
+    },
+    {
+     "text": "The village is {v} kilometers away.",
+     "names": [
+      "village"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many kilograms do all the sacks of flour weigh together?",
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
+    }
+   },
+   "two_step": {
+    "formula": "a * b + c",
+    "question": "How many kilograms does the loaded cart weigh in total, counting every sack of flour and the empty cart?",
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
+    }
+   }
+  },
+  {
+   "id": "plum_baskets",
+   "split": "report",
+   "domain": "weight",
+   "needed": [
+    {
+     "id": "a",
+     "text": "A full basket of plums weighs {v} kilograms.",
+     "kind": "amount",
+     "names": [
+      "full basket"
+     ],
+     "nouns": [],
+     "one": [
+      10,
+      30
+     ],
+     "two": [
+      12,
+      40
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The empty basket weighs {v} kilograms.",
+     "kind": "amount",
+     "names": [
+      "empty basket"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      8
+     ],
+     "two": [
+      2,
+      6
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The picker fills {v} baskets with plums.",
+     "kind": "count",
+     "names": [
+      "baskets the picker fills"
+     ],
+     "nouns": [
+      "baskets"
+     ],
+     "two": [
+      4,
+      25
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The orchard has {v} plum trees.",
+     "names": [
+      "plum trees"
+     ],
+     "range": [
+      41,
+      95
+     ]
+    },
+    {
+     "text": "The picker is {v} years old.",
+     "names": [
+      "years old"
+     ],
+     "range": [
+      19,
+      38
+     ]
+    },
+    {
+     "text": "The ladder has {v} rungs.",
+     "names": [
+      "rungs",
+      "ladder"
+     ],
+     "range": [
+      9,
+      15
+     ]
+    },
+    {
+     "text": "The farm stand is {v} meters from the road.",
+     "names": [
+      "farm stand"
+     ],
+     "range": [
+      31,
+      70
+     ]
+    },
+    {
+     "text": "The picker started work at the orchard {v} years ago.",
+     "names": [
+      "started work"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The orchard keeps {v} geese.",
+     "names": [
+      "geese"
+     ],
+     "range": [
+      5,
+      11
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a - b",
+    "question": "How many kilograms of plums are in one full basket, leaving out the weight of the empty basket?",
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
+    }
+   },
+   "two_step": {
+    "formula": "(a - b) * c",
+    "question": "How many kilograms of plums does the picker gather in all the baskets, leaving out the weight of the baskets themselves?",
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
+    }
+   }
+  },
+  {
+   "id": "sand_buckets",
+   "split": "report",
+   "domain": "weight",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The heap of sand weighs {v} kilograms.",
+     "kind": "amount",
+     "names": [
+      "heap of sand",
+      "weight of the heap",
+      "weight of the sand"
+     ],
+     "nouns": [],
+     "one": [
+      12,
+      108
+     ],
+     "two": [
+      120,
+      480,
+      12
+     ]
+    },
+    {
+     "id": "b",
+     "text": "One bucket carries {v} kilograms of sand.",
+     "kind": "rate",
+     "names": [
+      "bucket carries",
+      "each bucket",
+      "per bucket",
+      "capacity"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      6,
+      12,
+      2
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} buckets of the sand have already been carried away.",
+     "kind": "amount",
+     "names": [
+      "already been carried",
+      "already carried",
+      "carried away"
+     ],
+     "nouns": [],
+     "two": [
+      2,
+      8
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The building site has {v} cranes.",
+     "names": [
+      "cranes"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The site office has {v} desks.",
+     "names": [
+      "desks"
+     ],
+     "range": [
+      3,
+      8
+     ]
+    },
+    {
+     "text": "The site fence is {v} meters long.",
+     "names": [
+      "fence"
+     ],
+     "range": [
+      110,
+      190,
+      10
+     ]
+    },
+    {
+     "text": "The foreman has {v} years of experience.",
+     "names": [
+      "foreman"
+     ],
+     "range": [
+      11,
+      28
+     ]
+    },
+    {
+     "text": "The crew has {v} workers.",
+     "names": [
+      "crew"
+     ],
+     "range": [
+      6,
+      14
+     ]
+    },
+    {
+     "text": "The site opened {v} weeks ago.",
+     "names": [
+      "weeks ago"
+     ],
+     "range": [
+      13,
+      22
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a / b",
+    "question": "How many buckets does it take to carry the whole heap of sand, given what one bucket carries?",
+    "unit": "buckets",
+    "accept_units": {
+     "buckets": 1,
+     "bucket": 1
+    }
+   },
+   "two_step": {
+    "formula": "a / b - c",
+    "question": "How many more buckets are needed to carry the rest of the heap of sand, after the buckets already carried away?",
+    "unit": "buckets",
+    "accept_units": {
+     "buckets": 1,
+     "bucket": 1
+    }
+   }
+  },
+  {
+   "id": "fruit_crates",
+   "split": "report",
+   "domain": "weight",
+   "needed": [
+    {
+     "id": "a",
+     "text": "A crate of apples weighs {v} kilograms.",
+     "kind": "amount",
+     "names": [
+      "crate of apples",
+      "apples weigh",
+      "weight of the apples"
+     ],
+     "nouns": [],
+     "one": [
+      8,
+      40
+     ],
+     "two": [
+      12,
+      45
+     ]
+    },
+    {
+     "id": "b",
+     "text": "A crate of pears weighs {v} kilograms.",
+     "kind": "amount",
+     "names": [
+      "crate of pears",
+      "pears weigh",
+      "weight of the pears"
+     ],
+     "nouns": [],
+     "one": [
+      7,
+      38
+     ],
+     "two": [
+      10,
+      40
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The stall receives {v} crates of each fruit.",
+     "kind": "amount",
+     "names": [
+      "crates of each",
+      "how many crates",
+      "number of crates"
+     ],
+     "nouns": [],
+     "two": [
+      3,
+      12
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The stall has {v} price boards.",
+     "names": [
+      "price boards"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The market opens {v} days a month.",
+     "names": [
+      "market opens"
+     ],
+     "range": [
+      13,
+      22
+     ]
+    },
+    {
+     "text": "The stallholder has traded for {v} years.",
+     "names": [
+      "traded"
+     ],
+     "range": [
+      14,
+      30
+     ]
+    },
+    {
+     "text": "The delivery lorry has {v} wheels.",
+     "names": [
+      "lorry"
+     ],
+     "range": [
+      6,
+      10
+     ]
+    },
+    {
+     "text": "The stall is {v} meters wide.",
+     "names": [
+      "meters wide"
+     ],
+     "range": [
+      3,
+      7
+     ]
+    },
+    {
+     "text": "The stall sells {v} kinds of vegetable.",
+     "names": [
+      "vegetable"
+     ],
+     "range": [
+      11,
+      18
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a + b",
+    "question": "How many kilograms do one crate of apples and one crate of pears weigh together?",
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
+    }
+   },
+   "two_step": {
+    "formula": "(a + b) * c",
+    "question": "How many kilograms of fruit does the stall receive in all, counting every crate of apples and every crate of pears?",
+    "unit": "kilograms",
+    "accept_units": {
+     "kilograms": 1,
+     "kilogram": 1,
+     "kg": 1,
+     "kgs": 1,
+     "grams": 1000,
+     "gram": 1000,
+     "g": 1000
+    }
+   }
+  },
+  {
+   "id": "piano_practice",
+   "split": "report",
+   "domain": "time",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The pianist practises scales for {v} minutes a day.",
+     "kind": "duration",
+     "names": [
+      "scales"
+     ],
+     "nouns": [],
+     "one": [
+      10,
+      40
+     ],
+     "two": [
+      10,
+      40
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The pianist practises pieces for {v} minutes a day.",
+     "kind": "duration",
+     "names": [
+      "pieces"
+     ],
+     "nouns": [],
+     "one": [
+      15,
+      55
+     ],
+     "two": [
+      25,
+      85,
+      10
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The pianist practises on {v} days this month.",
+     "kind": "count",
+     "names": [
+      "days this month"
+     ],
+     "nouns": [
+      "days"
+     ],
+     "two": [
+      11,
+      24
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The piano is {v} years old.",
+     "names": [
+      "piano is"
+     ],
+     "range": [
+      41,
+      70
+     ]
+    },
+    {
+     "text": "The pianist's teacher has {v} other students.",
+     "names": [
+      "teacher",
+      "students"
+     ],
+     "range": [
+      6,
+      14
+     ]
+    },
+    {
+     "text": "The music school has {v} rooms.",
+     "names": [
+      "music school"
+     ],
+     "range": [
+      5,
+      9
+     ]
+    },
+    {
+     "text": "The pianist's next recital is in {v} weeks.",
+     "names": [
+      "recital"
+     ],
+     "range": [
+      3,
+      8
+     ]
+    },
+    {
+     "text": "The metronome is set to {v} beats a minute.",
+     "names": [
+      "metronome"
+     ],
+     "range": [
+      61,
+      96
+     ]
+    },
+    {
+     "text": "The pianist has played for {v} years.",
+     "names": [
+      "played for"
+     ],
+     "range": [
+      9,
+      13
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a + b",
+    "question": "How many minutes a day does the pianist practise scales and pieces together?",
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
+    }
+   },
+   "two_step": {
+    "formula": "(a + b) * c",
+    "question": "How many minutes does the pianist practise this month in all, counting scales and pieces on every day she practises?",
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
+    }
+   }
+  },
+  {
+   "id": "roast_timer",
+   "split": "report",
+   "domain": "time",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The roast needs {v} minutes in the oven in all.",
+     "kind": "duration",
+     "names": [
+      "needs in the oven",
+      "cooking time",
+      "time in the oven",
+      "total time"
+     ],
+     "nouns": [],
+     "one": [
+      35,
+      58
+     ],
+     "two": [
+      70,
+      170,
+      5
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The roast has already been in the oven for {v} minutes.",
+     "kind": "duration",
+     "names": [
+      "has been in",
+      "already been in",
+      "time so far"
+     ],
+     "nouns": [],
+     "one": [
+      10,
+      30
+     ],
+     "two": [
+      20,
+      55,
+      5
+     ]
+    },
+    {
+     "id": "c",
+     "text": "After the oven the roast rests for {v} minutes.",
+     "kind": "duration",
+     "names": [
+      "rests",
+      "resting time",
+      "rest for"
+     ],
+     "nouns": [],
+     "two": [
+      10,
+      25
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The oven has {v} shelves.",
+     "names": [
+      "shelves"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The kitchen has {v} chairs.",
+     "names": [
+      "chairs"
+     ],
+     "range": [
+      4,
+      8
+     ]
+    },
+    {
+     "text": "The recipe is number {v} in the book.",
+     "names": [
+      "recipe"
+     ],
+     "range": [
+      61,
+      99
+     ]
+    },
+    {
+     "text": "The cook has made this dish {v} times.",
+     "names": [
+      "made this dish"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    },
+    {
+     "text": "The dinner has {v} guests.",
+     "names": [
+      "guests"
+     ],
+     "range": [
+      5,
+      9
+     ]
+    },
+    {
+     "text": "The oven is {v} years old.",
+     "names": [
+      "oven is"
+     ],
+     "range": [
+      6,
+      14
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a - b",
+    "question": "How many more minutes does the roast need in the oven, given how long it has already been in?",
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
+    }
+   },
+   "two_step": {
+    "formula": "a - b + c",
+    "question": "How many minutes is it until the roast can be served, counting the rest of its time in the oven and its resting time?",
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
+    }
+   }
+  },
+  {
+   "id": "film_evening",
+   "split": "report",
+   "domain": "time",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The festival evening shows {v} short films.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "films"
+     ],
+     "one": [
+      3,
+      9
+     ],
+     "two": [
+      5,
+      14
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each short film runs for {v} minutes.",
+     "kind": "duration",
+     "names": [
+      "each short film",
+      "each film",
+      "per film",
+      "running time",
+      "length"
+     ],
+     "nouns": [],
+     "one": [
+      6,
+      12
+     ],
+     "two": [
+      8,
+      25
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The breaks between films add up to {v} minutes.",
+     "kind": "duration",
+     "names": [
+      "breaks"
+     ],
+     "nouns": [],
+     "two": [
+      15,
+      55,
+      5
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The cinema has {v} rows of seats.",
+     "names": [
+      "rows of seats"
+     ],
+     "range": [
+      11,
+      24
+     ]
+    },
+    {
+     "text": "The festival has been held for {v} years.",
+     "names": [
+      "been held"
+     ],
+     "range": [
+      13,
+      30
+     ]
+    },
+    {
+     "text": "The foyer sells {v} kinds of snack.",
+     "names": [
+      "snack"
+     ],
+     "range": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "The screen is {v} meters wide.",
+     "names": [
+      "screen"
+     ],
+     "range": [
+      10,
+      18
+     ]
+    },
+    {
+     "text": "The jury has {v} members.",
+     "names": [
+      "jury"
+     ],
+     "range": [
+      3,
+      7
+     ]
+    },
+    {
+     "text": "A ticket costs {v} dollars.",
+     "names": [
+      "ticket"
+     ],
+     "range": [
+      26,
+      40
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many minutes do all the short films of the evening run together?",
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
+    }
+   },
+   "two_step": {
+    "formula": "a * b + c",
+    "question": "How many minutes does the festival evening last in all, counting every short film and the breaks?",
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
+    }
+   }
+  },
+  {
+   "id": "clinic_checks",
+   "split": "report",
+   "domain": "time",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The nurse has {v} minutes left in the shift.",
+     "kind": "duration",
+     "names": [
+      "left in the shift",
+      "minutes left",
+      "time left"
+     ],
+     "nouns": [],
+     "one": [
+      12,
+      108
+     ],
+     "two": [
+      120,
+      300,
+      10
+     ]
+    },
+    {
+     "id": "b",
+     "text": "One blood-pressure check takes {v} minutes.",
+     "kind": "duration",
+     "names": [
+      "one check takes",
+      "each check",
+      "per check",
+      "length of a check",
+      "how long"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      5,
+      15,
+      5
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} patients are already waiting for a check.",
+     "kind": "amount",
+     "names": [
+      "already waiting",
+      "patients waiting"
+     ],
+     "nouns": [],
+     "two": [
+      2,
+      8
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The clinic has {v} treatment rooms.",
+     "names": [
+      "treatment rooms"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The staff kitchen has {v} mugs.",
+     "names": [
+      "mugs"
+     ],
+     "range": [
+      11,
+      24
+     ]
+    },
+    {
+     "text": "The nurse has worked at the clinic for {v} years.",
+     "names": [
+      "worked at"
+     ],
+     "range": [
+      13,
+      28
+     ]
+    },
+    {
+     "text": "The clinic is on floor {v} of the health centre.",
+     "names": [
+      "floor"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The clinic opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      31,
+      58
+     ]
+    },
+    {
+     "text": "The car park has {v} spaces.",
+     "names": [
+      "car park"
+     ],
+     "range": [
+      41,
+      90
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a / b",
+    "question": "How many blood-pressure checks can the nurse do in the minutes left in the shift, given how long one check takes?",
+    "unit": "checks",
+    "accept_units": {
+     "checks": 1,
+     "check": 1
+    }
+   },
+   "two_step": {
+    "formula": "a / b - c",
+    "question": "How many more patients can the nurse take for a check in the time left in the shift, beyond those already waiting?",
+    "unit": "patients",
+    "accept_units": {
+     "patients": 1,
+     "patient": 1
+    }
+   }
+  },
+  {
+   "id": "exam_marking",
+   "split": "dev",
+   "domain": "time",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The teacher has {v} essays to mark in all.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "essays"
+     ],
+     "one": [
+      20,
+      60
+     ],
+     "two": [
+      25,
+      80
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The teacher has already marked {v} of the essays.",
+     "kind": "amount",
+     "names": [
+      "already marked",
+      "marked so far"
+     ],
+     "nouns": [],
+     "one": [
+      4,
+      18
+     ],
+     "two": [
+      5,
+      20
+     ]
+    },
+    {
+     "id": "c",
+     "text": "Marking one essay takes the teacher {v} minutes.",
+     "kind": "duration",
+     "names": [
+      "marking one essay",
+      "each essay",
+      "per essay",
+      "time each"
+     ],
+     "nouns": [],
+     "two": [
+      6,
+      15
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The teacher's desk has {v} drawers.",
+     "names": [
+      "drawers"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The staff room has {v} kettles.",
+     "names": [
+      "kettles"
+     ],
+     "range": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "The teacher has taught for {v} years.",
+     "names": [
+      "taught"
+     ],
+     "range": [
+      11,
+      29
+     ]
+    },
+    {
+     "text": "The school has {v} classrooms.",
+     "names": [
+      "classrooms"
+     ],
+     "range": [
+      21,
+      38
+     ]
+    },
+    {
+     "text": "The teacher's red pen cost {v} dollars.",
+     "names": [
+      "red pen"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The term has {v} weeks left.",
+     "names": [
+      "term"
+     ],
+     "range": [
+      5,
+      10
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a - b",
+    "question": "How many of the essays does the teacher still have to mark, given those already marked?",
+    "unit": "essays",
+    "accept_units": {
+     "essays": 1,
+     "essay": 1
+    }
+   },
+   "two_step": {
+    "formula": "(a - b) * c",
+    "question": "How many minutes of marking does the teacher still have, given the essays left and the time each one takes?",
+    "unit": "minutes",
+    "accept_units": {
+     "minutes": 1,
+     "minute": 1,
+     "min": 1,
+     "mins": 1,
+     "hours": 0.016666666666666666,
+     "hour": 0.016666666666666666,
+     "hrs": 0.016666666666666666,
+     "hr": 0.016666666666666666,
+     "h": 0.016666666666666666,
+     "seconds": 60,
+     "second": 60
+    }
+   }
+  },
+  {
+   "id": "relay_race",
+   "split": "report",
+   "domain": "distance",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The relay race has {v} legs.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "legs"
+     ],
+     "one": [
+      3,
+      9
+     ],
+     "two": [
+      4,
+      12
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each leg of the relay race is {v} kilometers long.",
+     "kind": "length",
+     "names": [
+      "each leg",
+      "per leg",
+      "length",
+      "how long"
+     ],
+     "nouns": [],
+     "one": [
+      3,
+      12
+     ],
+     "two": [
+      5,
+      18
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The team has already covered {v} kilometers.",
+     "kind": "amount",
+     "names": [
+      "already covered",
+      "covered so far"
+     ],
+     "nouns": [],
+     "two": [
+      8,
+      19
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The team has {v} reserve runners.",
+     "names": [
+      "reserve"
+     ],
+     "range": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The race has been held for {v} years.",
+     "names": [
+      "been held"
+     ],
+     "range": [
+      21,
+      48
+     ]
+    },
+    {
+     "text": "{v} teams entered the race.",
+     "names": [
+      "teams entered"
+     ],
+     "range": [
+      13,
+      36
+     ]
+    },
+    {
+     "text": "The start is {v} meters above sea level.",
+     "names": [
+      "sea level"
+     ],
+     "range": [
+      110,
+      190,
+      10
+     ]
+    },
+    {
+     "text": "The team's coach is {v} years old.",
+     "names": [
+      "coach"
+     ],
+     "range": [
+      41,
+      58
+     ]
+    },
+    {
+     "text": "The team van has {v} seats.",
+     "names": [
+      "van"
+     ],
+     "range": [
+      6,
+      9
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many kilometers long is the whole relay race, counting all its legs?",
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
+    }
+   },
+   "two_step": {
+    "formula": "a * b - c",
+    "question": "How many kilometers of the relay race are still ahead of the team, given all its legs and the distance already covered?",
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
+    }
+   }
+  },
+  {
+   "id": "canal_trip",
+   "split": "report",
+   "domain": "distance",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The canal trip is {v} kilometers long.",
+     "kind": "length",
+     "names": [
+      "length",
+      "whole trip",
+      "kilometers long",
+      "total distance"
+     ],
+     "nouns": [],
+     "one": [
+      25,
+      60
+     ],
+     "two": [
+      120,
+      300,
+      10
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The boat has already travelled {v} kilometers.",
+     "kind": "amount",
+     "names": [
+      "already travelled",
+      "travelled so far"
+     ],
+     "nouns": [],
+     "one": [
+      5,
+      22
+     ],
+     "two": [
+      20,
+      90,
+      10
+     ]
+    },
+    {
+     "id": "c",
+     "text": "From now on the boat covers {v} kilometers a day.",
+     "kind": "rate",
+     "names": [
+      "kilometers a day",
+      "per day",
+      "each day",
+      "daily distance"
+     ],
+     "nouns": [],
+     "two": [
+      10,
+      30,
+      5
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The canal has {v} locks.",
+     "names": [
+      "locks"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    },
+    {
+     "text": "The boat sleeps {v} people.",
+     "names": [
+      "sleeps"
+     ],
+     "range": [
+      4,
+      8
+     ]
+    },
+    {
+     "text": "The boat is {v} years old.",
+     "names": [
+      "years old"
+     ],
+     "range": [
+      31,
+      55
+     ]
+    },
+    {
+     "text": "The crew bought {v} loaves of bread.",
+     "names": [
+      "loaves"
+     ],
+     "range": [
+      3,
+      7
+     ]
+    },
+    {
+     "text": "The canal is {v} meters wide.",
+     "names": [
+      "meters wide"
+     ],
+     "range": [
+      12,
+      18
+     ]
+    },
+    {
+     "text": "The trip passes {v} villages.",
+     "names": [
+      "villages"
+     ],
+     "range": [
+      6,
+      14
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a - b",
+    "question": "How many kilometers of the canal trip are left, given what the boat has already travelled?",
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
+    }
+   },
+   "two_step": {
+    "formula": "(a - b) / c",
+    "question": "How many days does the rest of the canal trip take, given what the boat has already travelled and what it covers a day?",
+    "unit": "days",
+    "accept_units": {
+     "days": 1,
+     "day": 1
+    }
+   }
+  },
+  {
+   "id": "hiking_days",
+   "split": "report",
+   "domain": "distance",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The hiker walks {v} kilometers before lunch each day.",
+     "kind": "amount",
+     "names": [
+      "before lunch"
+     ],
+     "nouns": [],
+     "one": [
+      6,
+      20
+     ],
+     "two": [
+      6,
+      20
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The hiker walks {v} kilometers after lunch each day.",
+     "kind": "amount",
+     "names": [
+      "after lunch"
+     ],
+     "nouns": [],
+     "one": [
+      5,
+      18
+     ],
+     "two": [
+      5,
+      18
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The hike lasts {v} days.",
+     "kind": "count",
+     "names": [
+      "hike lasts"
+     ],
+     "nouns": [
+      "days"
+     ],
+     "two": [
+      8,
+      16
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The hiker's pack weighs {v} kilograms.",
+     "names": [
+      "pack"
+     ],
+     "range": [
+      9,
+      14
+     ]
+    },
+    {
+     "text": "The trail crosses {v} bridges.",
+     "names": [
+      "bridges"
+     ],
+     "range": [
+      21,
+      35
+     ]
+    },
+    {
+     "text": "The hiker carries {v} liters of water.",
+     "names": [
+      "water"
+     ],
+     "range": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "The trail opened {v} years ago.",
+     "names": [
+      "opened"
+     ],
+     "range": [
+      41,
+      70
+     ]
+    },
+    {
+     "text": "The hiker's boots have lasted {v} years.",
+     "names": [
+      "boots"
+     ],
+     "range": [
+      3,
+      5
+     ]
+    },
+    {
+     "text": "The hiker's map has {v} pages.",
+     "names": [
+      "map"
+     ],
+     "range": [
+      24,
+      40
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a + b",
+    "question": "How many kilometers does the hiker walk in a day, before and after lunch together?",
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
+    }
+   },
+   "two_step": {
+    "formula": "(a + b) * c",
+    "question": "How many kilometers does the hiker walk in all, counting the stretches before and after lunch on every day of the hike?",
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
+    }
+   }
+  },
+  {
+   "id": "cable_reel",
+   "split": "report",
+   "domain": "distance",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The reel holds {v} meters of cable.",
+     "kind": "length",
+     "names": [
+      "reel holds",
+      "length",
+      "how much cable",
+      "cable on the reel"
+     ],
+     "nouns": [],
+     "one": [
+      12,
+      108
+     ],
+     "two": [
+      120,
+      400,
+      10
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each lamp needs {v} meters of cable.",
+     "kind": "rate",
+     "names": [
+      "each lamp",
+      "per lamp",
+      "lamp needs"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      5,
+      20,
+      5
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} meters of the cable on the reel are damaged.",
+     "kind": "amount",
+     "names": [
+      "damaged"
+     ],
+     "nouns": [],
+     "two": [
+      10,
+      60,
+      10
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The hall has {v} windows.",
+     "names": [
+      "windows"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    },
+    {
+     "text": "The electrician has {v} years of experience.",
+     "names": [
+      "experience"
+     ],
+     "range": [
+      13,
+      29
+     ]
+    },
+    {
+     "text": "The ceiling is {v} meters high.",
+     "names": [
+      "ceiling"
+     ],
+     "range": [
+      3,
+      7
+     ]
+    },
+    {
+     "text": "The hall seats {v} people.",
+     "names": [
+      "seats"
+     ],
+     "range": [
+      210,
+      480,
+      10
+     ]
+    },
+    {
+     "text": "The fuse box has {v} switches.",
+     "names": [
+      "fuse box",
+      "switches"
+     ],
+     "range": [
+      21,
+      36
+     ]
+    },
+    {
+     "text": "The job is booked for {v} days.",
+     "names": [
+      "booked"
+     ],
+     "range": [
+      2,
+      4
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a / b",
+    "question": "How many lamps can be wired with the cable on the reel, given what each lamp needs?",
+    "unit": "lamps",
+    "accept_units": {
+     "lamps": 1,
+     "lamp": 1
+    }
+   },
+   "two_step": {
+    "formula": "(a - c) / b",
+    "question": "How many lamps can be wired with the undamaged cable on the reel, given what each lamp needs?",
+    "unit": "lamps",
+    "accept_units": {
+     "lamps": 1,
+     "lamp": 1
+    }
+   }
+  },
+  {
+   "id": "garden_beds",
+   "split": "report",
+   "domain": "geometry",
+   "needed": [
+    {
+     "id": "a",
+     "text": "Each raised bed in the garden is {v} meters long.",
+     "kind": "length",
+     "names": [
+      "length",
+      "how long",
+      "meters long"
+     ],
+     "nouns": [],
+     "one": [
+      3,
+      9
+     ],
+     "two": [
+      3,
+      9
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each raised bed is {v} meters wide.",
+     "kind": "length",
+     "names": [
+      "width",
+      "how wide",
+      "meters wide"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      6
+     ],
+     "two": [
+      2,
+      5
+     ]
+    },
+    {
+     "id": "c",
+     "text": "The garden has {v} raised beds.",
+     "kind": "count",
+     "names": [],
+     "nouns": [
+      "beds"
+     ],
+     "two": [
+      3,
+      14
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The garden has {v} compost bins.",
+     "names": [
+      "compost"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The garden shed is {v} years old.",
+     "names": [
+      "shed"
+     ],
+     "range": [
+      11,
+      28
+     ]
+    },
+    {
+     "text": "The gardener grows {v} kinds of herb.",
+     "names": [
+      "herb"
+     ],
+     "range": [
+      13,
+      24
+     ]
+    },
+    {
+     "text": "The garden gate is at number {v} on the lane.",
+     "names": [
+      "gate"
+     ],
+     "range": [
+      41,
+      97
+     ]
+    },
+    {
+     "text": "The water butt holds {v} liters.",
+     "names": [
+      "water butt"
+     ],
+     "range": [
+      110,
+      290,
+      10
+     ]
+    },
+    {
+     "text": "The garden has {v} fruit trees.",
+     "names": [
+      "fruit trees"
+     ],
+     "range": [
+      15,
+      30
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many square meters does one raised bed cover, given its length and width?",
+    "unit": "square meters",
+    "accept_units": {
+     "square meters": 1,
+     "square meter": 1,
+     "square metres": 1,
+     "m²": 1,
+     "m^2": 1,
+     "m2": 1,
+     "sq m": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b * c",
+    "question": "How many square meters do all the raised beds of the garden cover together?",
+    "unit": "square meters",
+    "accept_units": {
+     "square meters": 1,
+     "square meter": 1,
+     "square metres": 1,
+     "m²": 1,
+     "m^2": 1,
+     "m2": 1,
+     "sq m": 1
+    }
+   }
+  },
+  {
+   "id": "solar_roof",
+   "split": "report",
+   "domain": "geometry",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The flat roof is {v} meters long.",
+     "kind": "length",
+     "names": [
+      "length",
+      "how long",
+      "meters long"
+     ],
+     "nouns": [],
+     "one": [
+      4,
+      12
+     ],
+     "two": [
+      8,
+      24,
+      2
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The flat roof is {v} meters wide.",
+     "kind": "length",
+     "names": [
+      "width",
+      "how wide",
+      "meters wide"
+     ],
+     "nouns": [],
+     "one": [
+      3,
+      9
+     ],
+     "two": [
+      4,
+      12,
+      2
+     ]
+    },
+    {
+     "id": "c",
+     "text": "Each solar panel covers {v} square meters.",
+     "kind": "amount",
+     "names": [
+      "panel covers",
+      "size of a panel",
+      "area of a panel",
+      "each panel",
+      "per panel"
+     ],
+     "nouns": [],
+     "two": [
+      2,
+      4
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The building has {v} floors.",
+     "names": [
+      "floors"
+     ],
+     "range": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "The roof has {v} drains.",
+     "names": [
+      "drains"
+     ],
+     "range": [
+      5,
+      9
+     ]
+    },
+    {
+     "text": "The building is {v} years old.",
+     "names": [
+      "years old"
+     ],
+     "range": [
+      31,
+      60
+     ]
+    },
+    {
+     "text": "The lift carries {v} people.",
+     "names": [
+      "lift"
+     ],
+     "range": [
+      13,
+      21
+     ]
+    },
+    {
+     "text": "The office below has {v} desks.",
+     "names": [
+      "desks"
+     ],
+     "range": [
+      41,
+      90
+     ]
+    },
+    {
+     "text": "The roof ladder has {v} rungs.",
+     "names": [
+      "ladder",
+      "rungs"
+     ],
+     "range": [
+      14,
+      26
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many square meters does the flat roof cover, given its length and width?",
+    "unit": "square meters",
+    "accept_units": {
+     "square meters": 1,
+     "square meter": 1,
+     "square metres": 1,
+     "m²": 1,
+     "m^2": 1,
+     "m2": 1,
+     "sq m": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b / c",
+    "question": "How many solar panels are needed to cover the whole flat roof, given its length, its width and what one panel covers?",
+    "unit": "panels",
+    "accept_units": {
+     "panels": 1,
+     "panel": 1
+    }
+   }
+  },
+  {
+   "id": "fence_panels",
+   "split": "report",
+   "domain": "geometry",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The garden boundary is {v} meters long.",
+     "kind": "length",
+     "names": [
+      "length",
+      "how long",
+      "long the boundary"
+     ],
+     "nouns": [],
+     "one": [
+      12,
+      108
+     ],
+     "two": [
+      60,
+      240,
+      6
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Each fence panel is {v} meters wide.",
+     "kind": "length",
+     "names": [
+      "width",
+      "how wide",
+      "wide each"
+     ],
+     "nouns": [],
+     "one": [
+      2,
+      9
+     ],
+     "two": [
+      2,
+      6
+     ]
+    },
+    {
+     "id": "c",
+     "text": "Each fence panel costs {v} dollars.",
+     "kind": "price",
+     "names": [
+      "panel costs",
+      "price of",
+      "cost of"
+     ],
+     "nouns": [],
+     "two": [
+      12,
+      45
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The garden has {v} apple trees.",
+     "names": [
+      "apple trees"
+     ],
+     "range": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "The house was built {v} years ago.",
+     "names": [
+      "built"
+     ],
+     "range": [
+      51,
+      95
+     ]
+    },
+    {
+     "text": "The garden pond holds {v} goldfish.",
+     "names": [
+      "goldfish",
+      "pond"
+     ],
+     "range": [
+      11,
+      24
+     ]
+    },
+    {
+     "text": "The lawn mower is {v} years old.",
+     "names": [
+      "mower"
+     ],
+     "range": [
+      4,
+      10
+     ]
+    },
+    {
+     "text": "The neighbour's hedge is {v} years old.",
+     "names": [
+      "hedge"
+     ],
+     "range": [
+      13,
+      30
+     ]
+    },
+    {
+     "text": "The house is at number {v} on its street.",
+     "names": [
+      "street"
+     ],
+     "range": [
+      41,
+      99
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a / b",
+    "question": "How many fence panels are needed to close the whole boundary, given its length and the width of a panel?",
+    "unit": "panels",
+    "accept_units": {
+     "panels": 1,
+     "panel": 1
+    }
+   },
+   "two_step": {
+    "formula": "a / b * c",
+    "question": "How many dollars do the fence panels for the whole boundary cost, given its length, the width of a panel and the price of a panel?",
+    "unit": "dollars",
+    "accept_units": {
+     "dollars": 1,
+     "dollar": 1,
+     "$": 1,
+     "USD": 1,
+     "cents": 100,
+     "cent": 100
+    }
+   }
+  },
+  {
+   "id": "mosaic",
+   "split": "report",
+   "domain": "geometry",
+   "needed": [
+    {
+     "id": "a",
+     "text": "The mosaic is {v} tiles wide.",
+     "kind": "length",
+     "names": [
+      "width",
+      "tiles wide",
+      "how wide"
+     ],
+     "nouns": [],
+     "one": [
+      3,
+      12
+     ],
+     "two": [
+      12,
+      30
+     ]
+    },
+    {
+     "id": "b",
+     "text": "The mosaic is {v} tiles high.",
+     "kind": "length",
+     "names": [
+      "height",
+      "tiles high",
+      "how high"
+     ],
+     "nouns": [],
+     "one": [
+      3,
+      9
+     ],
+     "two": [
+      8,
+      20
+     ]
+    },
+    {
+     "id": "c",
+     "text": "{v} of the mosaic's tiles are cracked.",
+     "kind": "amount",
+     "names": [
+      "cracked"
+     ],
+     "nouns": [],
+     "two": [
+      5,
+      40
+     ]
+    }
+   ],
+   "unneeded": [
+    {
+     "text": "The mosaic hangs in room {v} of the museum.",
+     "names": [
+      "room",
+      "museum"
+     ],
+     "range": [
+      2,
+      9
+     ]
+    },
+    {
+     "text": "The mosaic is {v} years old.",
+     "names": [
+      "years old"
+     ],
+     "range": [
+      110,
+      190,
+      10
+     ]
+    },
+    {
+     "text": "The museum has {v} guards.",
+     "names": [
+      "guards"
+     ],
+     "range": [
+      11,
+      19
+     ]
+    },
+    {
+     "text": "The mosaic shows {v} fish.",
+     "names": [
+      "fish"
+     ],
+     "range": [
+      4,
+      7
+     ]
+    },
+    {
+     "text": "A ticket to the museum costs {v} dollars.",
+     "names": [
+      "ticket"
+     ],
+     "range": [
+      13,
+      24
+     ]
+    },
+    {
+     "text": "The restorer has worked on the mosaic for {v} weeks.",
+     "names": [
+      "restorer"
+     ],
+     "range": [
+      3,
+      6
+     ]
+    }
+   ],
+   "one_step": {
+    "formula": "a * b",
+    "question": "How many tiles make up the whole mosaic, given its width and its height in tiles?",
+    "unit": "tiles",
+    "accept_units": {
+     "tiles": 1,
+     "tile": 1
+    }
+   },
+   "two_step": {
+    "formula": "a * b - c",
+    "question": "How many tiles of the mosaic are not cracked, given its width and its height in tiles?",
+    "unit": "tiles",
+    "accept_units": {
+     "tiles": 1,
+     "tile": 1
+    }
+   }
+  }
+ ]
+}

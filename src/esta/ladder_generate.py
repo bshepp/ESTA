@@ -58,8 +58,10 @@ KIND_PATTERNS: dict[str, tuple[str, ...]] = {
     "rate": ("{x} per", "{x} each", "{x} every", "{x} a", "{x} an", "{x} one", "{x} for each",
              "{x} for one", "{x} in each"),                 # loaves -> "loaves per", "loaves each"
     "amount": ("amount of {x}", "how much {x}", "quantity of {x}"),
-    "price": ("price of {x}", "cost of {x}", "price per {x}", "cost per {x}", "{x} costs",
-              "{x} cost", "{x} price"),                     # ticket -> "price of a ticket" needs a name
+    "price": ("price of a {x}", "price of an {x}", "price of each {x}", "price of one {x}",
+              "price of the {x}", "price per {x}", "cost of a {x}", "cost of an {x}", "cost of each {x}",
+              "cost of one {x}", "cost of the {x}", "cost per {x}", "{x} costs", "{x} cost",
+              "{x} price"),                                 # bar -> "price of a bar", "bar costs"
     "length": ("length of the {x}", "long the {x}", "long is the {x}", "{x} length", "{x}'s length"),
     "share": ("percent of {x}", "percentage of {x}", "share of {x}", "fraction of {x}",
               "proportion of {x}"),
