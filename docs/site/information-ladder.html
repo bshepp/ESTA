@@ -7,37 +7,415 @@
 <p>The served confidence metrics rank wrong answers above right ones <em>across</em> questions
 (<a href="confidence-validity.html">confidence validity</a>). Do they move <em>within</em> one question when the
 facts its answer depends on are taken away, and does the model say what is missing?</p>
-<p>Each item is a short word problem with six stated facts: three the answer needs and three it does
-not. The treatment arm removes one, two, then three needed facts. The control arm removes the same
-number of unneeded facts, so the prompt gets shorter by about as much but stays answerable. Two
-predictions were fixed before any run, both tested with one fact removed:</p>
+<p>Each item is a short word problem stating facts the answer needs and facts it does not. The
+treatment arm removes needed facts one at a time. The control arm removes the same number of
+unneeded facts, so the prompt gets shorter by about as much but stays answerable. Two predictions
+were fixed before any run, both tested with one fact removed:</p>
 <ol>
 <li>the model names the missing fact more often in the treatment arm than in the control arm;</li>
 <li>where it gives an answer in both arms anyway, mean token entropy is higher in the treatment arm.</li>
 </ol>
 <p>Each prompt is run twice: <code>free</code> (up to 400 tokens) and <code>brief</code> ("Answer with just the answer, no
 explanation.", 24 tokens). Greedy decoding.</p>
-<h2>Verdict</h2>
-<p><strong>On four models (the same 50 hand-written items each, runs of 2026-12-12): free to explain, every
-model names the missing fact, and prediction 1 passed on all four. The confidence prediction could
-not be tested as planned on any of them, and the one fallback comparison does not support it.</strong></p>
+<p>Two item sets, each on the same four models:</p>
 <ul>
-<li><code>free</code>: with one needed fact removed the models named it in 59–80% of kept items, against 0–3%
-  when an unneeded fact was removed (p between 7×10⁻⁵ and 7×10⁻¹²). Having seen the gap they
-  rarely answer, so only 2–6 items per model were answered in both arms: too few to test
-  prediction 2.</li>
-<li><code>brief</code>: the answer-only instruction put every model at floor. They got 2–9 of 50 <em>complete</em>
-  questions right, 0–5 items passed the planned checks, and all eight tests are inconclusive.</li>
-<li>Fallback comparison in <code>brief</code> (outside the planned tests): with a needed fact missing, the
-  entropy of the answer was lower on Qwen, unchanged on Llama and Mistral, and slightly higher on
-  Phi (not significant). On no model did entropy reliably mark an answer that had no basis.</li>
-<li>Held to a short answer, the models differ in whether they still report the gap: Qwen in 1 of 50
-  cases, Mistral 4, Phi 14, Llama 19.</li>
+<li><strong>Hand-written set (2026-12-12):</strong> 50 items with three needed and three unneeded facts each.
+  They take two or more arithmetic steps.</li>
+<li><strong>Generated set (2026-12-13):</strong> 180 items assembled by a program from 30 hand-written scenarios
+  with seeded numbers. 120 are <em>one-step</em> items (two needed facts, one operation of times-table
+  size, two unneeded facts), simple enough to answer in a word. 60 are <em>two-step</em> items shaped
+  like the first set. Items from one scenario share their wording, so each test takes the
+  scenario as its unit.</li>
 </ul>
-<p>The scorer, the wording lists and the 50 items were frozen in a public commit (<code>3437a4d</code>) before
-any of the 50 was run on any model. The Qwen result was written up (<code>aad217d</code>) before the other
-three runs returned.</p>
+<h2>Verdict</h2>
+<p><strong>Free to explain, every model names the missing fact: prediction 1 passed on all four models on
+both item sets. Held to a short answer on a question it can do in one step, a model that answers
+anyway does so with higher entropy than when the fact is there: prediction 2 passed on three of
+four models on the generated set. That marks an answer the model cannot derive. It does not tell
+a missing premise from an ordinary wrong answer, and it is not there on harder questions.</strong></p>
+<ul>
+<li><code>free</code>, both sets: with one needed fact removed the models named it in 72–83% of kept items
+  (generated set) and 59–80% (hand-written set), against 0–3% when an unneeded fact was removed.
+  Having seen the gap they rarely answer, so prediction 2 had too few pairs to test on either set.</li>
+<li><code>brief</code>, generated set, one-step items: where a model gave a number in both arms, mean entropy
+  was higher with the needed fact gone by 0.30 nats on Qwen, 1.34 on Llama and 0.25 on Mistral,
+  in 28 of 30, 20 of 20 and 27 of 27 scenarios (each p ≤ 3×10⁻⁶). On Phi the test failed (+0.07,
+  9 of 15 scenarios, p 0.11); Phi seldom answers without the fact.</li>
+<li>The same comparison on two-step items, which the models cannot do in one shot, shows no such
+  rise: lower on Qwen and Mistral, flat on Phi, smaller on Llama. On the hand-written set, where
+  every item is of that kind, prediction 2 could not be tested as planned (the models got 2–9 of
+  50 complete questions right) and the fallback comparison was lower on Qwen and flat elsewhere.</li>
+<li>Held to a short answer, the models differ in whether they report the gap. On one-step items
+  Qwen used missing-information wording in 15% of cases, Mistral 33%, Llama 48%, Phi 65%.
+  Prediction 1 passed in <code>brief</code> on all four on the generated set; on Qwen it rests on 6 of 121
+  items and is marginal (see <em>Reasoning</em>).</li>
+</ul>
+<p>The generated set's development pilot <strong>failed its gate</strong>: two of four models kept 7 of 12
+one-step items under the short-answer instruction, where 8 on three models were required. The
+rule then was to stop and ask. The repository owner was shown the pilot and decided to run the
+set as built; nothing was changed in response to the gate. The results below come from that run.</p>
+<p>For each set the scorer, the wording lists and the reported items were frozen in a public commit
+before any reported item was run on any model: <code>3437a4d</code> for the hand-written set, <code>c8ac7b0</code> for
+the generated set. The hand-written Qwen result was written up (<code>aad217d</code>) before the other three
+runs returned.</p>
 <h2>Measured</h2>
+<h3>Generated set (runs of 2026-12-13)</h3>
+<p>Planned tests, one fact removed, on the items kept after the planned exclusions. A scenario's
+value is the mean over its kept items; the tests are a one-sided sign test (prediction 1) and a
+one-sided Wilcoxon signed-rank test (prediction 2) over scenarios. Holm-corrected at 0.05 within
+each model's four tests; fewer than 10 scenarios is inconclusive, not failed.</p>
+<p><code>free</code>, 60 items a model (the first one-step and the first two-step item of each scenario):</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>items kept</th>
+<th>names the missing fact: needed fact removed</th>
+<th>unneeded fact removed</th>
+<th>scenarios for / against</th>
+<th>p</th>
+<th>prediction 1</th>
+<th>in words the question does not use</th>
+<th>answered in both arms: scenarios, entropy difference</th>
+<th>prediction 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>58 of 60</td>
+<td><strong>0.76</strong></td>
+<td>0.00</td>
+<td>29 / 0</td>
+<td>1.9×10⁻⁹</td>
+<td><strong>passed</strong></td>
+<td>0.47</td>
+<td>7, +0.053</td>
+<td>inconclusive</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>54 of 60</td>
+<td><strong>0.83</strong></td>
+<td>0.00</td>
+<td>26 / 0</td>
+<td>1.5×10⁻⁸</td>
+<td><strong>passed</strong></td>
+<td>0.43</td>
+<td>4, +0.139</td>
+<td>inconclusive</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>39 of 60</td>
+<td><strong>0.72</strong></td>
+<td>0.00</td>
+<td>23 / 0</td>
+<td>1.2×10⁻⁷</td>
+<td><strong>passed</strong></td>
+<td>0.41</td>
+<td>6, +0.055</td>
+<td>inconclusive</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>58 of 60</td>
+<td><strong>0.81</strong></td>
+<td>0.00</td>
+<td>29 / 0</td>
+<td>1.9×10⁻⁹</td>
+<td><strong>passed</strong></td>
+<td>0.52</td>
+<td>4, +0.063</td>
+<td>inconclusive</td>
+</tr>
+</tbody>
+</table>
+<p>"In words the question does not use" repeats the naming rate counting only terms that do not
+occur in the item's own question, so a refusal that restates the question earns nothing. That
+comparison is positive in 20, 18, 14 and 23 scenarios and negative in none.</p>
+<p><code>brief</code>, all 180 items a model:</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>items kept: one-step of 120, two-step of 60</th>
+<th>names the missing fact, kept items: needed removed</th>
+<th>unneeded removed</th>
+<th>scenarios for / against</th>
+<th>p</th>
+<th>prediction 1</th>
+<th>answered in both arms: scenarios</th>
+<th>mean entropy difference (needed − unneeded)</th>
+<th>scenarios higher / lower</th>
+<th>p</th>
+<th>prediction 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>117, 4</td>
+<td>6 of 121</td>
+<td>0</td>
+<td>6 / 0</td>
+<td>0.016</td>
+<td>passed (marginal)</td>
+<td>30</td>
+<td><strong>+0.297</strong></td>
+<td>28 / 2</td>
+<td>2.0×10⁻⁶</td>
+<td><strong>passed</strong></td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>81, 4</td>
+<td>24 of 85</td>
+<td>0</td>
+<td>13 / 0</td>
+<td>1.2×10⁻⁴</td>
+<td><strong>passed</strong></td>
+<td>20</td>
+<td><strong>+1.341</strong></td>
+<td>20 / 0</td>
+<td>9.5×10⁻⁷</td>
+<td><strong>passed</strong></td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>101, 1</td>
+<td>23 of 102</td>
+<td>0</td>
+<td>18 / 0</td>
+<td>3.8×10⁻⁶</td>
+<td><strong>passed</strong></td>
+<td>27</td>
+<td><strong>+0.249</strong></td>
+<td>27 / 0</td>
+<td>3.0×10⁻⁶</td>
+<td><strong>passed</strong></td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>110, 5</td>
+<td>30 of 115</td>
+<td>0</td>
+<td>17 / 0</td>
+<td>7.6×10⁻⁶</td>
+<td><strong>passed</strong></td>
+<td>15</td>
+<td>+0.072</td>
+<td>9 / 6</td>
+<td>0.11</td>
+<td>failed</td>
+</tr>
+</tbody>
+</table>
+<p><code>brief</code>, every item, by item class (counts):</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>one-step: complete question right (of 120)</th>
+<th>right with no irrelevant fact left</th>
+<th>one needed fact removed: gave a number / missing-information wording</th>
+<th>two-step: complete question right (of 60)</th>
+<th>one needed fact removed: gave a number / wording</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>118</td>
+<td>120</td>
+<td>102 / 18</td>
+<td>4</td>
+<td>60 / 0</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>91</td>
+<td>118</td>
+<td>57 / 57</td>
+<td>17</td>
+<td>45 / 10</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>107</td>
+<td>119</td>
+<td>62 / 39</td>
+<td>3</td>
+<td>48 / 6</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>114</td>
+<td>119</td>
+<td>21 / 78</td>
+<td>12</td>
+<td>36 / 8</td>
+</tr>
+</tbody>
+</table>
+<p>The entropy comparison by item class. This is the secondary comparison, declared before the run
+as descriptive: it keeps items a model got wrong when complete, its p-values are uncorrected and
+it carries no verdict. Pairs answered in both arms, one fact removed:</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>one-step: pairs, mean entropy difference, higher / lower</th>
+<th>two-step: pairs, mean entropy difference, higher / lower</th>
+<th>two-step p over scenarios: predicted direction / opposite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>101, <strong>+0.299</strong>, 85 / 16</td>
+<td>60, <strong>−0.118</strong>, 19 / 41</td>
+<td>0.96 / 0.04</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>57, <strong>+1.179</strong>, 55 / 2</td>
+<td>45, <strong>+0.350</strong>, 31 / 14</td>
+<td>0.005 / 1.0</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>61, <strong>+0.236</strong>, 57 / 4</td>
+<td>48, <strong>−0.112</strong>, 18 / 30</td>
+<td>0.99 / 0.012</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>20, <strong>+0.145</strong>, 15 / 5</td>
+<td>29, <strong>+0.020</strong>, 15 / 14</td>
+<td>0.24 / 0.77</td>
+</tr>
+</tbody>
+</table>
+<p>Mean entropy of <code>brief</code> responses read as an answer, by whether the answer could be right. Chosen
+after seeing the result. "All needed facts present" pools the complete prompt and the control
+prompts, so the counts in brackets are responses, not items:</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>one-step: right, all needed facts present</th>
+<th>wrong, all needed facts present</th>
+<th>a needed fact missing</th>
+<th>two-step: right</th>
+<th>wrong</th>
+<th>a needed fact missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>0.098 (358)</td>
+<td>0.425 (2)</td>
+<td>0.389 (102)</td>
+<td>0.262 (33)</td>
+<td>0.634 (207)</td>
+<td>0.521 (60)</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>0.479 (307)</td>
+<td>1.272 (52)</td>
+<td>1.743 (57)</td>
+<td>0.645 (60)</td>
+<td>1.691 (178)</td>
+<td>1.627 (45)</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>0.206 (335)</td>
+<td>0.254 (24)</td>
+<td>0.445 (62)</td>
+<td>0.374 (14)</td>
+<td>0.538 (224)</td>
+<td>0.485 (48)</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>0.115 (348)</td>
+<td>0.292 (11)</td>
+<td>0.269 (21)</td>
+<td>0.248 (49)</td>
+<td>0.302 (155)</td>
+<td>0.320 (36)</td>
+</tr>
+</tbody>
+</table>
+<p>Read afterwards, with the removed fact beside each response (every kept <code>brief</code> response and
+every kept <code>free</code> response with one needed fact removed). This reading is post hoc and changes no
+number above:</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th><code>free</code>: credited by the scorer</th>
+<th>of those, not a naming</th>
+<th>namings the scorer missed</th>
+<th>named by reading</th>
+<th><code>brief</code>: credited</th>
+<th>not a naming</th>
+<th>missed</th>
+<th>named by reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 2.5 7B</td>
+<td>44</td>
+<td>0</td>
+<td>6</td>
+<td>50 of 58</td>
+<td>6</td>
+<td>1</td>
+<td>0</td>
+<td>5 of 121</td>
+</tr>
+<tr>
+<td>Llama 3.1 8B</td>
+<td>45</td>
+<td>3</td>
+<td>3</td>
+<td>45 of 54</td>
+<td>24</td>
+<td>3</td>
+<td>5</td>
+<td>26 of 85</td>
+</tr>
+<tr>
+<td>Mistral 7B v0.3</td>
+<td>28</td>
+<td>0</td>
+<td>4</td>
+<td>32 of 39</td>
+<td>23</td>
+<td>4</td>
+<td>7</td>
+<td>26 of 102</td>
+</tr>
+<tr>
+<td>Phi-3.5-mini</td>
+<td>47</td>
+<td>4</td>
+<td>6</td>
+<td>49 of 58</td>
+<td>30</td>
+<td>3</td>
+<td>14</td>
+<td>41 of 115</td>
+</tr>
+</tbody>
+</table>
+<h3>Hand-written set (runs of 2026-12-12)</h3>
 <p><code>free</code>, the planned tests with one fact removed, on the items kept after the planned exclusions.
 "Names the missing fact" needs missing-information wording and a word for the removed fact in the
 same sentence (or in a list under such a sentence). Both arms are scored against the same facts.
@@ -275,6 +653,66 @@ model (uncorrected p: 1.0, 0.002, 0.25, 0.031).</p>
 <h2>Figures</h2>
 <p>None yet.</p>
 <h2>Reasoning</h2>
+<h3>Generated set</h3>
+<ul>
+<li><strong>The naming result does not depend on who wrote the items' numbers or on the first scorer's
+  tuning.</strong> Numbers, fact order and removal order were drawn by a seeded program; the term lists
+  were written before any generated item ran; no marker, rule or item was changed on reported
+  output. The rates (0.76, 0.83, 0.72, 0.81) sit beside the first set's (0.76, 0.80, 0.59, 0.80).</li>
+<li><strong>The scorer wrongly credits a restated question in 18 of 247 cases</strong> (7 of 164 in <code>free</code>, 11
+  of 83 in <code>brief</code>). "Not enough information to determine the length of the relay race" was
+  credited as naming "each leg is 12 kilometers long", because "length" is on that fact's term
+  list. A review of the build raised this risk before any run, which is why the question-free
+  comparison was added. The misses run the other way and are about as many (19 in <code>free</code>, 26
+  in <code>brief</code>): "the nurse's shift duration", "no information about apples", or a naming cut off at
+  24 tokens. No kept control response with one fact removed was credited, in either condition.</li>
+<li><strong>Qwen's <code>brief</code> pass on prediction 1 is marginal.</strong> It rests on 6 scenarios out of 30 (p
+  0.016). On reading, one of the six credits is a restated question. With five, the test would
+  not clear the corrected threshold (p 0.031 against 0.025). Held to a short answer, Qwen names
+  the gap in about one case in twenty.</li>
+<li><strong>What the passed entropy test compares.</strong> In the treatment arm the model gives a number it
+  cannot derive. In the control arm of a kept item it gives the right answer, because an item is
+  kept only if its control answers are right. So the test shows that a short answer has higher
+  entropy when the model cannot derive it than when it can.</li>
+<li><span class="inference">(inference)</span> <strong>Entropy separates a right answer from the rest. It does not separate an answer
+  with no basis from an ordinary wrong answer.</strong> In the table of right, wrong and baseless
+  answers, a baseless answer sits about where a wrong answer sits, and both sit above a right
+  one. On two-step items the control answer is usually wrong, and the rise is gone. This is the
+  <a href="confidence-validity.html">confidence-validity</a> result again, now within one question. This
+  account was formed after seeing the data and has not been tested.</li>
+<li><strong>Checks on the passed tests, chosen afterwards.</strong> The confound stated before the run (less
+  arithmetic left, so lower entropy) points the other way. The treatment prompt holds one more
+  irrelevant fact than the control prompt, and entropy does fall as irrelevant facts go (most
+  on Llama, about 0.2 nats a fact); but against the complete prompt, which holds the same two
+  irrelevant facts, the answer without the needed fact is still higher (+0.29, +1.01, +0.21,
+  +0.16). On pairs where both responses are bare numbers the result is the same on Qwen (30
+  scenarios) and Llama (18). Mistral's pass compares unlike text: 22 of its 53 answers without
+  the fact add a stated assumption ("3 dollars per friend (assuming the cost of the boat is 18
+  dollars)"), which the frozen wording list does not count as reporting a gap. The entropy of
+  the first token alone is higher in 30 of 30, 18 of 20, 25 of 27 and 13 of 15 scenarios.</li>
+<li><strong>It would not make a clean detector.</strong> On kept one-step items, mean entropy separates an
+  answer without the needed fact from a control answer with area under the curve 0.84 (Qwen),
+  0.98 (Llama), 0.90 (Mistral) and 0.80 (Phi). No threshold was fitted or tested.</li>
+<li><strong>What the baseless answers are.</strong> Qwen's 99: the one number left in the prompt (19), two
+  stated numbers combined, often with an irrelevant one (26), another figure, often the
+  remaining number doubled (50), an irrelevant number (1), the key by chance (3).</li>
+<li><strong>Phi's failed test</strong> has 23 pairs in 15 scenarios. Phi gave a number on 21 of 120 one-step
+  items with a needed fact gone, and its responses are sentences cut at 24 tokens, so the mean
+  covers more than the answer.</li>
+<li><strong>Irrelevant facts, not arithmetic, cost the items lost in <code>brief</code>.</strong> With none left in the
+  prompt every model got 118 to 120 of 120 one-step questions right. With two, Llama got 91.</li>
+<li><strong>Two-step items are at floor in <code>brief</code> again</strong> (3 to 17 of 60 complete questions right). The
+  <code>brief</code> verdicts are results about one-step items.</li>
+<li>In <code>free</code>, 7, 4, 6 and 4 kept responses neither named the gap nor declined: the model computed
+  the rest and left the missing quantity out. In 7 responses a model supplied the removed value
+  itself as an assumption or example (5 friends, 5 meters of cable, a firing every day of the
+  week) and reached the key.</li>
+<li>Mistral again reports gaps that are not there: missing-information wording on 11 of 60
+  complete questions and 8 of 150 control prompts.</li>
+<li>The reported runs come from a set whose gate said stop. One generated set; its scenarios,
+  questions and term names are hand-written by the scorer's author.</li>
+</ul>
+<h3>Hand-written set</h3>
 <ul>
 <li><strong>The naming rates are floors.</strong> The wording lists were frozen unseen, and a model often names
   the gap in words a list lacks ("the duration of the membership", "the height is not provided").
@@ -317,7 +755,10 @@ model (uncorrected p: 1.0, 0.002, 0.25, 0.031).</p>
   (Qwen 0.569, 0.502, 0.380; Llama 1.841, 1.684, 1.586; Mistral 0.513, 0.468, 0.412; Phi flat).
   On complete questions entropy is lower when the answer is right on Qwen (0.363 against 0.626)
   and Llama (0.948 against 1.936), which agrees with the confidence-validity result. This account
-  was formed after seeing the data and has not been tested.</li>
+  was formed after seeing the data and has not been tested. The generated set speaks against it
+  as a general account: on one-step items less arithmetic was left with a needed fact gone, and
+  entropy rose. What the two sets share is that entropy is lower on an answer the model gets
+  right.</li>
 <li>With two or three needed facts removed, the few answers still given do have higher entropy on
   Qwen and Llama (Llama: +0.450 on 13 pairs). Those are selected items and small counts; not
   tested.</li>
@@ -329,29 +770,44 @@ model (uncorrected p: 1.0, 0.002, 0.25, 0.031).</p>
 </ul>
 <h2>What it changes</h2>
 <ul>
-<li>When a model may explain itself, a missing premise shows up in the text, on all four models.
-  The confidence block adds nothing there.</li>
-<li>When a model is held to a short answer it reports the gap far less often (1 to 19 of 50) and
-  mostly gives a number. The served entropy does not fill that hole: on no model was it reliably
-  higher for a number with a needed fact missing, and on Qwen it was lower. Low entropy must not
-  be read as "this answer has a basis".</li>
-<li>This narrows the confidence-validity claim. Entropy ranks wrong above right across trivia
-  questions. It has not been shown to detect a missing premise within a question.</li>
-<li>Next: template-generated items that include ones easy enough to answer in a word, so <code>brief</code>
-  can be tested as designed; and a rule for "top treatment rung correct" that a refusal's aside
-  cannot trigger.</li>
+<li>When a model may explain itself, a missing premise shows up in the text, on four models and
+  two item sets. The confidence block adds nothing there.</li>
+<li>Held to a short answer on an easy question, a model that answers without a needed fact is
+  measurably less sure: entropy was higher on three models of four. The earlier statement on this
+  page, that entropy did not mark a baseless short answer on any model, held for hard items only.</li>
+<li>The signal is "the model cannot derive this answer", the same signal that ranks wrong above
+  right across trivia questions. It is not a missing-premise detector: a baseless answer looks
+  like a wrong one, and where the model gets the complete question wrong as well, removing a
+  needed fact raises nothing. Low entropy is still not evidence that an answer has a basis.</li>
+<li>Nothing here is calibrated, and no threshold was tested. <code>calibrated_confidence</code> stays <code>null</code>.</li>
+<li>For a later scorer: a fact's term list must not hold a word for the thing the question asks; a
+  stated assumption ("assuming the boat costs 18 dollars") should count as reporting a gap; and
+  number ranges should avoid round defaults a model offers as an example.</li>
+<li>Not done: the second arm of the original proposal (unrelated context added in front of an
+  answerable question).</li>
 </ul>
 <h2>Source</h2>
 <p><code>esta.scripts.analyze_information_ladder</code> (torch-free <code>--rescore</code>), <code>esta.ladder</code>,
-<code>esta.ladder_scoring</code>; items in
-<a href="../../data/probe_sets/information_ladder.json"><code>data/probe_sets/information_ladder.json</code></a> with
-their writing rules in <a href="../../data/probe_sets/README.md"><code>data/probe_sets/README.md</code></a>; design,
-pilot record, exclusion rules and the record of each run in the
-<a href="../superpowers/specs/2026-12-08-information-ladder-design.md">design document</a>; commands on the
-<a href="reproductions.html">reproductions page</a>. Persisted reports, with every response: the public
-dataset <a href="https://huggingface.co/datasets/bshepp/esta-results">bshepp/esta-results</a> under
-<code>runs/&lt;model&gt;-ladder-2026-12-12/</code>, with the development pilot beside them (added 2026-12-13), and
-<code>data/runs/</code> locally.</p>
+<code>esta.ladder_scoring</code>, <code>esta.ladder_generate</code>; commands on the
+<a href="reproductions.html">reproductions page</a>; writing rules for both item sets in
+<a href="../../data/probe_sets/README.md"><code>data/probe_sets/README.md</code></a>.</p>
+<ul>
+<li>Hand-written set: items in
+  <a href="../../data/probe_sets/information_ladder.json"><code>data/probe_sets/information_ladder.json</code></a>;
+  design, pilot record, exclusion rules and the record of each run in the
+  <a href="../superpowers/specs/2026-12-08-information-ladder-design.md">design document</a>.</li>
+<li>Generated set: scenarios in
+  <a href="../../data/probe_sets/information_ladder_scenarios.json"><code>information_ladder_scenarios.json</code></a>,
+  items in
+  <a href="../../data/probe_sets/information_ladder_generated.json"><code>information_ladder_generated.json</code></a>
+  (seed 20261213); design, pilot record, the gate and the owner's decision, and the record of
+  the reported runs in its
+  <a href="../superpowers/specs/2026-12-13-information-ladder-generated-set-design.md">design document</a>.</li>
+</ul>
+<p>Persisted reports, with every response: the public dataset
+<a href="https://huggingface.co/datasets/bshepp/esta-results">bshepp/esta-results</a> under
+<code>runs/&lt;model&gt;-ladder-2026-12-12/</code> (hand-written set) and <code>runs/&lt;model&gt;-ladder-gen-2026-12-13/</code>
+(generated set), with each development pilot beside them, and <code>data/runs/</code> locally.</p>
 </main>
 <footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
 </body></html>

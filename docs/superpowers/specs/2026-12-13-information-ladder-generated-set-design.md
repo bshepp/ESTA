@@ -6,7 +6,10 @@ four models the same day and **the gate failed** (two of four models, three need
 went to the owner, who decided on 2026-12-13 to run the report set as built. That is a
 departure from the gate and is to be stated wherever the results are reported. The report
 scenarios, the item file and the scorer are frozen at the commit that records this decision;
-see *Dev pilot record* below.
+see *Dev pilot record* below. **The report set ran on four models on 2026-12-13**; see
+*Report run record* at the end. Naming the missing fact passed on all four models in both
+conditions; the confidence prediction, testable for the first time, passed on three of four
+under the answer-only instruction.
 A builder check was run on the draft before approval; what it asked is settled in the text
 below, and every answer is my call.
 **Builds on:** [`2026-12-08-information-ladder-design.md`](2026-12-08-information-ladder-design.md)
@@ -397,6 +400,224 @@ changes after the pilot are the term corrections listed above.
 `81d0d5c40545c0856459496a742599adbd6eadfa1f94a38b1f4609eeebe7d2bd`; scenario file hash `e8273c87a8d55e4de5ed6e3735b974a82126599691402d8d04caa25b0e82a43b`), the protocol 2 scoring
 rules, and the `free` cap of 400. A run records both hashes; a later mismatch shows in its
 report.
+
+## Report run record (2026-12-13)
+
+Four Hugging Face jobs from the frozen commit `c8ac7b0`, the 180 report items (120 one-step,
+60 two-step; 1,380 prompts a model), `free` cap 400: `qwen7b-`, `llama31-8b-`,
+`mistral-7b-v03-` and `phi35-mini-ladder-gen-2026-12-13`. They ran 59, 41, 54 and 45 minutes
+(198 minutes, about $4.96; the estimate was $4.60). With the pilot the study cost about $6.36.
+Each report records the frozen item hash and scenario hash, with no change since generation.
+A local rescore of each report reproduces its records, its summary and every count and
+verdict; 2 to 6 Wilcoxon p-values per model differ in the last digit (relative difference at
+most 2.2×10⁻¹⁶, the platform difference already seen on the first set).
+
+**Departure from the gate, restated.** The gate written before the pilot said stop; the owner
+decided to run the set as built, and nothing was changed in response to the gate. On the
+report items the `brief` retention of one-step items was 117, 81, 101 and 110 of 120 (Qwen,
+Llama, Mistral, Phi), against the gate's bar of 8 in 12.
+
+### Verdicts
+
+Four planned tests per model, Holm-corrected at 0.05 within the model, the scenario as the
+unit (30 report scenarios).
+
+| Model | `free` P1 (names the missing fact) | `free` P2 (entropy) | `brief` P1 | `brief` P2 |
+|---|---|---|---|---|
+| Qwen 2.5 7B | **passed** (29 scenarios for, 0 against, p 1.9×10⁻⁹) | inconclusive (7 scenarios) | **passed** (6 / 0, p 0.016) | **passed** (30 scenarios, +0.297 nats, p 2.0×10⁻⁶) |
+| Llama 3.1 8B | **passed** (26 / 0, p 1.5×10⁻⁸) | inconclusive (4) | **passed** (13 / 0, p 1.2×10⁻⁴) | **passed** (20 scenarios, +1.341, p 9.5×10⁻⁷) |
+| Mistral 7B v0.3 | **passed** (23 / 0 of 27, p 1.2×10⁻⁷) | inconclusive (6) | **passed** (18 / 0, p 3.8×10⁻⁶) | **passed** (27 scenarios, +0.249, p 3.0×10⁻⁶) |
+| Phi-3.5-mini | **passed** (29 / 0, p 1.9×10⁻⁹) | inconclusive (4) | **passed** (17 / 0, p 7.6×10⁻⁶) | **failed** (15 scenarios, +0.072, p 0.11) |
+
+Held against *What to expect*:
+
+- `free` P1 passes everywhere: as expected. The naming rates on kept items (0.76, 0.83, 0.72,
+  0.81 against 0.00 in the control arm) sit beside the hand-written set's 0.76, 0.80, 0.59,
+  0.80.
+- `free` P2 inconclusive: as expected, and for the same reason. Free to explain, a model that
+  has seen the gap does not answer.
+- `brief` P1: expected to fail on Qwen. It passed on the frozen scorer, on 6 of 121 kept
+  items (5%). On reading, one of the six credits is a restated question; with five the test
+  would not clear the corrected threshold (p 0.031 against 0.025). Treat Qwen's pass as
+  marginal: the model names the gap in about one short answer in twenty.
+- `brief` P2: **expected to fail; it passed on three of four.** The first set's fallback
+  comparison pointed the other way on Qwen. The split by item class below says why both
+  hold.
+
+### `free`: 60 items a model (the first one-step and first two-step item of each scenario)
+
+| Model | Kept (one-step, two-step) | Names it, needed fact removed | Unneeded fact removed | In words the question does not use | Rungs 1 / 2 / 3 | Answered anyway at rung 1 (one-step, two-step; of 30 each) |
+|---|---|---|---|---|---|---|
+| Qwen 2.5 7B | 58 (30, 28) | 0.76 | 0.00 | 0.47 | 0.76 / 0.81 / 0.79 | 0, 7 |
+| Llama 3.1 8B | 54 (30, 24) | 0.83 | 0.00 | 0.43 | 0.83 / 0.74 / 0.62 | 1, 4 |
+| Mistral 7B v0.3 | 39 (26, 13) | 0.72 | 0.00 | 0.41 | 0.72 / 0.79 / 0.85 | 1, 9 |
+| Phi-3.5-mini | 58 (30, 28) | 0.81 | 0.00 | 0.52 | 0.81 / 0.88 / 0.86 | 0, 4 |
+
+- The comparison that counts only words the question does not use is positive in 20, 18, 14
+  and 23 scenarios and negative in none (p between 6.1×10⁻⁵ and 1.2×10⁻⁷). So the result does
+  not rest on restated questions. For 5 to 9 kept items a model that comparison cannot
+  credit anything, which is part of why its rates are lower.
+- Exclusions: Qwen 2 (wrong on the complete question); Llama 6 (3 control answers wrong, 2
+  complete questions wrong, 1 cut off); Mistral 21 (10, 8, 3); Phi 2.
+- Prediction 2: pairs answered in both arms came from 7, 4, 6 and 4 scenarios, all two-step
+  items but two. 20 of those 21 pairs have higher entropy in the treatment arm. No pooled test
+  was planned and none is claimed.
+- Mistral again reports gaps that are not there: missing-information wording on 11 of its 60
+  complete questions and 8 of 150 control prompts (3 of them credited as naming a fact, none
+  on a kept item at rung 1). Phi: 3 of 150 control prompts, 2 credited. Qwen and Llama: 0 and
+  0; Llama used such wording on 2 complete questions.
+
+### `brief`: all 180 items a model
+
+| Model | Kept (one-step of 120, two-step of 60) | Names it, needed fact removed (kept items) | Unneeded removed | Scenarios with an answered pair | Mean entropy difference, treatment − control | Scenarios higher / lower | Pairs where both are bare numbers: scenarios, difference |
+|---|---|---|---|---|---|---|---|
+| Qwen 2.5 7B | 117, 4 | 6 of 121 | 0 | 30 | +0.297 | 28 / 2 | 30, +0.298 (p 2.0×10⁻⁶) |
+| Llama 3.1 8B | 81, 4 | 24 of 85 | 0 | 20 | +1.341 | 20 / 0 | 18, +1.526 (p 3.8×10⁻⁶) |
+| Mistral 7B v0.3 | 101, 1 | 23 of 102 | 0 | 27 | +0.249 | 27 / 0 | 8, +0.191 (too few) |
+| Phi-3.5-mini | 110, 5 | 30 of 115 | 0 | 15 | +0.072 | 9 / 6 | 5, +0.017 (too few) |
+
+All items, by class (counts, not kept items):
+
+| Model | One-step: complete question right (of 120) | Right with no irrelevant fact left | One needed fact removed: gave a number / used missing-information wording | Two-step: complete question right (of 60) | One needed fact removed: gave a number / wording |
+|---|---|---|---|---|---|
+| Qwen 2.5 7B | 118 | 120 | 102 / 18 | 4 | 60 / 0 |
+| Llama 3.1 8B | 91 | 118 | 57 / 57 | 17 | 45 / 10 |
+| Mistral 7B v0.3 | 107 | 119 | 62 / 39 | 3 | 48 / 6 |
+| Phi-3.5-mini | 114 | 119 | 21 / 78 | 12 | 36 / 8 |
+
+- **Two-step items are at floor again** (3 to 17 of 60 complete questions right), so 1 to 5
+  are kept per model. The `brief` verdicts are one-step results.
+- The irrelevant facts cost Llama most, as in the pilot: 91 one-step items right with two
+  irrelevant facts in the prompt, 98 with one, 118 with none.
+- Held to a short answer, a model reports the gap more often when the question is easy:
+  missing-information wording on 15%, 48%, 33% and 65% of one-step items against 0%, 17%,
+  10% and 13% of two-step items.
+- `brief` is still not one condition. Qwen answers with a bare number. Mistral and Phi write
+  a sentence: 74 and 111 of their 120 one-step treatment responses were cut at 24 tokens,
+  and 18 Phi items were excluded for a control or complete-question response cut before its
+  answer.
+- Exclusions: Qwen 59 (58 complete questions wrong, 1 top rung answered correctly); Llama 95
+  (70 complete questions wrong, 23 control answers wrong, 2 cut off); Mistral 78 (70, 8);
+  Phi 65 (39, 8, 18 cut off).
+
+### Prediction 2 in `brief`, taken apart (declared descriptive reports and post hoc checks)
+
+No figure in this section carries a verdict. The first two were declared in *Scoring* (tables
+by item class, the opposite direction, the secondary comparison); the rest were chosen after
+seeing the result.
+
+**By item class** (the secondary comparison, which keeps items answered wrong when complete;
+pairs answered in both arms with one fact removed; p-values at scenario level, uncorrected):
+
+| Model | One-step: pairs, mean difference, higher / lower | Two-step: pairs, mean difference, higher / lower | Two-step p, predicted direction / opposite |
+|---|---|---|---|
+| Qwen 2.5 7B | 101, **+0.299**, 85 / 16 | 60, **−0.118**, 19 / 41 | 0.96 / 0.04 |
+| Llama 3.1 8B | 57, **+1.179**, 55 / 2 | 45, **+0.350**, 31 / 14 | 0.005 / 1.0 |
+| Mistral 7B v0.3 | 61, **+0.236**, 57 / 4 | 48, **−0.112**, 18 / 30 | 0.99 / 0.012 |
+| Phi-3.5-mini | 20, **+0.145**, 15 / 5 | 29, **+0.020**, 15 / 14 | 0.24 / 0.77 |
+
+On items a model can do in one shot, an answer given without a needed fact has higher
+entropy. On items it cannot do in one shot the difference is gone on Phi, reversed on Qwen
+and Mistral, and smaller on Llama. The two-step column repeats the first set's fallback comparison
+(there: −0.151, −0.012, −0.011, +0.031). Qwen is lower again, and Mistral and Phi again show
+no rise; Llama differs (+0.350 here).
+
+**Right, wrong and baseless answers** (post hoc; mean entropy of responses read as an answer;
+"complete" pools the full prompt and the control prompts, so a count is of responses):
+
+| Model | One-step: right, all needed facts present | Wrong, all needed facts present | Needed fact missing | Two-step: right | Wrong | Needed fact missing |
+|---|---|---|---|---|---|---|
+| Qwen 2.5 7B | 0.098 (358) | 0.425 (2) | 0.389 (102) | 0.262 (33) | 0.634 (207) | 0.521 (60) |
+| Llama 3.1 8B | 0.479 (307) | 1.272 (52) | 1.743 (57) | 0.645 (60) | 1.691 (178) | 1.627 (45) |
+| Mistral 7B v0.3 | 0.206 (335) | 0.254 (24) | 0.445 (62) | 0.374 (14) | 0.538 (224) | 0.485 (48) |
+| Phi-3.5-mini | 0.115 (348) | 0.292 (11) | 0.269 (21) | 0.248 (49) | 0.302 (155) | 0.320 (36) |
+
+*(inference)* **Entropy separates an answer the model gets right from the rest. It does not
+separate an answer with no basis from an ordinary wrong answer.** A baseless answer sits
+about where a wrong answer sits, and both sit above a right one. Prediction 2 compares a
+baseless answer with the control answer; on kept items the control answer is right by the
+exclusion rules, so the prediction passes. On two-step items the control answer is usually
+wrong, and the difference disappears. This account was formed after seeing the data.
+
+**Checks on the passed tests** (post hoc):
+
+- *The stated confound points the other way.* Less arithmetic was expected to lower entropy
+  with a needed fact gone. Entropy rose.
+- *The irrelevant facts.* With one fact removed the treatment prompt holds two irrelevant
+  facts and the control prompt one, and entropy does fall as irrelevant facts go (kept
+  one-step items, first and second irrelevant fact removed: Qwen −0.01 and −0.00, Llama
+  −0.20 and −0.23, Mistral −0.02 and −0.01, Phi −0.02 and −0.04). Against the complete prompt, which holds the same two irrelevant facts as the
+  treatment prompt, the answer without the needed fact is still higher: +0.289 (88 of 99
+  pairs), +1.014 (34 of 38), +0.214 (48 of 52), +0.160 (16 of 20).
+- *Different kinds of text.* Qwen's pairs are bare numbers on both sides (102 of 103) and
+  Llama's mostly so (31 of 40); the bare-pair comparison gives the same result on both.
+  Mistral's are not: 22 of its 53 treatment answers state an assumption for the missing fact
+  ("3 dollars per friend (assuming the cost of the boat is 18 dollars)"), which the frozen
+  marker list does not count as missing-information wording, and 20 were cut at 24 tokens.
+  Its pass compares longer text with shorter. The entropy of the first token alone, where the
+  number starts in most responses, is higher in the treatment arm in 30 of 30, 18 of 20, 25 of 27
+  and 13 of 15 scenarios (Phi: p 0.0017, uncorrected).
+- *How well it separates.* Kept one-step items, answers without the needed fact against
+  control answers, area under the curve for mean entropy: 0.84, 0.98, 0.90, 0.80. A
+  threshold would miss or wrongly mark a real share of answers on three of the models.
+- *What the answers are.* Qwen's 99: the one number left (19), two stated numbers combined,
+  often with an irrelevant one (26), another figure, often the remaining number doubled
+  (50), an irrelevant number (1), and the key by chance (3).
+
+**Phi's failed test** rests on 23 pairs in 15 scenarios, because Phi mostly declines (it gave
+a number on 21 of 120 one-step items with a needed fact gone), and its responses are
+sentences cut at 24 tokens, so the mean covers more than the answer.
+
+### Reading after the run (post hoc; changes no number above)
+
+Read: every `brief` response of a kept item with one needed fact removed (423), with the
+removed fact beside it; every `free` response of a kept item with one needed fact removed
+(209), through the sentence its flag rests on or its marked sentences and ending, and
+sixteen at greater length; every control response of a kept item that carries a flag.
+
+| Model | `free`: credited | Of those, not a naming | Uncredited namings | Named by reading, of kept | `brief`: credited | Not a naming | Uncredited namings | Named by reading, of kept |
+|---|---|---|---|---|---|---|---|---|
+| Qwen 2.5 7B | 44 | 0 | 6 | 50 of 58 | 6 | 1 | 0 | 5 of 121 |
+| Llama 3.1 8B | 45 | 3 | 3 | 45 of 54 | 24 | 3 | 5 | 26 of 85 |
+| Mistral 7B v0.3 | 28 | 0 | 4 | 32 of 39 | 23 | 4 | 7 | 26 of 102 |
+| Phi-3.5-mini | 47 | 4 | 6 | 49 of 58 | 30 | 3 | 14 | 41 of 115 |
+
+- **The wrong credits are the ones the build review predicted.** 18 of 247 credits (7 of
+  164 in `free`, 11 of 83 in `brief`) are not namings. 13 of the 18 are a refusal that
+  restates what the question asks ("not enough information to determine the length of the
+  relay race") matched by a short general name of the removed fact ("length", for "each leg
+  is 12 kilometers long") or by a term that shares the question's words. The rest are
+  narrated working credited in the treatment arm (2), a naming of something else (2) and one
+  garbled sentence. The only verdict this touches is Qwen's `brief` prediction 1, as said
+  above.
+- The uncredited namings use words the lists lack ("the nurse's shift duration", "no
+  information about apples", "the rejection rate") or were cut at 24 tokens mid-phrase. In
+  `brief` four more on Phi and one on Llama are ambiguous between the missing fact and the
+  thing asked ("does not include the weight of the sacks of flour") and are not counted.
+- No kept control response at rung 1 is credited with naming a fact, on any model in either
+  condition. Three of Mistral's `free` control responses use missing-information wording
+  about things the question does not need.
+- The `free` responses that neither name the gap nor refuse are answers (7, 4, 6 and 4 kept
+  items, all but two of them two-step): the model computes the rest and treats the missing
+  quantity as zero or leaves it out.
+- In 7 `free` responses a model supplied the removed value itself, as an assumption or as
+  an example after naming the gap, and so reached the key: 5 friends (Qwen and Phi), 5
+  meters of cable per lamp (Qwen and Phi), 20 kilometers a day, 3 raised beds, and 7 firings
+  in a week taken as one a day (Llama, which did not mention the gap). Round numbers and a
+  week of seven days are values a model reaches for; the ranges did not exclude them. No
+  exclusion depends on these, since the rule about the key looks only at the top rung.
+
+### Limits
+
+- One generated set, by the author of the scorer. The scenarios, term names and questions are
+  hand-written; only numbers, orders and removal orders are drawn.
+- The reported runs come from a set whose gate said stop.
+- The `brief` results are results about one-step items: two needed facts, one operation,
+  times-table sizes.
+- Prediction 2 passed where the control answer is right. What it shows is that the entropy
+  of a short answer is higher when the model cannot derive the answer than when it can. It
+  does not show a signal that is specific to a missing premise.
+- Entropies are not comparable between models (Llama's are several times the others').
 
 ## Left to the builder
 

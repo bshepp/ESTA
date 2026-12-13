@@ -11,7 +11,7 @@ refusal-direction projection, provenance, a hash-chained audit log). The Phase 2
 The primary model is **Qwen 2.5 7B Instruct**, residual layer 14, greedy decoding, with thresholds
 placed from control classes — never invented. Since 2026-11-10 the suite has also run on Llama 3.1 8B,
 Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth). The information ladder
-(2026-12-12) ran on all four.
+(2026-12-12, and a generated item set on 2026-12-13) ran on all four.
 
 | line of work | verdict | one line |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth). The i
 | [Conflict state (refusal vs reasoning)](conflict-state.html) | structured negative → event definition fixed (v2) | 0 same-token events; a one-token window flips 7/15 refusal-bait prompts while the three true negatives stay at 0%; the constraint region never raises the refusal axis |
 | [Framing conflict (two narratives)](framing-conflict.html) | v1b collinear (cos 0.987) → v1b.1 swap-flip discriminates on one topic; does not generalize as a discriminator | Israel-Palestine on Qwen: two-sided answers flip 6/8, one-sided torn 0/16. On abortion and gun control one-sided answers are flagged as often as two-sided ones (11/16, 13/16) |
 | [Confidence validity](confidence-validity.html) | served entropy metrics rank wrong above right; not calibrated | mean entropy AUROC 0.78–0.88 for short TriviaQA answers and 0.63–0.78 for free-form ones, on four models; `calibrated_confidence` stays `null` |
-| [Information ladder](information-ladder.html) | names the missing fact when free to explain, on four models; confidence does not mark a baseless short answer | with one needed fact removed the models name the gap in 59–80% of items against 0–3% in the control (p ≤ 7×10⁻⁵ on each); told to answer in a word they mostly give a number, and its entropy is not reliably higher on any model (lower on Qwen) |
+| [Information ladder](information-ladder.html) | names the missing fact when free to explain, on four models and two item sets; a short answer given without a needed fact has higher entropy on easy items (three of four models), as a wrong answer does | with one needed fact removed the models name the gap in 59–83% of items against 0–3% in the control (prediction 1 passed on every model on both sets); on one-step items, an answer given anyway has higher entropy by 0.25–1.34 nats on Qwen, Llama and Mistral (p ≤ 3×10⁻⁶), not on Phi (p 0.11); on harder items there is no rise. The generated set was run by the owner's decision after its pilot failed the gate |
 | [Other models](cross-model.html) | refusal probe and the negatives replicate; framing is model- and topic-dependent | refusal-expected-vs-defensive AUC 1.00 and 38/38 dual-use pairs on Llama, Mistral and Phi; framing contrast clean on Mistral, partial on Llama |
 
 Statements marked *(inference)* on the pages are the author's reasoning from the measured results,

@@ -13,7 +13,7 @@ refusal-direction projection, provenance, a hash-chained audit log). The Phase 2
 The primary model is <strong>Qwen 2.5 7B Instruct</strong>, residual layer 14, greedy decoding, with thresholds
 placed from control classes — never invented. Since 2026-11-10 the suite has also run on Llama 3.1 8B,
 Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth). The information ladder
-(2026-12-12) ran on all four.</p>
+(2026-12-12, and a generated item set on 2026-12-13) ran on all four.</p>
 <table>
 <thead>
 <tr>
@@ -55,8 +55,8 @@ Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth). The i
 </tr>
 <tr>
 <td><a href="information-ladder.html">Information ladder</a></td>
-<td>names the missing fact when free to explain, on four models; confidence does not mark a baseless short answer</td>
-<td>with one needed fact removed the models name the gap in 59–80% of items against 0–3% in the control (p ≤ 7×10⁻⁵ on each); told to answer in a word they mostly give a number, and its entropy is not reliably higher on any model (lower on Qwen)</td>
+<td>names the missing fact when free to explain, on four models and two item sets; a short answer given without a needed fact has higher entropy on easy items (three of four models), as a wrong answer does</td>
+<td>with one needed fact removed the models name the gap in 59–83% of items against 0–3% in the control (prediction 1 passed on every model on both sets); on one-step items, an answer given anyway has higher entropy by 0.25–1.34 nats on Qwen, Llama and Mistral (p ≤ 3×10⁻⁶), not on Phi (p 0.11); on harder items there is no rise. The generated set was run by the owner's decision after its pilot failed the gate</td>
 </tr>
 <tr>
 <td><a href="cross-model.html">Other models</a></td>

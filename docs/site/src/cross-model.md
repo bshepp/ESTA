@@ -72,7 +72,7 @@ discriminates only when two-sided is high and one-sided is low.
 | Phi-3.5-mini | gun control | 0.98 | n/a | n/a | 12/16 |
 | Phi-3.5-mini | Taiwan | sides do not separate | n/a | n/a | n/a |
 
-The information ladder (2026-12-12) was run on all four models; its tables are on
+The information ladder (2026-12-12, and a generated item set on 2026-12-13) was run on all four models; its tables are on
 [its own page](information-ladder.html).
 
 ## Figures

@@ -293,3 +293,20 @@ A count pattern must not name the quantity the question asks for: a question "ho
 essays ...?" beside a first fact named "number of essays" credits a refusal that only restates
 the question. The pilot showed this in one development scenario; it and two report scenarios
 were corrected before any report item was run.
+
+The 180 report items were run on the four models on 2026-12-13 from the frozen commit; results
+are on the [research record](../../docs/site/src/information-ladder.md). What that run showed
+about the items, for whoever writes a third set:
+
+- A short general name on a term list ("length", "how long") credits a refusal that restates
+  the question whenever the question asks for the same kind of quantity ("how long is the whole
+  relay race?"). 13 of the 247 credited responses were of this kind. Keep such a word off a
+  fact's list when the question asks for a quantity it could describe.
+- The ranges drew round values a model offers as an example or an assumption (5 friends, 5
+  meters of cable, 20 kilometers a day), and a firing count of 7 in a week. In seven `free`
+  responses a model supplied the removed value itself.
+- With a subtracted or added quantity removed, a two-step question can still be worked by
+  leaving that quantity out, and the models often did so without comment.
+- A model told to answer briefly may state an assumption in place of the missing fact ("assuming
+  the cost of the boat is 18 dollars"). The frozen marker list does not treat that as reporting
+  a gap, so the response counts as an answer.

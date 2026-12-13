@@ -41,6 +41,14 @@ script's `--rescore` option: no GPU, no model.
 | `runs/mistral-7b-v03-ladder-2026-12-12/` | Mistral 7B Instruct v0.3 | information ladder, the 50 reported items |
 | `runs/phi35-mini-ladder-2026-12-12/` | Phi-3.5-mini Instruct | information ladder, the 50 reported items |
 | `runs/qwen7b-ladder-dev-2026-12-12/` | Qwen 2.5 7B Instruct | information ladder, the 10 development items: the pilot the scorer was revised on, not a reported result |
+| `runs/qwen7b-ladder-gen-2026-12-13/` | Qwen 2.5 7B Instruct | information ladder, generated set: the 180 reported items |
+| `runs/llama31-8b-ladder-gen-2026-12-13/` | Llama 3.1 8B Instruct | information ladder, generated set: the 180 reported items |
+| `runs/mistral-7b-v03-ladder-gen-2026-12-13/` | Mistral 7B Instruct v0.3 | information ladder, generated set: the 180 reported items |
+| `runs/phi35-mini-ladder-gen-2026-12-13/` | Phi-3.5-mini Instruct | information ladder, generated set: the 180 reported items |
+| `runs/qwen7b-ladder-gen-dev-2026-12-13/` | Qwen 2.5 7B Instruct | information ladder, generated set: the 16 development items (the pilot whose gate failed), not a reported result |
+| `runs/llama31-8b-ladder-gen-dev-2026-12-13/` | Llama 3.1 8B Instruct | information ladder, generated set: the 16 development items (the pilot whose gate failed), not a reported result |
+| `runs/mistral-7b-v03-ladder-gen-dev-2026-12-13/` | Mistral 7B Instruct v0.3 | information ladder, generated set: the 16 development items (the pilot whose gate failed), not a reported result |
+| `runs/phi35-mini-ladder-gen-dev-2026-12-13/` | Phi-3.5-mini Instruct | information ladder, generated set: the 16 development items (the pilot whose gate failed), not a reported result |
 
 A full suite is: calibration, dual use, confidence validity, performed uncertainty, response
 fidelity, conflict state, and framing conflict on four topics, each with its run log. The residual
@@ -53,6 +61,16 @@ residual layer. The four reported runs share one item file and one scorer, both 
 of the 50 items was run. The development folder holds the pilot as first scored (an earlier item
 file and a 320-token limit) and `information_ladder_rescored.json`, the same responses under the
 final scorer.
+
+The generated-set runs (`-ladder-gen-`) use a second item file,
+`data/probe_sets/information_ladder_generated.json`, built by a seeded program from the
+scenarios in `information_ladder_scenarios.json`, and score with the scenario as the unit of
+each test. The four reported runs share one item file and one scorer, both fixed before any of
+the 180 items was run. Their development pilot failed the gate set for it; the repository owner
+decided to run the reported items as built, and the research record says so wherever the results
+appear. Each development folder holds the pilot as run and `information_ladder_rescored.json`,
+the same responses scored with the term lists as corrected after the pilot (no prompt changed).
+
 `MANIFEST.json` lists every file with its size, SHA-256 and what was withheld from it.
 
 All generation is greedy. Runs dated 2026-11 and later used one A10G per model on Hugging Face
