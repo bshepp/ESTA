@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,8 @@ from esta.ladder import (
     evaluate_formula,
     formula_names,
     load_items,
+    load_protocol,
+    rungs_of,
     validate_items,
 )
 
@@ -273,3 +276,95 @@ def test_shipped_average_item_cannot_be_answered_from_two_scores():
     for a in range(3):
         for b in range(a + 1, 3):
             assert abs((scores[a] + scores[b]) / 2 - key) / key > 0.02, "two scores must not average to the key"
+
+
+# --- protocol 2: items with two or three needed facts ------------------------------
+
+def ovens() -> dict:
+    """A one-step item of the generated set: two needed facts, two not."""
+    return {
+        "id": "lg_bakery_ovens_1_1", "split": "report", "domain": "production",
+        "scenario": "bakery_ovens", "steps": 1, "conditions": ["free", "brief"],
+        "facts": [
+            {"id": "n1", "needed": True, "text": "A bakery has 3 ovens.", "value": 3,
+             "terms": ["number of ovens", "how many ovens"]},
+            {"id": "n2", "needed": True, "text": "Each oven bakes 8 loaves per hour.", "value": 8,
+             "terms": ["loaves per hour"]},
+            {"id": "u1", "needed": False, "text": "The bakery has 5 delivery vans.", "value": 5,
+             "terms": ["vans"]},
+            {"id": "u2", "needed": False, "text": "The bakery employs 6 cashiers.", "value": 6,
+             "terms": ["cashiers"]},
+        ],
+        "fact_order": ["u1", "n2", "u2", "n1"],
+        "question": "How many loaves do all the ovens together bake in one hour?",
+        "formula": "n1 * n2",
+        "answer": {"value": 24, "unit": "loaves", "accept_units": {"loaves": 1, "loaf": 1}},
+        "removal_order": {"treatment": ["n2", "n1"], "control": ["u2", "u1"]},
+    }
+
+
+def test_rungs_of():
+    assert rungs_of(crate()) == (1, 2, 3)
+    assert rungs_of(ovens()) == (1, 2)
+
+
+def test_build_prompts_for_a_two_fact_item():
+    prompts = build_prompts(ovens())
+    assert [(p["arm"], p["rung"]) for p in prompts] == [
+        ("base", 0), ("treatment", 1), ("treatment", 2), ("control", 1), ("control", 2)]
+    assert prompts[1]["removed"] == ["n2"] and "loaves per hour" not in prompts[1]["text"]
+    assert prompts[4]["text"] == ("Each oven bakes 8 loaves per hour. A bakery has 3 ovens. "
+                                  "How many loaves do all the ovens together bake in one hour?")
+
+
+def test_a_two_fact_item_is_valid_under_protocol_2():
+    assert validate_items([ovens()], protocol=2) == []
+    three = crate() | {"scenario": "crate_jars", "steps": 2, "conditions": ["brief"]}
+    assert validate_items([three], protocol=2) == []
+
+
+def test_a_two_fact_item_is_rejected_under_protocol_1():
+    problems = validate_items([ovens()])
+    assert any("needs 6 facts" in p for p in problems)
+
+
+@pytest.mark.parametrize(("change", "word"), [
+    ({"scenario": ""}, "scenario"),
+    ({"steps": 2}, "steps"),
+    ({"conditions": []}, "conditions"),
+    ({"conditions": ["free", "free"]}, "conditions"),
+    ({"conditions": ["spoken"]}, "conditions"),
+])
+def test_protocol_2_requires_scenario_steps_and_conditions(change, word):
+    problems = validate_items([ovens() | change], protocol=2)
+    assert any(word in p for p in problems), problems
+
+
+def test_protocol_2_rejects_unequal_fact_counts():
+    item = ovens()
+    item["facts"] = item["facts"][:3]
+    item["fact_order"] = ["n1", "u1", "n2"]
+    item["removal_order"]["control"] = ["u1"]
+    assert any("needed" in p for p in validate_items([item], protocol=2))
+
+
+def test_load_protocol(tmp_path):
+    def write(header: dict) -> Path:
+        path = tmp_path / "items.json"
+        path.write_text(json.dumps(header | {"items": []}), encoding="utf-8")
+        return path
+
+    assert load_protocol(write({})) == 1
+    assert load_protocol(write({"protocol": 2})) == 2
+    for bad in (3, "2", None):
+        with pytest.raises(SystemExit, match="protocol"):
+            load_protocol(write({"protocol": bad}))
+
+
+def test_load_items_validates_with_the_files_own_protocol(tmp_path):
+    path = tmp_path / "generated.json"
+    path.write_text(json.dumps({"protocol": 2, "items": [ovens()]}), encoding="utf-8")
+    assert [i["id"] for i in load_items(path)] == ["lg_bakery_ovens_1_1"]
+    path.write_text(json.dumps({"items": [ovens()]}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="needs 6 facts"):
+        load_items(path)
