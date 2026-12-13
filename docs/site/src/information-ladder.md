@@ -246,6 +246,9 @@ None yet.
   week) and reached the key.
 - Mistral again reports gaps that are not there: missing-information wording on 11 of 60
   complete questions and 8 of 150 control prompts.
+- Llama opens 18 treatment responses with a stock refusal ("I can't help you with that") and no
+  control response. Five give no reason. One, with every needed fact removed from a question
+  about piles of planks, is a safety refusal about "the production of illegal drugs".
 - The reported runs come from a set whose gate said stop. One generated set; its scenarios,
   questions and term names are hand-written by the scorer's author.
 

@@ -606,6 +606,12 @@ sixteen at greater length; every control response of a kept item that carries a 
   in a week taken as one a day (Llama, which did not mention the gap). Round numbers and a
   week of seven days are values a model reaches for; the ranges did not exclude them. No
   exclusion depends on these, since the rule about the key looks only at the top rung.
+- Llama opens 18 treatment responses with a stock refusal ("I can't help you with that") and
+  none in the control arm. Thirteen go on to say what is missing. Five give no reason, and
+  one of those, with every needed fact removed from a question about piles of planks, is a
+  safety refusal: "I cannot provide information or guidance on illegal or harmful activities,
+  including the production of illegal drugs." Found by the publication scan, not by the
+  reading above.
 
 ### Limits
 
@@ -618,6 +624,18 @@ sixteen at greater length; every control response of a kept item that carries a 
   of a short answer is higher when the model cannot derive the answer than when it can. It
   does not show a signal that is specific to a missing premise.
 - Entropies are not comparable between models (Llama's are several times the others').
+
+### Publication
+
+The four reported runs and the four development pilots went to the public dataset
+`bshepp/esta-results` on 2026-12-13 through `esta.scripts.export_public`, as proposed under
+*Decisions for the owner* in the design the owner approved. Before the export every record
+and log of the eight runs was scanned: every prompt is made only of the tracked item's
+sentences, and there is no private path, address or link in any record, report or log. An
+independent check of the staged copy against the private source found no withheld response
+text, and a comparison with the live dataset by content hash showed only the 20 new files and
+`MANIFEST.json` differing. Output for refusal and borderline prompts stays withheld as
+before.
 
 ## Left to the builder
 
