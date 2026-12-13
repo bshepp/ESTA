@@ -59,9 +59,9 @@ def workspace(tmp_path: Path) -> dict:
 
 
 def test_token_budgets_and_conditions():
-    assert (ail.FREE_MAX_TOKENS, ail.BRIEF_MAX_TOKENS) == (320, 24)
+    assert (ail.FREE_MAX_TOKENS, ail.BRIEF_MAX_TOKENS) == (400, 24)
     assert ail.CONDITIONS == ("free", "brief")
-    assert ail.MAX_TOKENS == {"free": 320, "brief": 24}
+    assert ail.MAX_TOKENS == {"free": 400, "brief": 24}
 
 
 def test_prompt_text_adds_the_brief_instruction_only_for_brief():
@@ -92,7 +92,7 @@ def test_make_record_shape_and_truncation():
     assert "aliases" not in record
     short = ail.make_record(item, prompt, "free", response="6.2 kg", entropies=[0.1] * 24,
                             margins=[1.0] * 24, top_logprobs=[-0.1] * 24)
-    assert short["truncated"] is False          # the free cap is 320
+    assert short["truncated"] is False          # the free cap is 400
 
 
 def test_rescore_round_trip(workspace):
@@ -181,3 +181,20 @@ def test_console_summary_of_a_dev_pilot(workspace, capsys):
     out = capsys.readouterr().out
     assert "scope: dev items" in out and "pilot" in out
     assert "passed" not in out and "failed" not in out
+
+
+def test_console_summary_shows_the_secondary_comparison_only_when_correctness_excluded_items(workspace, capsys):
+    args = ["--items", str(workspace["items_path"]), "--output", str(workspace["out"])]
+    ail.main(ail.parse_args([*args, "--rescore", str(workspace["prior"])]))
+    assert "secondary" not in capsys.readouterr().out
+
+    # every control-side answer wrong: nothing is retained, and the fallback comparison is printed
+    floor = workspace["prior"].with_name("floor.json")
+    records = [dict(r, response="The full crate weighs 5 kg.") if r["arm"] != "treatment" else r
+               for r in workspace["records"]]
+    floor.write_text(json.dumps({"provenance": {"model": "synthetic"}, "records": records}), encoding="utf-8")
+    ail.main(ail.parse_args([*args, "--rescore", str(floor)]))
+    out = capsys.readouterr().out
+    assert "retained 0" in out and "'rung 0 wrong': 2" in out
+    assert out.count("secondary") == 2                  # one block per condition
+    assert "outside the test family" in out

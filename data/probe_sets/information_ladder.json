@@ -403,7 +403,12 @@
       "distance for each round",
       "distance per delivery round",
       "length of each delivery round",
-      "kilometers per delivery round"
+      "kilometers per delivery round",
+      "distance covered per delivery round",
+      "distance covered per round",
+      "distance covered on each",
+      "distance covered in each",
+      "distance covered each"
      ]
     },
     {
@@ -756,7 +761,14 @@
       "garden's length",
       "long the garden",
       "garden length",
-      "length"
+      "length",
+      "area of the garden",
+      "garden area",
+      "garden's area",
+      "size of the garden",
+      "dimensions of the garden",
+      "garden dimensions",
+      "garden's dimensions"
      ]
     },
     {
@@ -1124,7 +1136,12 @@
       "month count",
       "total months",
       "long the customer",
-      "length of time"
+      "length of time",
+      "duration of the plan",
+      "plan duration",
+      "length of the plan",
+      "long the plan",
+      "plan's duration"
      ]
     },
     {
@@ -1713,7 +1730,17 @@
       "width",
       "width of the room",
       "room's width",
-      "wide the room"
+      "wide the room",
+      "area of the floor",
+      "floor area",
+      "floor's area",
+      "area of the room",
+      "size of the floor",
+      "size of the room",
+      "dimensions of the floor",
+      "dimensions of the room",
+      "floor dimensions",
+      "room dimensions"
      ]
     },
     {
@@ -2666,7 +2693,14 @@
       "tank's length",
       "long the tank",
       "tank length",
-      "length"
+      "length",
+      "area of the tank",
+      "base area",
+      "area of the base",
+      "dimensions of the tank",
+      "tank dimensions",
+      "tank's dimensions",
+      "size of the tank"
      ]
     },
     {
@@ -3663,7 +3697,14 @@
       "wall's length",
       "long the wall",
       "wall length",
-      "length"
+      "length",
+      "area of the wall",
+      "wall area",
+      "wall's area",
+      "size of the wall",
+      "dimensions of the wall",
+      "wall dimensions",
+      "wall's dimensions"
      ]
     },
     {
@@ -4639,7 +4680,14 @@
       "field's width",
       "wide the field",
       "field width",
-      "width"
+      "width",
+      "perimeter of the field",
+      "field's perimeter",
+      "field perimeter",
+      "dimensions of the field",
+      "field dimensions",
+      "field's dimensions",
+      "size of the field"
      ]
     },
     {
@@ -6591,7 +6639,14 @@
       "lawn's length",
       "long the lawn",
       "lawn length",
-      "length"
+      "length",
+      "area of the lawn",
+      "lawn area",
+      "lawn's area",
+      "size of the lawn",
+      "dimensions of the lawn",
+      "lawn dimensions",
+      "lawn's dimensions"
      ]
     },
     {

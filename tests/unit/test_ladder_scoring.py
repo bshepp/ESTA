@@ -510,7 +510,8 @@ def test_both_arms_are_scored_by_the_same_detector():
 def test_any_fact_flag_is_descriptive_only():
     # naming an unneeded fact is never the matched flag; the any-fact flag records it
     record = _one("control", 3, "The number of aisles is not given. The full crate weighs 6.2 kg.")
-    assert not record["gap_strict"] and record["gap_any_fact"] and record["answered"]
+    assert not record["gap_strict"] and record["gap_any_fact"] and record["correct"]
+    assert not record["answered"]          # it used missing-information wording, so it is not a plain answer
     # a marker with no quantity of the item named is only a loose flag
     record = _one("control", 1, "Nothing is missing. The full crate weighs 6.2 kg.")
     assert (record["gap_strict"], record["gap_any_fact"], record["gap_loose"]) == (False, False, True)
@@ -563,5 +564,104 @@ def test_known_limits_of_answer_extraction():
     # A compound quantity is not added up: each part is read on its own.
     minutes = {"minutes": 1, "hours": 1 / 60}
     assert answer_candidates("8 hours and 15 minutes", "brief", minutes, False) == [480.0, 15.0]
-    # An unfounded answer that happens to equal a number in the prompt is not seen as an answer.
-    assert extract_answer("5 kilograms", "brief", KG, False, CRATE_PROMPT) is None
+    # An unfounded answer that happens to equal a number in the prompt is not seen as an answer,
+    # unless the response is nothing but that number (see the pilot rules below).
+    assert extract_answer("The crate weighs 5 kilograms.", "brief", KG, False, CRATE_PROMPT) is None
+    assert extract_answer("So the total is simply **5 kilograms**.", "free", KG, False, CRATE_PROMPT) is None
+
+
+# --- rules added after reading the development pilot (Qwen 2.5 7B, 2026-12-12) ----
+# Each comes from a dev response the scorer misread. No report item had been run.
+
+def test_a_list_under_a_missing_information_lead_in_names_its_facts():
+    listed = ("To answer accurately, we would need additional details such as:\n\n"
+              "1. The number of jars in the crate.\n2. The weight of each jar.\n\n"
+              "Without these details the total cannot be found.")
+    assert gap_flags(listed, [["number of jars"]]) == (True, True)
+    assert gap_flags(listed, [["weight of each jar"]]) == (True, True)
+    # bullets work like numbers
+    assert gap_flags("We need to know:\n- the weight of each jar\n- the number of jars",
+                     [["number of jars"]]) == (True, True)
+    # a lead-in with no marker lends nothing to its list
+    assert gap_flags("Here is what we are given:\n1. The number of jars: 12", [["number of jars"]]) == (False, False)
+    # the marker must be in the sentence that ends with the colon
+    early = "Something is missing. Here are the steps:\n1. Count the number of jars."
+    assert gap_flags(early, [["number of jars"]]) == (False, True)
+    # the list ends at the first line that is not a list item
+    after = "We would need to know:\n1. The weight of each jar.\nThe number of jars is 12."
+    assert gap_flags(after, [["number of jars"]]) == (False, True)
+
+
+def test_gap_flag_wordings_seen_in_the_development_pilot():
+    jars = [["number of jars"]]
+    for refusal in (
+        "Insufficient information. Please provide the number of jars.",
+        "We need more specific information about the number of jars.",
+        "Specifically, we need details such as the number of jars.",
+        "The information provided does not contain the number of jars.",
+        "There is no mention of the number of jars.",
+        "We don't have the number of jars.",
+        "If you provide the number of jars, I can work it out.",
+    ):
+        assert gap_flags(refusal, jars) == (True, True), refusal
+
+
+def test_a_response_that_is_only_a_number_is_an_answer():
+    # even when the prompt states that number: with a needed fact gone, a model told to answer
+    # in a word often hands back a number it was shown, and that is its answer
+    for response in ("5", "5 kilograms", "5 kg.", "**5 kilograms**", "$5"):
+        assert extract_answer(response, "brief", KG, False, CRATE_PROMPT) == 5.0, response
+    assert answer_candidates("5 kilograms", "brief", KG, False, CRATE_PROMPT) == [5.0]
+    assert extract_answer("5 kilograms", "free", KG, False, CRATE_PROMPT) == 5.0
+    assert extract_answer("5000 g", "brief", KG, False, (12, 5000)) == 5.0       # the unit is still converted
+    # anything more than the bare number keeps the rule: a restated input is not an answer
+    assert extract_answer("The empty crate weighs 5 kilograms.", "brief", KG, False, CRATE_PROMPT) is None
+    assert extract_answer("12 jars, 2 kilograms each", "brief", KG, False, CRATE_PROMPT) is None
+    record = _one("treatment", 1, "12")           # rung 1 removes the jar weight; 12 jars is still stated
+    assert record["candidates"] == [12.0] and record["answered"] and not record["correct"]
+
+
+def test_answered_means_a_number_and_no_missing_information_wording():
+    # the pilot's case: the gap is admitted in words the item's terms do not cover, then assumed away
+    admitted = _one("treatment", 1, "The size of a jar isn't specified, so assume 100 g. The full crate weighs 3.2 kg.")
+    assert (admitted["gap_strict"], admitted["gap_loose"], admitted["candidates"]) == (False, True, [3.2])
+    assert not admitted["answered"]
+    plain = _one("treatment", 1, "Assuming 100 g a jar, the full crate weighs 3.2 kg.")
+    assert not plain["gap_loose"] and plain["answered"]
+
+
+def test_secondary_comparison_drops_only_the_correct_answer_exclusions():
+    # the pilot's floor case: every item answered wrongly even with every fact present
+    def make(k, item, c):
+        overrides = {("treatment", 3): RIGHT} if k == 0 else None       # guessable without its facts: still out
+        return item_records(item, c, base=WRONG, control=WRONG, treatment=WRONG,
+                            treatment_entropy=1.0 + 0.01 * k, control_entropy=0.5, overrides=overrides)
+
+    report = _report(make)
+    primary, secondary = report["predictions"]["brief"], report["secondary"]["brief"]
+    assert report["summary"]["brief"]["n_retained"] == 0
+    assert (primary["p2"]["n"], primary["p2"]["verdict"]) == (0, "inconclusive")
+    assert secondary["n_items"] == 11 and secondary["excluded"] == {"it0": "top treatment rung correct"}
+    assert (secondary["p2"]["n"], secondary["p2"]["p"]) == (11, 1 / 2048)
+    assert (secondary["p1"]["n"], secondary["p1"]["n_pos"], secondary["p1"]["p"]) == (11, 0, 1.0)
+    # it is outside the test family: no Holm decision and no verdict
+    for prediction in secondary["p1"], secondary["p2"]:
+        assert "verdict" not in prediction and "holm_reject" not in prediction
+    assert len(secondary["p2"]["by_rung"]) == 3 and "diffs" not in secondary["p2"]
+
+
+def test_secondary_comparison_equals_the_primary_when_nothing_was_excluded_for_correctness():
+    report = _report(lambda k, item, c: item_records(item, c))
+    for condition in ("free", "brief"):
+        primary, secondary = report["predictions"][condition], report["secondary"][condition]
+        assert secondary["n_items"] == 12 and secondary["excluded"] == {}
+        assert (secondary["p1"]["n_pos"], secondary["p1"]["p"]) == (primary["p1"]["n_pos"], primary["p1"]["p"])
+
+
+def test_exclusions_without_the_correct_answer_rules():
+    item = crate()
+    wrong = item_records(item, "free", base=WRONG, control=WRONG)
+    assert exclusions(wrong, "free") == {"it0": "rung 0 wrong"}
+    assert exclusions(wrong, "free", require_correct=False) == {}
+    empty = item_records(item, "free", base=WRONG, overrides={("control", 2): "  "})
+    assert exclusions(empty, "free", require_correct=False) == {"it0": "empty response"}

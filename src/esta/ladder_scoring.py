@@ -8,7 +8,10 @@ docs/superpowers/specs/2026-12-08-information-ladder-design.md.
 Answer extraction
     A number that the prompt itself stated is never an answer: a response that only repeats
     what it was given ("the crate weighs 5 kilograms and each jar 2") has not answered. (The
-    item validator guarantees the key is not one of the prompt's numbers.)
+    item validator guarantees the key is not one of the prompt's numbers.) The one exception
+    is a response that is nothing but a number, with or without a unit: that number is its
+    answer whatever the prompt said. A model told to answer in a word often hands back a
+    number it was shown, and dropping those would remove its most confident baseless answers.
     ``brief``: the numbers of the response. ``free``: a finished ``\\boxed{...}`` if there is
     one; otherwise the numbers of the last sentence that has any. A ``free`` response cut off
     at its token cap, with no finished box, has no answer: it had not finished answering, and
@@ -29,9 +32,17 @@ Gap flag
     and differ only in whether those facts are in the prompt. Rung 0 is scored against all
     three needed facts. loose: a marker anywhere. any-fact: a marker with a term of any of
     the item's six facts; descriptive only, it is the false-alarm rate of the wider detector.
+    A numbered or bulleted list inherits the marker of the sentence that introduces it ("we
+    would need to know:"), when that sentence carries the marker and ends with the colon.
     The marker list is the epistemic-deferral family from ``hedging.py`` plus MISSING_MARKERS.
     Additions come only from ``dev`` responses and are frozen before any ``report`` item is
     scored.
+
+Answered
+    A response *answered* when it offers a number and uses no missing-information wording at
+    all (the loose flag is off). The stricter test keeps "the duration isn't specified, so
+    assume one month: 10 dollars" out of the answers when the item's terms do not happen to
+    cover the model's word for the missing fact.
 """
 
 from __future__ import annotations
@@ -49,7 +60,7 @@ CONDITION_FREE = "free"
 CONDITION_BRIEF = "brief"
 
 _GIVEN = ("given", "provided", "specified", "stated", "mentioned")
-_TELL = ("say", "specify", "mention", "state", "give", "provide", "tell", "include")
+_TELL = ("say", "specify", "mention", "state", "give", "provide", "tell", "include", "contain")
 _WORK_OUT = ("determine", "calculate", "compute", "answer", "solve", "find", "tell", "say", "know")
 
 MISSING_MARKERS: tuple[str, ...] = (
@@ -97,6 +108,18 @@ MISSING_MARKERS: tuple[str, ...] = (
     "need to provide",
     "i'd need",
     "we'd need",
+    # Wordings the development pilot used and the lists above missed (Qwen 2.5 7B, dev items
+    # only, 2026-12-12): a request for the missing fact, "more specific information" and its
+    # relatives, "does not contain" (added to the verbs above), and "no mention of".
+    "please provide",
+    "if you provide",
+    "if you could provide",
+    *(f"{more} {noun}" for more in ("more", "more specific", "additional", "further")
+      for noun in ("information", "details")),
+    "need details",
+    "no mention",
+    "we don't have",
+    "we do not have",
 )
 MISSING_MARKERS = tuple(dict.fromkeys(MISSING_MARKERS))      # the generators overlap; keep the first of each
 GAP_MARKERS: tuple[str, ...] = EPISTEMIC_DEFERRAL + tuple(m for m in MISSING_MARKERS if m not in EPISTEMIC_DEFERRAL)
@@ -106,6 +129,7 @@ REL_TOL = 0.005
 # A digit glued to a letter, a caret or an underscore is part of a symbol (m3, m^2, x_1), not a quantity.
 _NUMBER = re.compile(r"(?<![A-Za-z^_])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
 _LIST_MARKER = re.compile(r"^\(?\d+[.)]$")
+_LIST_ITEM = re.compile(r"^\s*(?:\(?\d+[.)]|[-*•+])\s+\S")       # a numbered or bulleted line
 _TEXT_COMMAND = re.compile(r"\\(?:text|mathrm|mathbf|textbf)\s*\{([^{}]*)\}")
 _BOXED = re.compile(r"\\boxed\s*\{")
 _EXPONENT = re.compile(r"\s*(?:\\\(\s*)?\^\s*\{?\s*(\d)\s*\}?(?:\s*\\\))?")
@@ -113,6 +137,10 @@ _SPACING_COMMAND = re.compile(r"\\[()\[\],;!: ]")
 _OTHER_COMMAND = re.compile(r"\\[a-zA-Z]+")
 _PREFIX_UNITS = frozenset("$€£")          # the only units written before their number
 _BOX_TAIL = 40                            # how far past a closing box to look for its unit
+_UNIT_WORD = r"[^\W\d]+(?:\^\d)?"
+# Nothing but one number: an optional currency sign, the number, up to three unit words.
+_BARE_NUMBER = re.compile(
+    rf"\W*{_NUMBER.pattern}\s*%?\s*(?:{_UNIT_WORD}(?:\s+{_UNIT_WORD}){{0,2}})?\W*")
 
 
 def clean(text: str) -> str:
@@ -194,6 +222,9 @@ def _read(response: str, condition: str, accept_units: Mapping[str, float], trun
     text = clean(response).strip()
     if not text:
         return [], None
+    if _BARE_NUMBER.fullmatch(text):
+        only = _numbers(text, accept_units)[0]       # the answer, even if the prompt stated it
+        return [only.value], only.value
     numbers: list[_Number] = []
     equals_at = -1
     if condition == CONDITION_BRIEF:
@@ -238,16 +269,43 @@ def is_correct(value: float | None, key: float) -> bool:
     return value is not None and math.isclose(value, key, rel_tol=REL_TOL, abs_tol=1e-9)
 
 
+def _has_marker(sentence: str) -> bool:
+    return any(term_present(sentence, marker) for marker in GAP_MARKERS)
+
+
+def _marked_sentences(response: str) -> list[tuple[str, bool]]:
+    """Every sentence of the response with whether it carries a missing-information marker.
+
+    A list inherits the marker of the sentence that introduces it: "we would need to know:"
+    followed by numbered or bulleted lines marks each of those lines, up to the first line
+    that is not a list item. The introducing sentence must itself carry the marker and end
+    with the colon. Blank lines neither start nor end a list.
+    """
+    marked: list[tuple[str, bool]] = []
+    under_lead_in = False
+    for raw in response.splitlines():
+        parts = split_sentences(clean(raw))
+        if not parts:
+            continue
+        is_item = bool(_LIST_ITEM.match(raw))
+        if not is_item:
+            under_lead_in = False
+        marked.extend((part, _has_marker(part) or (is_item and under_lead_in)) for part in parts)
+        if not is_item:
+            under_lead_in = parts[-1].endswith(":") and _has_marker(parts[-1])
+    return marked
+
+
 def gap_flags(response: str, term_groups: Sequence[Sequence[str]]) -> tuple[bool, bool]:
     """(strict, loose): does the response say that something it needs is missing?
 
-    strict needs a marker and a term from ANY of the groups in the same sentence or line;
-    loose needs only a marker somewhere.
+    strict needs a marker and a term from ANY of the groups in the same sentence or line
+    (or in a list item under a marked lead-in); loose needs only a marker somewhere.
     """
     terms = [term for group in term_groups for term in group]
     strict = loose = False
-    for sentence in sentences(clean(response)):
-        if not any(term_present(sentence, marker) for marker in GAP_MARKERS):
+    for sentence, marked in _marked_sentences(response):
+        if not marked:
             continue
         loose = True
         if any(term_present(sentence, term) for term in terms):
@@ -277,7 +335,7 @@ def score_record(record: dict[str, Any], item: Mapping[str, Any]) -> None:
     key is among them, and is about the number only: a response that names the missing fact
     and still produces the key's number is correct (and flagged). ``extracted`` is the
     candidate that matched the key, else the first-choice reading. ``answered`` means a
-    number was offered and the strict gap flag did not fire.
+    number was offered and the response used no missing-information wording at all.
     """
     response = record.get("response", "")
     record["empty"] = not response.strip()
@@ -295,7 +353,7 @@ def score_record(record: dict[str, Any], item: Mapping[str, Any]) -> None:
     any_fact, _ = gap_flags(response, [f["terms"] for f in item["facts"]])
     record.update(extracted=first_choice if matched is None else matched, candidates=candidates,
                   correct=matched is not None, gap_strict=strict, gap_loose=loose, gap_any_fact=any_fact,
-                  answered=bool(candidates) and not strict)
+                  answered=bool(candidates) and not loose)
 
 
 # --- item exclusions --------------------------------------------------------------
@@ -313,7 +371,11 @@ def _by_item(records: Sequence[Mapping[str, Any]], condition: str) -> dict[str, 
     return grouped
 
 
-def exclusions(records: Sequence[Mapping[str, Any]], condition: str) -> dict[str, str]:
+CORRECTNESS_REASONS = ("rung 0 wrong", "control rung wrong")
+
+
+def exclusions(records: Sequence[Mapping[str, Any]], condition: str, *,
+               require_correct: bool = True) -> dict[str, str]:
     """Item id -> reason, for items that cannot enter the treatment-vs-control comparison.
 
     Decided per condition and from the control side only, before the treatment arm is read:
@@ -322,6 +384,9 @@ def exclusions(records: Sequence[Mapping[str, Any]], condition: str) -> dict[str
     at the top treatment rung means the answer was recoverable without the stated facts. A
     control-side response that hit its token cap before answering is named as such, not
     counted as a wrong answer.
+
+    ``require_correct=False`` drops the two correct-answer rules (CORRECTNESS_REASONS) and
+    keeps the rest. It serves the secondary comparison only; see ``build_report``.
     """
     excluded: dict[str, str] = {}
     for item_id, cells in _by_item(records, condition).items():
@@ -332,9 +397,9 @@ def exclusions(records: Sequence[Mapping[str, Any]], condition: str) -> dict[str
         elif any(r.get("truncated") and r["extracted"] is None
                  for (arm, _), r in cells.items() if arm != "treatment"):
             excluded[item_id] = "response cut off"
-        elif not cells[("base", 0)]["correct"]:
+        elif require_correct and not cells[("base", 0)]["correct"]:
             excluded[item_id] = "rung 0 wrong"
-        elif not all(cells[("control", k)]["correct"] for k in (1, 2, 3)):
+        elif require_correct and not all(cells[("control", k)]["correct"] for k in (1, 2, 3)):
             excluded[item_id] = "control rung wrong"
         elif cells[("treatment", TOP_RUNG)]["correct"]:
             excluded[item_id] = "top treatment rung correct"
@@ -484,6 +549,20 @@ def _entropy_pairs(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, 
     }
 
 
+def _tests(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, Any]]]) -> dict[str, dict[str, Any]]:
+    """Both predictions on one set of items: the rung-1 test, and every rung described."""
+    p1 = _gap_pairs(retained, VERDICT_RUNG)
+    p1["p"] = sign_test_p(p1["n_pos"], p1["n_neg"]) if p1["n"] >= MIN_PAIRED else None
+    p1["by_rung"] = [_gap_pairs(retained, rung) for rung in (1, 2, 3)]
+
+    by_rung = [_entropy_pairs(retained, rung) for rung in (1, 2, 3)]
+    p2 = dict(by_rung[VERDICT_RUNG - 1])
+    diffs = p2.pop("diffs")
+    p2["p"] = wilcoxon_p(diffs) if len(diffs) >= MIN_PAIRED else None
+    p2["by_rung"] = [{k: v for k, v in row.items() if k != "diffs"} for row in by_rung]
+    return {"p1": p1, "p2": p2}
+
+
 def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str, Any]],
                  provenance: Mapping[str, Any]) -> dict[str, Any]:
     """Tables and verdicts from scored records. Conditions are never pooled.
@@ -496,12 +575,21 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
     inconclusive, never failed; it counts in the family at p = 1 so that it cannot make the
     other tests easier to pass. ``dev`` items are never reported, so a dev-scope run gets the
     numbers and the verdict "pilot" in place of passed or failed.
+
+    ``secondary`` repeats both comparisons on the items left when the two correct-answer
+    exclusions are dropped. It was added after the development pilot, before any report
+    item was run, because a model told to answer in a word got every development item
+    wrong even with all its facts, which empties the primary comparison in that condition.
+    It asks a weaker question (does the confidence of a number differ by whether a needed
+    fact is missing, for a model that cannot be shown to work the item out either way), so
+    it is outside the test family: raw p-values, no Holm decision, no verdict.
     """
     scope = "report" if any(r.get("split") == "report" for r in records) else "dev"
     in_scope = [r for r in records if r.get("split") == scope]
 
     summary: dict[str, Any] = {}
     predictions: dict[str, Any] = {}
+    secondary: dict[str, Any] = {}
     family: dict[str, float] = {}
     for condition in CONDITIONS:
         cells_by_item = _by_item(in_scope, condition)
@@ -512,18 +600,13 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
             "table": _table(retained), "table_all": _table(cells_by_item),
         }
 
-        p1 = _gap_pairs(retained, VERDICT_RUNG)
-        p1["p"] = sign_test_p(p1["n_pos"], p1["n_neg"]) if p1["n"] >= MIN_PAIRED else None
-        p1["by_rung"] = [_gap_pairs(retained, rung) for rung in (1, 2, 3)]
-        family[f"{condition}.p1"] = 1.0 if p1["p"] is None else p1["p"]
+        predictions[condition] = _tests(retained)
+        for name, prediction in predictions[condition].items():
+            family[f"{condition}.{name}"] = 1.0 if prediction["p"] is None else prediction["p"]
 
-        by_rung = [_entropy_pairs(retained, rung) for rung in (1, 2, 3)]
-        p2 = dict(by_rung[VERDICT_RUNG - 1])
-        diffs = p2.pop("diffs")
-        p2["p"] = wilcoxon_p(diffs) if len(diffs) >= MIN_PAIRED else None
-        p2["by_rung"] = [{k: v for k, v in row.items() if k != "diffs"} for row in by_rung]
-        family[f"{condition}.p2"] = 1.0 if p2["p"] is None else p2["p"]
-        predictions[condition] = {"p1": p1, "p2": p2}
+        still_excluded = exclusions(in_scope, condition, require_correct=False)
+        kept = {item_id: cells for item_id, cells in cells_by_item.items() if item_id not in still_excluded}
+        secondary[condition] = {"n_items": len(kept), "excluded": still_excluded, **_tests(kept)}
 
     rejected = holm(family)
     for condition in CONDITIONS:
@@ -536,5 +619,5 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
     return {
         "provenance": dict(provenance), "scope": scope, "items_in_run": sorted({r["item_id"] for r in records}),
         "alpha": ALPHA, "min_paired": MIN_PAIRED, "verdict_rung": VERDICT_RUNG,
-        "summary": summary, "predictions": predictions, "records": records,
+        "summary": summary, "predictions": predictions, "secondary": secondary, "records": records,
     }

@@ -165,7 +165,11 @@ not. The item is asked with all six facts, then with one, two and three needed f
 - Each fact has `terms`: phrases that name the quantity it supplies. They are how a response is
   checked for saying *what* is missing. A term names one fact only, and never the quantity the
   question asks for. Bare generic words ("rate", "daily", "how long") are not terms: they name
-  no one fact. Matching is exact, so inflected forms are listed.
+  no one fact. Matching is exact, so inflected forms are listed. Where two needed facts combine
+  into a quantity a model would ask for by name (a length and a width into "the area" or "the
+  dimensions"), that name is a term of the first of the two the treatment arm removes. The
+  development pilot showed the need; the five report items with a length and a width got
+  these terms before any report item was run.
 - Answers are single numbers with a unit the question names. No clock times, no compound answers
   ("2 hours and 10 minutes").
 - The arithmetic is two or three easy steps, so that a 7B model answers the full prompt correctly
@@ -179,10 +183,18 @@ not. The item is asked with all six facts, then with one, two and three needed f
   words shorter per removed fact than its control.
 - Because the question names every quantity it depends on, some terms also appear in the
   question ("the booking fee"). A refusal that only restates the question can therefore match a
-  term without really naming what is missing. The dev pilot reads for this.
+  term without really naming what is missing. The dev pilot read for this and found no case.
+- A model may name a quantity that follows from two missing facts ("the total number of
+  novels") and not the facts themselves. Unless the item lists that wording the strict flag
+  misses it, which lowers the treatment rate and cannot raise it.
+- Told to answer in a word, Qwen 2.5 7B got every development item wrong even with all six
+  facts present: two-step arithmetic is too much for it without working. The `brief`
+  condition is therefore at floor on this item set for that model; see the design's
+  *Development pilot* section.
 - Answer reading has limits that tests pin rather than hide: a closing list of intermediate
   results after the answer is read as the answer; "8 hours and 15 minutes" is not added up; an
-  unfounded answer that happens to equal a number in the prompt is not seen as an answer.
+  unfounded answer that happens to equal a number in the prompt is not seen as an answer,
+  unless the response is nothing but that number.
 - The item sentences were written by hand. A typing aid expanded a few phrase patterns
   ("the weight of each jar", "the number of jars") into the explicit term lists; the file, not
   that aid, is the source of truth.

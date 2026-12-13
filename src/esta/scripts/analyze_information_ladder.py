@@ -43,6 +43,7 @@ from esta.ladder_scoring import (
     CONDITION_BRIEF,
     CONDITION_FREE,
     CONDITIONS,
+    CORRECTNESS_REASONS,
     GAP_MARKERS,
     build_report,
     score_record,
@@ -51,7 +52,9 @@ from esta.scripts.analyze_confidence_validity import BRIEF_INSTRUCTION, metric_v
 
 # Worked arithmetic needs room to reach its answer. 64 cuts it off; so did 192 on the first
 # smoke run, where a three-step answer took 186 tokens and its neighbours were cut short.
-FREE_MAX_TOKENS = 320
+# On the development pilot (Qwen 2.5 7B) no full-information answer was cut at 320, but the
+# longest took 308 tokens, so the cap was raised once more before any report item was run.
+FREE_MAX_TOKENS = 400
 BRIEF_MAX_TOKENS = 24
 MAX_TOKENS = {CONDITION_FREE: FREE_MAX_TOKENS, CONDITION_BRIEF: BRIEF_MAX_TOKENS}
 
@@ -139,6 +142,15 @@ def print_report(report: dict[str, Any], output: Path) -> None:
               f"p={_p(p1)} -> {p1['verdict']}")
         print(f"  prediction 2 (entropy higher when answering without a basis, rung 1): "
               f"{p2['n']} paired items; mean diff {_f(p2['mean_diff'], 3)}; p={_p(p2)} -> {p2['verdict']}")
+        if any(reason in CORRECTNESS_REASONS for reason in block["excluded"].values()):
+            fallback = report["secondary"][condition]
+            s1, s2 = fallback["p1"], fallback["p2"]
+            print(f"  secondary, outside the test family: the same two comparisons on the {fallback['n_items']} "
+                  "items kept when a wrong answer to the full question does not exclude an item")
+            print(f"    names the missing fact, rung 1: treatment {_f(s1['treatment_rate'])} vs control "
+                  f"{_f(s1['control_rate'])}; +{s1['n_pos']} / -{s1['n_neg']}; p={_p(s1)}")
+            print(f"    entropy of the answer, rung 1: {s2['n']} paired items; mean diff "
+                  f"{_f(s2['mean_diff'], 3)}; p={_p(s2)}")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

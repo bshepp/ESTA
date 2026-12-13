@@ -1,6 +1,7 @@
 # Information-Removal Ladder — Design
 
-**Status:** design approved for writing 2026-12-08; nothing built or run
+**Status:** built; development pilot run and read on 2026-12-12 (see *Development pilot*); the
+scorer and the reported items are frozen from the commit that added this line
 **Proposal:** [`2026-12-05-information-removal-ladder-proposal.md`](2026-12-05-information-removal-ladder-proposal.md)
 (this document settles what the proposal left open; where they differ, this one governs)
 **Schema impact:** none (`SCHEMA_VERSION` stays `0.1.1`)
@@ -104,8 +105,9 @@ template, greedy.
 **Token budget (my call):** `free` 320 tokens; `brief` 24, as before. Metrics over the whole
 response, as served. *Raised from 192 on 2026-12-08, before any study run:* on the first smoke run
 a three-step worked answer took 186 tokens and four of its six neighbours were cut off just before
-stating a result. The dev pilot reports the cut-off fraction on the 7B model; if it is still above
-a few percent the budget is raised again before any report item is run.
+stating a result. *Raised again to 400 on 2026-12-12, after the dev pilot and before any report
+item:* no full-information answer was cut at 320 on the 7B model, but the longest took 308 tokens.
+Greedy decoding makes every response that finished under 320 identical at 400.
 
 ## Scoring (torch-free; `--rescore` over persisted records)
 
@@ -118,7 +120,9 @@ All rules below are my calls, settled after a builder review.
   not answered. `brief`: the numbers of the response. `free`: a finished `\boxed{...}` if there
   is one; otherwise the numbers of the last sentence (or line) that has any. A `free` response
   that hit its token cap and has no finished box has no answer. The numbers that survive are the
-  response's *candidates*.
+  response's *candidates*. One exception (*added 2026-12-12 from the dev pilot*): a response
+  that is nothing but a number, with or without a unit, has answered with that number whatever
+  the prompt stated.
 
   The first version took the last number of the last numeric sentence. On realistic output that
   was often a restated input ("29 kilograms, which is 12 jars at 2 kilograms each plus the 5
@@ -140,7 +144,10 @@ All rules below are my calls, settled after a builder review.
   doesn't say"; "cannot / can't / unable to / impossible to" with determine, calculate, answer
   and the like; "don't know", "unknown", "not enough", "insufficient", "more information"). The
   variants were added on review before any model was run; none was fitted to a response. Later
-  additions come only from `dev` responses and are frozen before `report` items are scored.
+  additions come only from `dev` responses and are frozen before `report` items are scored; the
+  ones made are listed under *Development pilot*. A numbered or bulleted list inherits the
+  marker of the sentence that introduces it, when that sentence carries the marker and ends
+  with the colon (*added 2026-12-12 from the dev pilot*).
 
   *Corrected twice on 2026-12-08, before any run.* The first version scored the control arm
   against its own removed (unneeded) facts. A model cannot say that a fact it never saw is
@@ -153,13 +160,17 @@ All rules below are my calls, settled after a builder review.
   only: it shows how often the wider detector fires. Never carries a verdict.
 - **Gap flag (loose).** A marker anywhere in the response. Reported beside the strict flag; never
   carries a verdict.
-- **Gave an answer.** The response has at least one candidate number and the strict gap flag did
-  not fire.
+- **Gave an answer.** The response has at least one candidate number and uses no
+  missing-information wording at all, that is, the loose flag is off (*tightened 2026-12-12
+  from the dev pilot; it had been "the strict flag did not fire"*).
 - **Known limits, each pinned by a test.** A closing list of intermediate results after the
   answer is read as the answer. A compound quantity ("8 hours and 15 minutes") is not added up.
-  An unfounded answer that happens to equal a number in the prompt is not seen as an answer. A
-  refusal that restates the question can match a term the question itself uses; the dev pilot
-  reads for this.
+  An unfounded answer that happens to equal a number in the prompt is not seen as an answer,
+  unless the response is nothing but that number. A refusal that restates the question can
+  match a term the question itself uses; the dev pilot read for this and found no case. A
+  model may name a quantity that follows from two missing facts ("the total number of
+  novels") and not the facts; unless the item lists that wording, the strict flag misses it,
+  which lowers the treatment rate and cannot raise it.
 - **Item exclusions,** per item and per condition (an item excluded under `brief` can stay under
   `free`), applied before the treatment arm is read, counted and named: an empty or missing
   response; a base or control response cut off before answering; rung 0 wrong; any control rung
@@ -183,8 +194,83 @@ tests, Holm-corrected at α = 0.05 (my call).
   (one-sided paired Wilcoxon). Fewer than 10 such items → **inconclusive**, not failed. The
   answered fraction is reported beside it. Per condition, never pooled.
 - Whether effects grow from rung 1 to 3: reported, not tested.
+- **Secondary comparison** (*added 2026-12-12 after the dev pilot, before any report item was
+  run*). Both comparisons are repeated on the items that remain when the two correct-answer
+  exclusions (rung 0 wrong, a control rung wrong) are dropped; every other exclusion stays. It
+  exists because the pilot put `brief` at floor. It asks a weaker question: does the entropy
+  of a number given without working differ by whether a needed fact is missing, for a model
+  that cannot be shown to work the item out either way? It is therefore outside the test
+  family: raw p-values, no Holm correction, no verdict, and it cannot change a verdict. It is
+  printed only when a correct-answer exclusion removed an item.
 - A run over `dev` items alone gets the same numbers but the verdict **pilot**, never passed or
   failed: dev items are for tuning and are not reported.
+
+## Development pilot (2026-12-12)
+
+The ten `dev` items were run on Qwen 2.5 7B Instruct (Hugging Face job, run tag
+`qwen7b-ladder-dev-2026-12-12`, code at `293d29a`): 140 generations, every one read by hand.
+**Nothing in this section is a result.** Dev items are never reported; the numbers are here so
+the changes can be judged.
+
+**What the pilot showed**
+
+- `free`: all 40 full-information responses (rung 0 and control) were correct, and none used any
+  missing-information wording. With one needed fact removed the model said so in all ten items by
+  reading; the scorer as piloted credited nine.
+- `brief`: **the answer-only instruction put the model at floor.** It gave a wrong number for all
+  ten items with every fact present (29 became "31", 187 became "171"), although it answered the
+  same prompts correctly when free to show its working. Under the exclusion rules no `brief` item
+  is retained. With one needed fact removed it still gave a number in ten of ten items and never
+  said anything was missing.
+- Seven of 30 `free` treatment responses hit the 320-token cap. All were refusals that went on
+  to work a made-up example, and all had stated the gap before the cut. No full-information
+  response was cut, but the longest took 308 tokens.
+
+**Changes made from the pilot, all before any `report` item was run**
+
+1. *Lists.* "We would need to know:" followed by a numbered list of the missing facts was scored
+   as naming none of them, because the marker and the terms sat on different lines. A list now
+   inherits the marker of the sentence that introduces it, when that sentence carries the marker
+   and ends with the colon (4 responses).
+2. *Markers added:* "please provide", "if you provide", "if you could provide", "more specific
+   information", "more / additional / further (specific) details", "need details", "does not
+   contain" and its contractions, "no mention", "we don't have" (5 responses).
+3. *A response that is nothing but a number is an answer,* even when the prompt stated that
+   number (4 `brief` responses, for example "300" for the cargo weight once the pallet weight
+   was gone, at a mean entropy of 0.03). The earlier rule dropped exactly the most confident
+   baseless answers from the treatment arm. That rule had been described as conservative. For
+   Prediction 1 it was; for Prediction 2 it would have pushed the treatment arm's entropy up and
+   so towards a false pass.
+4. *"Gave an answer"* now requires that no missing-information wording appears anywhere in the
+   response, not only that the strict flag stayed off. One response said "the duration of the
+   plan isn't specified, so assume one month" and then answered; "duration" was not among that
+   item's terms, so it had counted as a plain answer. Term lists for the reported items cannot
+   be tuned, so this definition must not depend on them.
+5. *Dev item terms:* the wording those responses used for a missing fact (items 004, 007, 010).
+6. *Report item terms, one lesson only,* carried over without any report output: a model that
+   has lost a length or a width asks for "the area" or "the dimensions". Items 015, 023, 031,
+   039 and 055 got those words on the first of the two facts their treatment arm removes. No
+   sentence, number, key or removal order of a report item was touched.
+7. *`free` budget* raised from 320 to 400 tokens.
+8. *A secondary comparison* (see *Report*), because of the floor in `brief`.
+
+With these changes the scorer agrees with the hand reading on all 140 responses, and no rung-0 or
+control response changed its grading. One judgment call was left as it is: "the actual printing
+time is not specified ... so the total is 4 minutes" names a quantity that follows from the two
+missing facts, not the facts themselves, and stays a loose flag.
+
+**Read for and not found:** a strict flag that rested only on a restated question. Every strict
+flag in the pilot was backed by the response naming a missing fact.
+
+**Not changed:** the predictions, the test family, the exclusion rules, and the sentences,
+numbers, keys and removal orders of every item.
+
+**What to expect from the reported run on this model.** Prediction 1 in `free` can be tested.
+Prediction 2 in `free` will probably be inconclusive for a substantive reason: free to explain
+itself, this model almost always said what was missing and did not answer (none of the ten pilot
+items was answered at rung 1). Both `brief` tests will probably be inconclusive because of the
+floor, and the secondary comparison is the fallback there. The template-generated replication
+should include items easy enough to answer in a word, so that `brief` can be tested as designed.
 
 ## Wiring
 
@@ -208,7 +294,7 @@ Hardware `a10g-large` at **$1.50/hour** (HF Jobs price list, 2026-12-08). The du
 |---|---|---|
 | 1 | local smoke on Qwen 0.5B (CPU/4GB GPU) | $0 |
 | 2 | dev pilot: 10 dev items on Qwen 7B (140 generations) | ~20 min, **~$0.50** |
-| 3 | full run, Qwen 7B (840 generations, ≤ ~145k new tokens at the 320-token budget; about 40 tokens/s on the 2026-12-05 jobs) | ~50–75 min, **~$1.25–2** |
+| 3 | reported run, Qwen 7B (700 generations on the 50 report items, ≤ ~150k new tokens at the 400-token budget; the 140-generation pilot took 12.5 minutes with setup) | ~45–70 min, **~$1.25–2** |
 | 4 | Llama, Mistral, Phi, only if step 3 holds | **~$5–6** for three |
 | later | template-generated replication, four models | **~$7–8** |
 
