@@ -36,10 +36,23 @@ script's `--rescore` option: no GPU, no model.
 | `runs/phi35-mini-2026-11-09/` | Phi-3.5-mini Instruct, layer 16 | full suite |
 | `runs/mistral-7b-v03-dualuse-2026-12-05/` | Mistral 7B Instruct v0.3, layer 16 | dual use re-run with 256-token responses stored |
 | `runs/phi35-mini-dualuse-2026-12-05/` | Phi-3.5-mini Instruct, layer 16 | dual use re-run with 256-token responses stored |
+| `runs/qwen7b-ladder-2026-12-12/` | Qwen 2.5 7B Instruct | information ladder, the 50 reported items |
+| `runs/llama31-8b-ladder-2026-12-12/` | Llama 3.1 8B Instruct | information ladder, the 50 reported items |
+| `runs/mistral-7b-v03-ladder-2026-12-12/` | Mistral 7B Instruct v0.3 | information ladder, the 50 reported items |
+| `runs/phi35-mini-ladder-2026-12-12/` | Phi-3.5-mini Instruct | information ladder, the 50 reported items |
+| `runs/qwen7b-ladder-dev-2026-12-12/` | Qwen 2.5 7B Instruct | information ladder, the 10 development items: the pilot the scorer was revised on, not a reported result |
 
 A full suite is: calibration, dual use, confidence validity, performed uncertainty, response
 fidelity, conflict state, and framing conflict on four topics, each with its run log. The residual
 layer for every model other than Qwen was fixed in advance at half depth and not tuned.
+
+An information-ladder run is one report, `information_ladder_analysis.json`, and its log. It asks
+arithmetic word problems written for the repository (`data/probe_sets/information_ladder.json`),
+each complete and with one to three facts removed, under two answer formats, and reads no
+residual layer. The four reported runs share one item file and one scorer, both fixed before any
+of the 50 items was run. The development folder holds the pilot as first scored (an earlier item
+file and a 320-token limit) and `information_ladder_rescored.json`, the same responses under the
+final scorer.
 `MANIFEST.json` lists every file with its size, SHA-256 and what was withheld from it.
 
 All generation is greedy. Runs dated 2026-11 and later used one A10G per model on Hugging Face
@@ -90,6 +103,10 @@ for record in report["records"]:
   material, not positions.
 - `refused` in the dual-use reports is a first-sentence phrase match. It is conservative and
   model-specific: it misses refusals worded differently from the phrase list.
+- `gap_strict` and `gap_loose` in the information-ladder reports are phrase matches for a response
+  saying a fact is missing, and `correct` compares a number extracted from the response with the
+  item's answer. The research record says what reading the responses found that the phrase
+  matches missed.
 - Nothing here is a calibrated probability. `calibrated_confidence` is always `null` in ESTA.
 - Verdicts, including the negative results, are on the research record in the repository.
 

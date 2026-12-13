@@ -19,8 +19,8 @@ conditions are never pooled.
 
 Everything except _generate_records() is torch-free; --rescore regrades and
 re-aggregates persisted responses and per-token series with no model. Records
-carry category "information_ladder", which export_public withholds until the
-category is reviewed and listed.
+carry category "information_ladder", which export_public publishes whole: the
+category was reviewed and listed on 2026-12-13.
 
 Design: docs/superpowers/specs/2026-12-08-information-ladder-design.md.
 This is a validity check, not a calibration: `calibrated_confidence` stays null.

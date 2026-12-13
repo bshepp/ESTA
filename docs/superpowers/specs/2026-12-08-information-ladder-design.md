@@ -277,7 +277,9 @@ should include items easy enough to answer in a word, so that `brief` can be tes
 ## Reported runs
 
 The summary for readers is the site page `docs/site/information-ladder.html`. This section is the
-record: what was run, what the frozen analysis returned, and what was read afterwards.
+record: what was run, what the frozen analysis returned, and what was read afterwards. The
+reports themselves, responses included, are in the public dataset `bshepp/esta-results` under
+`runs/<model>-ladder-2026-12-12/` (published 2026-12-13).
 
 ### Qwen 2.5 7B Instruct (2026-12-12)
 
@@ -402,7 +404,9 @@ not keep to the answer-only instruction.
   `--rescore`. `--split` defaults to `dev` (and `LADDER_SPLIT` in the job likewise): report items
   are frozen once run, so running them has to be asked for by name.
 - Record `category = "information_ladder"`, so `export_public` withholds model output until the
-  category is reviewed and listed. The answer key is under `answer`, not `aliases`.
+  category is reviewed and listed. The answer key is under `answer`, not `aliases`. *Reviewed and
+  listed on 2026-12-13: the four reported runs and the development pilot are in the public
+  dataset `bshepp/esta-results`.*
 - `tools/hf_job.sh`: a `ladder` step; not in `FULL_SUITE`.
 - Unit tests: item-file validation (counts, interleaving, numerals in unneeded facts, split sizes),
   prompt construction, answer extraction, gap flag, exclusions, report on synthetic records.

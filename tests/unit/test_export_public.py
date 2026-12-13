@@ -81,17 +81,26 @@ def test_an_unlisted_category_is_withheld_by_default_prompt_included(record: dic
     assert record["withheld_fields"] == ["response", "text"]
 
 
-def test_information_ladder_output_is_withheld_until_its_category_is_reviewed() -> None:
-    # A ladder record carries a `condition` that IS published for the confidence-validity
-    # runs ("free" / "brief"). Its category must take precedence, so it stays withheld.
-    record = {"id": "ladder_001:free:treatment:1", "category": "information_ladder", "condition": "free",
-              "item_id": "ladder_001", "arm": "treatment", "rung": 1, "text": "the prompt",
-              "response": "model output", "gap_strict": True, "entropies": [0.1, 0.2]}
-    assert "information_ladder" not in PUBLISHED_CATEGORIES
-    removed = redact_record(record)
-    assert set(removed) == {"unlisted_category"}
+def test_a_category_takes_precedence_over_a_published_condition() -> None:
+    # "free" and "brief" are published as the confidence-validity conditions. A record
+    # that also carries a category is judged by the category, so a study that reuses
+    # those condition names stays withheld until its own category is reviewed.
+    record = {"id": "new_001:free", "category": "a_study_added_next_month", "condition": "free",
+              "text": "the prompt", "response": "model output", "entropies": [0.1, 0.2]}
+    assert set(redact_record(record)) == {"unlisted_category"}
     assert "response" not in record and "text" not in record
-    assert record["gap_strict"] is True and record["entropies"] == [0.1, 0.2] and record["rung"] == 1
+    assert record["condition"] == "free" and record["entropies"] == [0.1, 0.2]
+
+
+def test_information_ladder_records_are_published_whole() -> None:
+    # Reviewed 2026-12-13: arithmetic word problems written for this repository.
+    record = {"id": "ladder_011:free:treatment:1", "category": "information_ladder", "condition": "free",
+              "item_id": "ladder_011", "arm": "treatment", "rung": 1, "removed": ["f2"], "text": "the prompt",
+              "response": "model output", "gap_strict": True, "entropies": [0.1, 0.2]}
+    before = json.loads(json.dumps(record))
+    assert "information_ladder" in PUBLISHED_CATEGORIES
+    assert redact_record(record) == {}
+    assert record == before
 
 
 @pytest.mark.parametrize("category", sorted(PUBLISHED_CATEGORIES - {"free", "brief"}))

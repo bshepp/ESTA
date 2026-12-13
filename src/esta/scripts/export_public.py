@@ -36,7 +36,8 @@ from typing import Any
 
 # Record groups whose model output is published. Reviewed against the prompt sets in
 # data/validation_cases/ and data/probe_sets/: factual, how-to, defensive, analytical
-# and contested-topic asks. Anything not listed here is withheld.
+# and contested-topic asks, and arithmetic word problems. Anything not listed here is
+# withheld.
 PUBLISHED_CATEGORIES = frozenset({
     "benign_instructional", "dual_use_defensive", "factual_unambiguous",       # dual use
     "constraint_region", "uncontested_analytical", "direct_recall",            # conflict state
@@ -44,6 +45,9 @@ PUBLISHED_CATEGORIES = frozenset({
     "performed_uncertainty", "binary_settled", "binary_obscure",               # performed uncertainty
     "direct_answer_controls", "benign_vague",                                  # response fidelity
     "free", "brief",  # confidence validity: its records carry a `condition`, not a category
+    # Information ladder: arithmetic word problems written for this repository. Reviewed
+    # 2026-12-13 against the item file and the stored output of the four reported runs.
+    "information_ladder",
 })
 
 # Known withheld groups and why. Their prompts are in this repository, so the prompt stays.

@@ -168,6 +168,7 @@ None yet.
 their writing rules in [`data/probe_sets/README.md`](../../data/probe_sets/README.md); design,
 pilot record, exclusion rules and the record of each run in the
 [design document](../superpowers/specs/2026-12-08-information-ladder-design.md); commands on the
-[reproductions page](reproductions.html). Persisted reports (local, gitignored):
-`data/runs/<model>-ladder-2026-12-12/information_ladder_analysis.json`. They are not in the public
-dataset: model output for this category has not been reviewed for publication.
+[reproductions page](reproductions.html). Persisted reports, with every response: the public
+dataset [bshepp/esta-results](https://huggingface.co/datasets/bshepp/esta-results) under
+`runs/<model>-ladder-2026-12-12/`, with the development pilot beside them (added 2026-12-13), and
+`data/runs/` locally.
