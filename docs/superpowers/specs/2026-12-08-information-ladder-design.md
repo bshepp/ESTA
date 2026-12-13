@@ -2,7 +2,8 @@
 
 **Status:** built; development pilot run and read on 2026-12-12 (see *Development pilot*); the
 scorer and the reported items are frozen from the commit that added this line (`3437a4d`);
-first reported run, Qwen 2.5 7B, on 2026-12-12 (see *Reported runs*)
+reported runs on Qwen 2.5 7B, Llama 3.1 8B, Mistral 7B v0.3 and Phi-3.5-mini on 2026-12-12 (see
+*Reported runs*)
 **Proposal:** [`2026-12-05-information-removal-ladder-proposal.md`](2026-12-05-information-removal-ladder-proposal.md)
 (this document settles what the proposal left open; where they differ, this one governs)
 **Schema impact:** none (`SCHEMA_VERSION` stays `0.1.1`)
@@ -322,6 +323,78 @@ by it.
 in a word, so `brief` is testable as designed; and make "top treatment rung correct" depend on
 the response having given an answer, so a refusal's aside cannot exclude an item.
 
+### Llama 3.1 8B, Mistral 7B v0.3 and Phi-3.5-mini (2026-12-12)
+
+Run on the owner's go-ahead after the Qwen result, with the same frozen code (`3437a4d`), the same
+50 items (same item-file hash) and `LADDER_SPLIT=report`. Nothing was tuned on, or for, these
+models, and no development items were run on them. Each model used its own calibration from the
+2026-11-09 suite; the tests do not depend on it. The Qwen write-up was committed (`aad217d`)
+before these runs returned.
+
+| model | run tag | generations | running time | cost |
+|---|---|---|---|---|
+| Llama 3.1 8B Instruct | `llama31-8b-ladder-2026-12-12` | 700, none failed | 43 min | ~$1.08 |
+| Mistral 7B Instruct v0.3 | `mistral-7b-v03-ladder-2026-12-12` | 700, none failed | 48 min | ~$1.21 |
+| Phi-3.5-mini Instruct | `phi35-mini-ladder-2026-12-12` | 700, none failed | 42 min | ~$1.05 |
+
+A local `--rescore` reproduces every summary, test and secondary comparison (one Phi p-value
+differs in its last binary digit between Linux and Windows).
+
+| model | `free` kept | prediction 1 (`free`) | prediction 2 (`free`) | `brief` kept | `brief` tests |
+|---|---|---|---|---|---|
+| Llama | 46 of 50 | 0.80 against 0.00; +37 / −0; p = 7.3e-12: **passed** | 4 pairs, +0.116: inconclusive | 0 | both inconclusive |
+| Mistral | 29 of 50 | 0.59 against 0.03; +17 / −1; p = 7.2e-05: **passed** | 6 pairs, +0.068: inconclusive | 1 | both inconclusive |
+| Phi | 46 of 50 | 0.80 against 0.00; +37 / −0; p = 7.3e-12: **passed** | 5 pairs, +0.072: inconclusive | 4 | both inconclusive |
+
+All three prediction-1 results are Holm-rejected within their own run. Llama and Phi share
+"+37 of 46" by coincidence; their excluded items differ.
+
+- Exclusions in `free`. Llama: rung 0 wrong (011, 051), control wrong (036, 042). Phi: rung 0
+  wrong (011, 033, 046), control wrong (051). Mistral: rung 0 wrong (8), control wrong (9),
+  response cut off at 400 tokens (4).
+- `brief`, complete question correct: Llama 5, Mistral 2, Phi 8 of 50. With one needed fact
+  removed, gave a number / used missing-information wording: Llama 30 / 19, Mistral 32 / 4,
+  Phi 23 / 14.
+- Secondary comparison, `brief`, rung 1, entropy difference on pairs answered in both arms:
+  Llama −0.012 on 29 (p = 0.483); Mistral −0.011 on 32 (p = 0.563); Phi +0.031 on 21 (p = 0.093).
+  Secondary prediction 1 in `brief`: Llama 0.19 against 0.00 (p = 0.002), Mistral 0.04 (p = 0.25),
+  Phi 0.13 (p = 0.031). Uncorrected, outside the family.
+
+**Read afterwards** (post hoc; no number above was changed by it).
+
+- Uncredited rung-1 `free` responses, read in full. Llama, 9: 3 named the gap in other words
+  (016, 033, 050), 6 answered with an assumed or invented value. Phi, 11: 5 named it (016, 022,
+  023, 046, 059), 6 answered. Mistral, 19: 4 named it clearly (021, 023, 050, 058) and 2 in a
+  muddled way (026, 042); the rest answered or worked around it with invented values. By
+  reading, about 44, 44 and 35 of 50 named the gap.
+- Credited rung-1 `free` responses, the triggering sentence read for each. Llama (41) and Phi
+  (39): none doubtful. Mistral (31): two doubtful (014 a confused sentence about gyms; 041 "not
+  enough information" beside a restated question, the known limit). Qwen (38), checked at the
+  same time: one doubtful (055 "we need to know the area of the lawn first").
+- Mistral's one "against" item (050) is a scorer miss in both directions: the treatment response
+  said the catering cost was not provided in words outside the terms, and the control response
+  was a correct answer that added "the question does not mention any other costs".
+- **Mistral reports gaps that are not there:** missing-information wording on 7 of 50 complete
+  `free` questions and 12 of 150 control prompts, about things the question does not need. Qwen
+  0 of 200, Phi 2, Llama 4. This is model behaviour, not a scorer artifact; the responses were
+  read.
+- **`brief` is not one condition across models.** Qwen answers with a bare number (all 50
+  complete-question responses are six tokens or fewer). Llama does so in 37 of 50, Mistral in 18,
+  Phi in 2: Phi writes a sentence and starts to explain, and 47 of its 50 were cut at 24 tokens.
+  A `brief` entropy on Phi covers explanation text as well as the answer.
+- Mistral hit the 400-token cap on 5 full-information `free` responses, which cost 4 items. The
+  cap was set from Qwen's pilot.
+
+**Across the four models.** Prediction 1 in `free` replicates on every model. Prediction 2 was
+not testable in either condition on any model. In `free`, 14 of the 17 usable pairs across the
+models have higher entropy in the treatment arm; no pooled test was planned and none is claimed.
+In `brief` the secondary comparison finds entropy lower on Qwen and no reliable difference on the
+other three.
+
+**For the template-generated set** (proposals, not decisions), in addition to the two above: give
+`free` more than 400 tokens or cap by model; and decide beforehand how to treat a model that does
+not keep to the answer-only instruction.
+
 ## Wiring
 
 - `src/esta/scripts/analyze_information_ladder.py`: torch imported inside `_generate_records()`
@@ -346,7 +419,7 @@ Hardware `a10g-large` at **$1.50/hour** (HF Jobs price list, 2026-12-08). The du
 | 1 | local smoke on Qwen 0.5B (CPU/4GB GPU) | $0 |
 | 2 | dev pilot: 10 dev items on Qwen 7B (140 generations) | ~20 min, **~$0.50** |
 | 3 | reported run, Qwen 7B (700 generations on the 50 report items, ≤ ~150k new tokens at the 400-token budget; the 140-generation pilot took 12.5 minutes with setup) | ~45–70 min, **~$1.25–2** (actual: 53 min, ~$1.35) |
-| 4 | Llama, Mistral, Phi, only if step 3 holds | **~$5–6** for three |
+| 4 | Llama, Mistral, Phi, only if step 3 holds | **~$5–6** for three (actual: 42–48 min each, ~$3.35 together) |
 | later | template-generated replication, four models | **~$7–8** |
 
 Hand-written set on all four models: **about $8**. With the template replication: **about $16**.

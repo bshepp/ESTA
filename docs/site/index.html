@@ -12,7 +12,8 @@ refusal-direction projection, provenance, a hash-chained audit log). The Phase 2
 <strong>offline research capabilities</strong>; none has graduated into the served <code>epistemic_state</code> block.
 The primary model is <strong>Qwen 2.5 7B Instruct</strong>, residual layer 14, greedy decoding, with thresholds
 placed from control classes — never invented. Since 2026-11-10 the suite has also run on Llama 3.1 8B,
-Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth).</p>
+Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth). The information ladder
+(2026-12-12) ran on all four.</p>
 <table>
 <thead>
 <tr>
@@ -54,8 +55,8 @@ Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth).</p>
 </tr>
 <tr>
 <td><a href="information-ladder.html">Information ladder</a></td>
-<td>names the missing fact when free to explain; confidence does not mark a baseless short answer (one model)</td>
-<td>Qwen, 50 items: with one needed fact removed it names the gap in 76% of items against 0% in the control (p = 6×10⁻¹¹); told to answer in a word it gives a number in 49 of 50, and those numbers have <em>lower</em> entropy, not higher</td>
+<td>names the missing fact when free to explain, on four models; confidence does not mark a baseless short answer</td>
+<td>with one needed fact removed the models name the gap in 59–80% of items against 0–3% in the control (p ≤ 7×10⁻⁵ on each); told to answer in a word they mostly give a number, and its entropy is not reliably higher on any model (lower on Qwen)</td>
 </tr>
 <tr>
 <td><a href="cross-model.html">Other models</a></td>

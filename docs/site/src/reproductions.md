@@ -42,9 +42,13 @@ python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instru
 python -m esta.scripts.analyze_information_ladder --rescore data/information_ladder_analysis.json --output data/information_ladder_rescored.json
 # on Hugging Face Jobs (see the pattern below)
 RUN_REPO=<user>/esta-runs RUN_TAG=qwen7b-ladder STEPS=ladder LADDER_SPLIT=report INPUTS=qwen7b tools/hf_launch.sh
+RUN_REPO=<user>/esta-runs RUN_TAG=llama31-8b-ladder MODEL=meta-llama/Llama-3.1-8B-Instruct STEPS=ladder LADDER_SPLIT=report INPUTS=llama31-8b tools/hf_launch.sh
 ```
 
-The reported run used the code at commit `3437a4d`, where the scorer and the 50 items were frozen.
+The ladder uses no residual layer and no refusal direction. `INPUTS` only supplies the model's
+calibration, whose thresholds are recorded with the run; the tests use mean entropy and do not
+depend on it. All four reported runs used the code at commit `3437a4d`, where the scorer and the
+50 items were frozen.
 A rescore records the SHA-256 of the item file and says if it differs from the one the responses
 were generated from.
 
