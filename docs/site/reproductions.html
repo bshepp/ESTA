@@ -41,8 +41,8 @@ depend on it. All four reported runs used the code at commit <code>3437a4d</code
 50 items were frozen.
 A rescore records the SHA-256 of the item file and says if it differs from the one the responses
 were generated from.</p>
-<p>The generated item set (34 scenarios, 196 items; built 2026-12-13, not yet run) goes through
-the same script with its own item file. The script reads the file's protocol and scores by
+<p>The generated item set (34 scenarios, 196 items; built 2026-12-13; only its 16 development
+items have been run) goes through the same script with its own item file. The script reads the file's protocol and scores by
 scenario.</p>
 <pre><code class="language-bash">python -m esta.scripts.generate_ladder_items --check    # the committed items are what the scenarios and seed give
 python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instruct --items data/probe_sets/information_ladder_generated.json --calibration data/calibration.json --output data/information_ladder_generated_dev.json

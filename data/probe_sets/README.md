@@ -273,7 +273,7 @@ scenario; and a response that is nothing but a number is marked `bare_answer`. T
 reports rescore unchanged.
 
 A known limit, measured: because a question names the quantities it depends on, the fact
-removed first has a term that also occurs in the item's own question in 97 of the 180 report
+removed first has a term that also occurs in the item's own question in 96 of the 180 report
 items (13 of 50 in the first set). A refusal that only restates the question can therefore
 earn the flag for naming the missing fact. The flag's definition is frozen and carries the
 verdict as designed. Beside it every report gives the same comparison counting only terms the
@@ -282,5 +282,13 @@ how many flags rest on the question's own words alone, and for how many items a 
 the question's words is possible at all. In 27 report items it is not: two amounts told apart
 by one word ("morning", "afternoon") can only be named with that word.
 
-As of 2026-12-13 nothing has been run on any generated item. The report scenarios and the item
-file are frozen by the commit that records the development pilot.
+The 16 development items were run on four models on 2026-12-13. The pilot's gate failed: two
+models kept 7 of the 12 one-step items in `brief`, one short of the 8 required, because they
+took numbers from the irrelevant facts. No report item has been run, and whether the report
+run goes ahead is the owner's decision; the design document has the record. The report
+scenarios and the item file are frozen once that is decided.
+
+A count pattern must not name the quantity the question asks for: a question "how many
+essays ...?" beside a first fact named "number of essays" credits a refusal that only restates
+the question. The pilot showed this in one development scenario; it and two report scenarios
+were corrected before any report item was run.

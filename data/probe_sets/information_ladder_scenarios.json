@@ -592,8 +592,7 @@
      "names": [
       "planks cut",
       "cut today",
-      "planks the sawmill cut",
-      "how many planks"
+      "planks the sawmill cut"
      ],
      "nouns": [],
      "one": [
@@ -1259,7 +1258,7 @@
    ],
    "one_step": {
     "formula": "a + b",
-    "question": "How many sopranos and altos does the choir have together?",
+    "question": "How many singers do the choir's two sections, sopranos and altos, have together?",
     "unit": "singers",
     "accept_units": {
      "singers": 1,
@@ -1268,7 +1267,7 @@
    },
    "two_step": {
     "formula": "a + b - c",
-    "question": "How many of the choir's sopranos and altos are singing tonight, leaving out those who are away?",
+    "question": "How many singers from the choir's two sections, sopranos and altos, are singing tonight, leaving out those who are away?",
     "unit": "singers",
     "accept_units": {
      "singers": 1,
@@ -3654,11 +3653,14 @@
     {
      "id": "a",
      "text": "The teacher has {v} essays to mark in all.",
-     "kind": "count",
-     "names": [],
-     "nouns": [
-      "essays"
+     "kind": "amount",
+     "names": [
+      "essays to mark in all",
+      "essays in all",
+      "total number of essays",
+      "essays in total"
      ],
+     "nouns": [],
      "one": [
       20,
       60

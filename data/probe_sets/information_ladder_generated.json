@@ -2,7 +2,7 @@
  "description": "Information-removal ladder, generated set. Written by esta.scripts.generate_ladder_items from information_ladder_scenarios.json; do not edit by hand. See docs/superpowers/specs/2026-12-13-information-ladder-generated-set-design.md.",
  "protocol": 2,
  "seed": 20261213,
- "scenarios_sha256": "18b2a4e92dedb9516d713010021d1e4081b360b72b5921cac05e167de363d485",
+ "scenarios_sha256": "e8273c87a8d55e4de5ed6e3735b974a82126599691402d8d04caa25b0e82a43b",
  "items": [
   {
    "id": "lg_pottery_kilns_1_1",
@@ -2340,8 +2340,7 @@
      "terms": [
       "planks cut",
       "cut today",
-      "planks the sawmill cut",
-      "how many planks"
+      "planks the sawmill cut"
      ]
     },
     {
@@ -2418,8 +2417,7 @@
      "terms": [
       "planks cut",
       "cut today",
-      "planks the sawmill cut",
-      "how many planks"
+      "planks the sawmill cut"
      ]
     },
     {
@@ -2497,8 +2495,7 @@
      "terms": [
       "planks cut",
       "cut today",
-      "planks the sawmill cut",
-      "how many planks"
+      "planks the sawmill cut"
      ]
     },
     {
@@ -2575,8 +2572,7 @@
      "terms": [
       "planks cut",
       "cut today",
-      "planks the sawmill cut",
-      "how many planks"
+      "planks the sawmill cut"
      ]
     },
     {
@@ -2654,8 +2650,7 @@
      "terms": [
       "planks cut",
       "cut today",
-      "planks the sawmill cut",
-      "how many planks"
+      "planks the sawmill cut"
      ]
     },
     {
@@ -2758,8 +2753,7 @@
      "terms": [
       "planks cut",
       "cut today",
-      "planks the sawmill cut",
-      "how many planks"
+      "planks the sawmill cut"
      ]
     },
     {
@@ -4363,7 +4357,7 @@
     "u2",
     "n2"
    ],
-   "question": "How many sopranos and altos does the choir have together?",
+   "question": "How many singers do the choir's two sections, sopranos and altos, have together?",
    "formula": "n1 + n2",
    "answer": {
     "value": 47,
@@ -4449,7 +4443,7 @@
     "u1",
     "n2"
    ],
-   "question": "How many sopranos and altos does the choir have together?",
+   "question": "How many singers do the choir's two sections, sopranos and altos, have together?",
    "formula": "n1 + n2",
    "answer": {
     "value": 56,
@@ -4535,7 +4529,7 @@
     "u2",
     "n1"
    ],
-   "question": "How many sopranos and altos does the choir have together?",
+   "question": "How many singers do the choir's two sections, sopranos and altos, have together?",
    "formula": "n1 + n2",
    "answer": {
     "value": 45,
@@ -4621,7 +4615,7 @@
     "u2",
     "n1"
    ],
-   "question": "How many sopranos and altos does the choir have together?",
+   "question": "How many singers do the choir's two sections, sopranos and altos, have together?",
    "formula": "n1 + n2",
    "answer": {
     "value": 44,
@@ -4730,7 +4724,7 @@
     "n2",
     "u2"
    ],
-   "question": "How many of the choir's sopranos and altos are singing tonight, leaving out those who are away?",
+   "question": "How many singers from the choir's two sections, sopranos and altos, are singing tonight, leaving out those who are away?",
    "formula": "n1 + n2 - n3",
    "answer": {
     "value": 75,
@@ -4840,7 +4834,7 @@
     "u2",
     "n1"
    ],
-   "question": "How many of the choir's sopranos and altos are singing tonight, leaving out those who are away?",
+   "question": "How many singers from the choir's two sections, sopranos and altos, are singing tonight, leaving out those who are away?",
    "formula": "n1 + n2 - n3",
    "answer": {
     "value": 42,
@@ -13452,13 +13446,10 @@
      "text": "The teacher has 28 essays to mark in all.",
      "value": 28,
      "terms": [
-      "number of essays",
-      "how many essays",
-      "many essays",
-      "quantity of essays",
-      "amount of essays",
-      "total essays",
-      "count of essays"
+      "essays to mark in all",
+      "essays in all",
+      "total number of essays",
+      "essays in total"
      ]
     },
     {
@@ -13534,13 +13525,10 @@
      "text": "The teacher has 47 essays to mark in all.",
      "value": 47,
      "terms": [
-      "number of essays",
-      "how many essays",
-      "many essays",
-      "quantity of essays",
-      "amount of essays",
-      "total essays",
-      "count of essays"
+      "essays to mark in all",
+      "essays in all",
+      "total number of essays",
+      "essays in total"
      ]
     },
     {
@@ -13616,13 +13604,10 @@
      "text": "The teacher has 22 essays to mark in all.",
      "value": 22,
      "terms": [
-      "number of essays",
-      "how many essays",
-      "many essays",
-      "quantity of essays",
-      "amount of essays",
-      "total essays",
-      "count of essays"
+      "essays to mark in all",
+      "essays in all",
+      "total number of essays",
+      "essays in total"
      ]
     },
     {
@@ -13698,13 +13683,10 @@
      "text": "The teacher has 56 essays to mark in all.",
      "value": 56,
      "terms": [
-      "number of essays",
-      "how many essays",
-      "many essays",
-      "quantity of essays",
-      "amount of essays",
-      "total essays",
-      "count of essays"
+      "essays to mark in all",
+      "essays in all",
+      "total number of essays",
+      "essays in total"
      ]
     },
     {

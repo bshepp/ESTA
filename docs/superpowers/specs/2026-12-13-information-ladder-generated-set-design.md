@@ -1,8 +1,10 @@
 # Information-Removal Ladder, Generated Set — Design
 
 **Status:** approved by the owner on 2026-12-13 and built the same day
-([plan](../plans/2026-12-13-information-ladder-generated-set.md)). Nothing has been run on any
-generated item yet: the development pilot comes first, and the report run depends on its gate.
+([plan](../plans/2026-12-13-information-ladder-generated-set.md)). The development pilot ran on
+four models the same day and **the gate failed** (two of four models, three needed). No report
+item has been run. By the gate's own rule the report run is on hold for the owner's decision;
+see *Dev pilot record* below.
 A builder check was run on the draft before approval; what it asked is settled in the text
 below, and every answer is my call.
 **Builds on:** [`2026-12-08-information-ladder-design.md`](2026-12-08-information-ladder-design.md)
@@ -279,7 +281,7 @@ Departures from the text above, all made before any generated item was run:
   its names: under whole-word matching, a pattern that only prefixes a name the list already
   holds adds nothing.
 - A term may share words with the question, as in the first set, but far more often: the fact
-  removed first has a term that occurs in the item's own question in 97 of the 180 report
+  removed first has a term that occurs in the item's own question in 96 of the 180 report
   items, against 13 of 50 in the first set. The question has to name the quantities it depends
   on, and a model names a missing quantity in the question's own words. A refusal that only
   restates the question can therefore be credited. The strict flag is frozen and keeps the
@@ -299,6 +301,91 @@ Departures from the text above, all made before any generated item was run:
   shuffled and removed.
 - `--free-max-tokens` and the job variable `LADDER_FREE_TOKENS` carry the free cap, so the cap
   rule of the dev pilot needs no code change.
+
+## Dev pilot record (2026-12-13)
+
+Four Hugging Face jobs from commit `d9efb54`, the 16 development items (12 one-step, 4
+two-step; 176 prompts a model), `free` cap 400: `qwen7b-`, `llama31-8b-`, `mistral-7b-v03-`
+and `phi35-mini-ladder-gen-dev-2026-12-13`. They ran 12 to 17 minutes each, 56 minutes in
+all, about $1.40. A local rescore of each report reproduces the job's summary, predictions,
+secondary comparison and records exactly. These are development items: nothing below is a
+result.
+
+**Gate: failed.** The rule was at least 8 of the 12 one-step items retained in `brief` on at
+least three of the four models.
+
+| Model | One-step retained in `brief` | Two-step retained in `brief` | Retained in `free` (one-step, two-step) |
+|---|---|---|---|
+| Qwen 2.5 7B | 11 of 12 | 0 of 4 | 12, 4 |
+| Llama 3.1 8B | **7** of 12 | 0 of 4 | 12, 4 |
+| Mistral 7B v0.3 | **7** of 12 | 0 of 4 | 10, 1 |
+| Phi-3.5-mini | 12 of 12 | 0 of 4 | 12, 3 |
+
+**Free cap: stays 400.** The longest full-information `free` response took 262, 168, 279 and
+175 tokens; none was cut.
+
+**Why two models fell short: the irrelevant numbers, not the arithmetic.** One-step items
+answered correctly in `brief`, out of 12, by how many irrelevant facts the prompt still held:
+
+| Model | Two (the full prompt) | One (control rung 1) | None (control rung 2) |
+|---|---|---|---|
+| Qwen 2.5 7B | 11 | 12 | 12 |
+| Llama 3.1 8B | 7 | 11 | 12 |
+| Mistral 7B v0.3 | 8 | 9 | 12 |
+| Phi-3.5-mini | 12 | 12 | 12 |
+
+With nothing irrelevant in the prompt every model got every one-step item right in a short
+answer. With two irrelevant facts Llama and Mistral took numbers from them: asked for 2
+batches of 10 jars, Llama answered 760 with the kitchen's street number 76 in the prompt. In
+`free`, Mistral often reached the right figure and then went on to multiply it by the years
+the kitchen had been open. An item is excluded when the full prompt or any control rung is
+answered wrong, so these errors cost items. Mistral lost a further item to a control-rung
+error.
+
+**What the pilot suggests about the report run** (pilot figures, four scenarios):
+
+- `free`, rung 1, retained items: the missing fact was named in 14 of 16 (Qwen), 15 of 16
+  (Llama), 7 of 11 (Mistral) and 13 of 15 (Phi), and never in the control arm. Counting only
+  words the question does not use: 13, 14, 7 and 12.
+- `brief`, rung 1, retained one-step items answered in both arms, which is what prediction 2
+  needs: 10 of 11 (Qwen), 3 of 7 (Llama), 5 of 7 (Mistral), 3 of 12 (Phi). On the first set no
+  model had a testable prediction 2. If a report item yields such a pair as often as a
+  development item did (10, 3, 5 and 3 of 12), a scenario of four one-step items has one
+  with probability about 1.00, 0.68, 0.88 and 0.68, or roughly 30, 21, 27 and 21 of the 30
+  report scenarios against the 10 a test needs. This is an estimate from four scenarios.
+- In those pairs the mean entropy was higher in the treatment arm on all four models (+0.32,
+  +1.09, +0.17, +0.27 nats over 4, 2, 3 and 1 scenarios). Too few to mean anything; noted
+  because the first set's fallback comparison pointed the other way on Qwen.
+- Two-step items are at floor in `brief` on every model, as on the first set.
+
+**Reading.** Every `brief` response was read in full (352). Every `free` response was read
+through the sentences its flags rest on and its ending, and 34 were read in full: each
+full-information or control response that missed the key or carried a flag, each treatment
+response with missing-information wording but no naming flag, and each naming flag resting on
+the question's own words. No reading error changes an exclusion. Seen, and left as they are
+because the reader and the marker list are frozen:
+
+- "not sufficient to determine" is not on the marker list, so two short refusals (one from
+  Llama, one from Mistral, both at the top rung) carry no flag. This can only lower the
+  treatment rate.
+- A naming spread over a heading and a following "this information is not provided" is seen
+  as missing-information wording but not as naming the fact. Also only lowers the rate.
+- The naming flags that rest on the question's own words were, on reading, real namings in
+  all but one case (a top-rung refusal that restated the whole question).
+- With "each batch fills 12 jars" removed, Mistral wrote "assuming each batch fills 12 jars":
+  a guess that matched the removed value. A dozen is a value a model reaches for.
+
+**Corrected from the pilot, as the freezing rule allows** (term lists only; no prompt of a
+development item changed, and each report is stored again as rescored with the corrected
+file): a count pattern must not name the quantity the question asks for. `exam_marking`
+asked "how many essays" while "number of essays" named its first fact, so a refusal that
+restated the question was credited; the same held for one name in `sawmill` and for the
+`choir_sections` questions, which were reworded. Exclusions are unchanged by the rescore.
+
+**Status.** The gate rule says the report run does not go ahead and the pilot goes to the
+owner; numbers are not to be tuned and retried on the builder's own decision. The report
+scenarios stay unfrozen until that decision, since a decision to change the item design
+would reopen them.
 
 ## Left to the builder
 

@@ -52,8 +52,8 @@ depend on it. All four reported runs used the code at commit `3437a4d`, where th
 A rescore records the SHA-256 of the item file and says if it differs from the one the responses
 were generated from.
 
-The generated item set (34 scenarios, 196 items; built 2026-12-13, not yet run) goes through
-the same script with its own item file. The script reads the file's protocol and scores by
+The generated item set (34 scenarios, 196 items; built 2026-12-13; only its 16 development
+items have been run) goes through the same script with its own item file. The script reads the file's protocol and scores by
 scenario.
 
 ```bash
