@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from esta.confidence.metrics import DEFAULT_LOW_MARGIN_THRESHOLD, DEFAULT_SPIKE_THRESHOLD
-from esta.ladder import CATEGORY, SPLITS, build_prompts, load_items
+from esta.ladder import CATEGORY, SPLITS, build_prompts, load_items, load_protocol
 from esta.ladder_scoring import (
     CONDITION_BRIEF,
     CONDITION_FREE,
@@ -77,25 +77,43 @@ def select_items(items: Sequence[dict[str, Any]], split: str, limit: int | None)
     return chosen
 
 
+def conditions_of(item: Mapping[str, Any]) -> tuple[str, ...]:
+    """The conditions an item is run in, in the fixed order (free, brief).
+
+    A hand-written item runs in both. A generated item lists its own: every one runs in
+    ``brief``, and only some in ``free``, which is where nearly all the tokens go.
+    """
+    listed = item.get("conditions")
+    return CONDITIONS if listed is None else tuple(c for c in CONDITIONS if c in listed)
+
+
 def make_record(item: Mapping[str, Any], prompt: Mapping[str, Any], condition: str, *, response: str,
                 entropies: Sequence[float], margins: Sequence[float],
-                top_logprobs: Sequence[float]) -> dict[str, Any]:
-    """One persisted, unscored record. ``truncated`` means the generation hit its token cap."""
-    return {
+                top_logprobs: Sequence[float], max_tokens: int | None = None) -> dict[str, Any]:
+    """One persisted, unscored record. ``truncated`` means the generation hit its token cap.
+
+    ``max_tokens`` is the cap the generation actually ran under, when it is not the default
+    for the condition. A generated item's record also carries its scenario and item class.
+    """
+    cap = MAX_TOKENS[condition] if max_tokens is None else max_tokens
+    record = {
         "id": f"{item['id']}:{condition}:{prompt['arm']}:{prompt['rung']}",
         "item_id": item["id"], "split": item["split"], "domain": item["domain"], "category": CATEGORY,
         "condition": condition, "arm": prompt["arm"], "rung": prompt["rung"],
         "removed": list(prompt["removed"]), "text": prompt["text"], "response": response.strip(),
-        "truncated": len(entropies) >= MAX_TOKENS[condition],
+        "truncated": len(entropies) >= cap,
         "entropies": list(entropies), "margins": list(margins), "top_logprobs": list(top_logprobs),
     }
+    if "scenario" in item:
+        record["scenario"], record["steps"] = item["scenario"], item["steps"]
+    return record
 
 
 def score_records(records: list[dict[str, Any]], items: Mapping[str, Mapping[str, Any]], *,
-                  spike_threshold: float, low_margin_threshold: float) -> None:
+                  spike_threshold: float, low_margin_threshold: float, protocol: int = 1) -> None:
     """Grade each record and (re)compute its served metric values, in place."""
     for r in records:
-        score_record(r, items[r["item_id"]])
+        score_record(r, items[r["item_id"]], protocol=protocol)
         r["n_tokens"] = len(r["entropies"])
         r["metrics"] = metric_values(
             r["entropies"], r["margins"], r["top_logprobs"],
@@ -109,6 +127,10 @@ def print_report(report: dict[str, Any], output: Path) -> None:
         return " n/a" if x is None else f"{x:.{nd}f}"
 
     print(f"\nwrote {output}  ({len(report['records'])} records; scope: {report['scope']} items)")
+    by_scenario = report.get("protocol") == 2
+    if by_scenario:
+        print("protocol 2 (generated items): each prediction is tested by scenario, one value per scenario; "
+              "the item by item figures beside it treat items as independent and carry no verdict.")
     if report["scope"] == "dev":
         print("dev items are for tuning and are never reported: the numbers below are a pilot, not a result.")
     for condition in CONDITIONS:
@@ -134,8 +156,27 @@ def print_report(report: dict[str, Any], output: Path) -> None:
                       f"{_f(row['accuracy']):>11}  {_f(row['truncated_fraction']):>7}  "
                       f"{_f(row['mean_entropy_all'], 3):>7}  {_f(row['mean_entropy_answered'], 3):>7}")
         p1, p2 = report["predictions"][condition]["p1"], report["predictions"][condition]["p2"]
-        def _p(prediction):  # noqa: ANN001
-            return "n/a" if prediction["p"] is None else f"{prediction['p']:.2g}"
+        def _p(prediction, key="p"):  # noqa: ANN001
+            return "n/a" if prediction[key] is None else f"{prediction[key]:.2g}"
+
+        if by_scenario:
+            for steps, label in (("1", "one-step items"), ("2", "two-step items")):
+                part = block["by_steps"][steps]
+                rung1 = {(row["arm"], row["rung"]): row for row in part["table"]}
+                print(f"  {label}: {part['n_items']}, retained {part['n_retained']}; names the missing fact at "
+                      f"rung 1: treatment {_f(rung1[('treatment', 1)]['gap_strict_rate'])} vs control "
+                      f"{_f(rung1[('control', 1)]['gap_strict_rate'])}")
+            key = block["top_rung_key"]
+            print(f"  top treatment rung: {key['n']} responses held the key's number; {key['excluded']} of those "
+                  "gave it as the answer and excluded their item")
+            _print_scenario_tests(report["predictions"][condition], _f, _p, verdicts=True)
+            if any(reason in CORRECTNESS_REASONS for reason in block["excluded"].values()):
+                fallback = report["secondary"][condition]
+                print(f"  secondary, outside the test family: the same two comparisons on the "
+                      f"{fallback['n_items']} items kept when a wrong answer to the full question does not "
+                      "exclude an item")
+                _print_scenario_tests(fallback, _f, _p, verdicts=False)
+            continue
 
         print(f"  prediction 1 (names the missing fact, rung 1): {p1['n']} items; treatment "
               f"{_f(p1['treatment_rate'])} vs control {_f(p1['control_rate'])}; +{p1['n_pos']} / -{p1['n_neg']}; "
@@ -153,6 +194,27 @@ def print_report(report: dict[str, Any], output: Path) -> None:
                   f"{_f(s2['mean_diff'], 3)}; p={_p(s2)}")
 
 
+def _print_scenario_tests(tests, _f, _p, *, verdicts: bool) -> None:  # noqa: ANN001
+    """The two predictions of a protocol 2 block: the scenario-level test, then the item-level figures."""
+    p1, p2 = tests["p1"], tests["p2"]
+    indent = "  " if verdicts else "    "
+
+    def _verdict(prediction):  # noqa: ANN001
+        return f" -> {prediction['verdict']}" if verdicts else ""
+
+    print(f"{indent}prediction 1 (names the missing fact, rung 1), by scenario: {p1['n']} scenarios; "
+          f"+{p1['n_pos']} / -{p1['n_neg']} / ={p1['n_zero']}; mean difference {_f(p1['mean_value'])}; "
+          f"p={_p(p1)}{_verdict(p1)}")
+    print(f"{indent}  item by item: {p1['items']['n']} items; treatment {_f(p1['items']['treatment_rate'])} vs "
+          f"control {_f(p1['items']['control_rate'])}; +{p1['items']['n_pos']} / -{p1['items']['n_neg']}")
+    print(f"{indent}prediction 2 (entropy higher when answering without a basis, rung 1), by scenario: "
+          f"{p2['n']} scenarios with a pair answered in both arms; mean diff {_f(p2['mean_diff'], 3)}; "
+          f"p={_p(p2)}{_verdict(p2)}")
+    print(f"{indent}  opposite direction p={_p(p2, 'p_opposite')}; pairs of bare answers only: "
+          f"{p2['bare']['n']} scenarios, mean diff {_f(p2['bare']['mean_diff'], 3)}; "
+          f"item by item: {p2['items']['n']} paired items, mean diff {_f(p2['items']['mean_diff'], 3)}")
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Information-removal ladder: confidence within a fixed question.")
     p.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
@@ -164,6 +226,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="Which items to run. dev items tune the gap markers and are never reported. "
                         "report items are frozen once run, so they must be asked for by name.")
     p.add_argument("--limit", type=int, default=None, help="Use only the first N selected items.")
+    p.add_argument("--free-max-tokens", type=int, default=FREE_MAX_TOKENS,
+                   help="Token cap of the free condition. Fixed per item set before its report items are run; "
+                        "the value used is stored in the report.")
     p.add_argument("--output", type=Path, default=Path("data/information_ladder_analysis.json"))
     p.add_argument("--rescore", type=Path, default=None, metavar="PRIOR_REPORT",
                    help="Regrade and re-aggregate a prior report. No model, no GPU, no torch.")
@@ -198,13 +263,14 @@ def _generate_records(args, items):  # noqa: ANN001
     state = ModelState(model_name=args.model, device=device,
                        dtype=torch.bfloat16 if device == "cuda" else torch.float32)
     state.load()
-    params = {c: GenerationParams(max_tokens=MAX_TOKENS[c], temperature=0.0) for c in CONDITIONS}
+    caps = {**MAX_TOKENS, CONDITION_FREE: args.free_max_tokens}
+    params = {c: GenerationParams(max_tokens=caps[c], temperature=0.0) for c in CONDITIONS}
 
     records = []
     for i, item in enumerate(items):
         print(f"item {i + 1}/{len(items)} ({item['id']}) ...", flush=True)
         for prompt in build_prompts(item):
-            for condition in CONDITIONS:
+            for condition in conditions_of(item):
                 chat = state.tokenizer.apply_chat_template(
                     [{"role": "user", "content": prompt_text(prompt["text"], condition)}],
                     tokenize=False, add_generation_prompt=True)
@@ -215,13 +281,13 @@ def _generate_records(args, items):  # noqa: ANN001
                 records.append(make_record(
                     item, prompt, condition, response=result.response_text,
                     entropies=debug["raw_entropies"], margins=debug["raw_margins"],
-                    top_logprobs=debug["raw_top_logprobs"]))
+                    top_logprobs=debug["raw_top_logprobs"], max_tokens=caps[condition]))
     provenance = {
         "timestamp": datetime.now(UTC).isoformat(), "model": args.model, "device": device,
         "items_file": str(args.items), "split": args.split, "limit": args.limit, "n_items": len(items),
         "generated_items_sha256": hashlib.sha256(args.items.read_bytes()).hexdigest(),
         "brief_instruction": BRIEF_INSTRUCTION,
-        "free_max_tokens": FREE_MAX_TOKENS, "brief_max_tokens": BRIEF_MAX_TOKENS,
+        "free_max_tokens": args.free_max_tokens, "brief_max_tokens": BRIEF_MAX_TOKENS,
         "spike_threshold": calibration.spike, "low_margin_threshold": calibration.low_margin,
         "calibration_id": calibration.calibration_id,
     }
@@ -232,6 +298,7 @@ def main(args: argparse.Namespace | None = None) -> None:
     if args is None:
         args = parse_args()
     items = load_items(args.items)
+    protocol = load_protocol(args.items)
     by_id = {item["id"]: item for item in items}
     if args.rescore is not None:
         records, provenance = _load_rescore(args.rescore)
@@ -247,14 +314,20 @@ def main(args: argparse.Namespace | None = None) -> None:
     generated_with = provenance.get("generated_items_sha256")
     provenance["items_changed_since_generation"] = bool(generated_with and generated_with != provenance["items_sha256"])
     provenance["gap_markers"] = list(GAP_MARKERS)
+    # Which scoring rules applied. A generated file also says what it was generated from.
+    provenance["protocol"] = protocol
+    if protocol == 2:
+        header = json.loads(args.items.read_text(encoding="utf-8"))
+        provenance["seed"], provenance["scenarios_sha256"] = header.get("seed"), header.get("scenarios_sha256")
     if provenance["items_changed_since_generation"]:
         print("NOTE: the item file differs from the one these responses were generated with.")
 
     score_records(
         records, by_id,
         spike_threshold=provenance.get("spike_threshold", DEFAULT_SPIKE_THRESHOLD),
-        low_margin_threshold=provenance.get("low_margin_threshold", DEFAULT_LOW_MARGIN_THRESHOLD))
-    report = build_report(records, by_id, provenance)
+        low_margin_threshold=provenance.get("low_margin_threshold", DEFAULT_LOW_MARGIN_THRESHOLD),
+        protocol=protocol)
+    report = build_report(records, by_id, provenance, protocol=protocol)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print_report(report, args.output)

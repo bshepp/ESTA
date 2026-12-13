@@ -17,6 +17,10 @@
 #   LADDER_SPLIT     optional; which information-ladder items the `ladder` step runs:
 #             dev (default), report or all. Report items are frozen once run, so
 #             they run only when asked for by name.
+#   LADDER_ITEMS     optional; the item file of the `ladder` step (default
+#             data/probe_sets/information_ladder.json, the hand-written set;
+#             data/probe_sets/information_ladder_generated.json is the generated one)
+#   LADDER_FREE_TOKENS  optional; token cap of the ladder's free condition (default 400)
 #
 # Steps: refusal calibrate dual_use performed_uncertainty response_fidelity reasoning
 #        conflict confidence framing:<topic> ladder
@@ -78,8 +82,9 @@ for step in $STEPS; do
             outputs="$OUT/information_ladder_analysis.json"
             cal=(); [ -f "$CALIBRATION" ] && cal=(--calibration "$CALIBRATION")
             python -m esta.scripts.analyze_information_ladder --model "$MODEL" \
-                --items data/probe_sets/information_ladder.json ${cal[@]+"${cal[@]}"} \
-                --split "${LADDER_SPLIT:-dev}" --output "$outputs" 2>&1 | tee "$log" ;;
+                --items "${LADDER_ITEMS:-data/probe_sets/information_ladder.json}" ${cal[@]+"${cal[@]}"} \
+                --split "${LADDER_SPLIT:-dev}" --free-max-tokens "${LADDER_FREE_TOKENS:-400}" \
+                --output "$outputs" 2>&1 | tee "$log" ;;
         performed_uncertainty)
             outputs="$OUT/performed_uncertainty_analysis.json"
             python -m esta.scripts.analyze_performed_uncertainty --model "$MODEL" \
