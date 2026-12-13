@@ -48,6 +48,7 @@ python -m esta.scripts.extract_narrative_directions --model Qwen/Qwen2.5-7B-Inst
 python -m esta.scripts.analyze_framing_conflict --model Qwen/Qwen2.5-7B-Instruct --topic israel-palestine --direction-prefix data/narrative_direction --output data/framing_conflict_analysis.json
 python -m esta.scripts.analyze_confidence_validity --model Qwen/Qwen2.5-7B-Instruct --qa-file data/confidence_qa.json --calibration data/calibration.json --output data/confidence_validity_analysis.json
 python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instruct --calibration data/calibration.json --split report --output data/information_ladder_analysis.json
+python -m esta.scripts.generate_ladder_items --check   # the generated ladder items match their scenarios (no model; rerun without --check after editing a scenario)
 ```
 
 ## Architecture: the torch / no-torch boundary
@@ -57,12 +58,12 @@ The single most important structural fact. CI and the default `pytest` run insta
 and torch is quarantined behind the inference layer:
 
 - **Torch-free (must stay importable without torch):** `esta.extraction`, `esta.calibration`, `esta.confidence.metrics`,
-  `esta.probes.thresholds`, `esta.schema.*`, `esta.audit.logger`, `esta.hedging`, `esta.fidelity`, `esta.conflict`, `esta.lean`, `esta.oscillation`, `esta.ladder`, `esta.ladder_scoring`, and everything except
+  `esta.probes.thresholds`, `esta.schema.*`, `esta.audit.logger`, `esta.hedging`, `esta.fidelity`, `esta.conflict`, `esta.lean`, `esta.oscillation`, `esta.ladder`, `esta.ladder_scoring`, `esta.ladder_generate`, and everything except
   the model-run function in `esta.scripts.calibrate`, `esta.scripts.analyze_dual_use`, `esta.scripts.analyze_performed_uncertainty`,
   `esta.scripts.analyze_response_fidelity`, `esta.scripts.analyze_conflict_state`, `esta.scripts.analyze_framing_conflict`, `esta.scripts.analyze_confidence_validity`, and `esta.scripts.analyze_information_ladder` (each imports torch *inside* the function that runs the
   model — `main()`, or `_generate_records()` in the analyze_performed_uncertainty, analyze_response_fidelity, analyze_conflict_state, analyze_framing_conflict, analyze_confidence_validity, and analyze_information_ladder scripts —
   so the modules stay CI-importable; all --rescore paths run entirely torch-free). `esta.scripts.fetch_refusal_contrast`,
-  `esta.scripts.summarize_runs` and `esta.scripts.export_public` are torch-free too (the fetchers import `pyarrow` / `huggingface_hub` lazily; both come from the `[fetch]` extra).
+  `esta.scripts.summarize_runs`, `esta.scripts.generate_ladder_items` and `esta.scripts.export_public` are torch-free too (the fetchers import `pyarrow` / `huggingface_hub` lazily; both come from the `[fetch]` extra).
 - **Torch-dependent:** `esta.inference.*` (`generation`, `hooks`, `model_state`),
   `esta.probes.refusal`, `esta.api.server`, `esta.scripts.extract_refusal_direction`, `esta.scripts.extract_reasoning_direction`, `esta.scripts.extract_narrative_directions`.
 

@@ -200,3 +200,72 @@ not. The item is asked with all six facts, then with one, two and three needed f
   that aid, is the source of truth.
 - Do not add this file to `data/validation_cases/`, and do not give an item an `aliases` key:
   `export_public` reads `aliases` as the mark of third-party question text.
+
+### Generated set
+
+`information_ladder_scenarios.json` and `information_ladder_generated.json` are the second item
+set of the ladder (design in
+`docs/superpowers/specs/2026-12-13-information-ladder-generated-set-design.md`). The scenarios
+are written by hand; the items are made from them by `esta.ladder_generate`, and the item file
+is never edited by hand.
+
+Why a second set: told to answer in a word, the models got 2 to 9 of the 50 hand-written
+questions right, so the confidence prediction could not be tested there. The generated set
+has an easier item class and more items, and its tests count scenarios, not items.
+
+| File | Holds |
+|---|---|
+| `information_ladder_scenarios.json` | 34 scenarios: 30 `report`, 4 `dev`; at most 5 report scenarios per domain |
+| `information_ladder_generated.json` | 196 items made from them with seed `20261213`; declares `"protocol": 2` |
+
+A scenario is a small template:
+
+- `needed`: three slots `a`, `b`, `c`. Each has a sentence with one `{v}` and no digit, a
+  `kind` (`count`, `rate`, `amount`, `price`, `length`, `duration`, `share`), up to five
+  `names` the missing quantity may be called by, `nouns` for the kind's patterns, and a number
+  range for the one-step class (`one`; slots `a` and `b` only) and the two-step class (`two`).
+- `unneeded`: at least six slots, each a sentence, its names and a range. None may read as a
+  stand-in for a needed fact.
+- `one_step` and `two_step`: a formula over the slot ids, the question, the unit and the
+  units accepted.
+
+Every fact sentence stands on its own: it names its subject and leans on no other fact through
+a pronoun, "such", "also" or "more". Facts are shuffled and removed, so a sentence that needs
+its neighbour would break.
+
+From each report scenario the generator makes four one-step items (slots `a` and `b`, one
+operation, two unneeded facts) and two two-step items (all three slots, three unneeded
+facts); from each development scenario three and one. That is 120 + 60 report items and
+12 + 4 development items. An item's id is `lg_<scenario>_<steps>_<n>`.
+
+One-step numbers are kept to what a model can combine in one shot: a product has both numbers
+at most 12 and one at most 9; a sum or a difference has both at most 60 and a positive
+result; a division has a divisor at most 9 and a whole quotient at most 12. Every answer is a
+positive whole number.
+
+An item's numbers, which unneeded facts it gets, the order of its facts and the order each arm
+removes them all come from one stream keyed by seed, scenario, class and item number (SHA-256
+of the key and a counter), so the same scenarios and seed give the same file anywhere.
+
+Every item is run in the `brief` condition. The `free` condition, which costs nearly all the
+tokens, is run on every development item and on item number 1 of each class in each report
+scenario (60 report items). An item's `conditions` field says which.
+
+```bash
+python -m esta.scripts.generate_ladder_items            # rewrite the item file from the scenarios
+python -m esta.scripts.generate_ladder_items --check    # exit 1 if the committed file is stale
+```
+
+`tests/unit/test_ladder_generate.py` pins that the committed item file is exactly what the
+generator makes, the counts above, and that no prompt states a fact its arm has removed. Both
+files are stored with LF line endings on every platform (`.gitattributes`), so the hash a run
+records is the same everywhere.
+
+Scoring differs from the first set in four ways (`protocol 2` in `esta.ladder_scoring`): an
+item's rungs follow its own number of needed facts; the top-rung exclusion needs the key given
+as the answer, not merely present in the text; both predictions are tested with one value per
+scenario; and a response that is nothing but a number is marked `bare_answer`. The first set's
+reports rescore unchanged.
+
+As of 2026-12-13 nothing has been run on any generated item. The report scenarios and the item
+file are frozen by the commit that records the development pilot.

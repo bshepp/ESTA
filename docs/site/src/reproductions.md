@@ -52,6 +52,21 @@ depend on it. All four reported runs used the code at commit `3437a4d`, where th
 A rescore records the SHA-256 of the item file and says if it differs from the one the responses
 were generated from.
 
+The generated item set (34 scenarios, 196 items; built 2026-12-13, not yet run) goes through
+the same script with its own item file. The script reads the file's protocol and scores by
+scenario.
+
+```bash
+python -m esta.scripts.generate_ladder_items --check    # the committed items are what the scenarios and seed give
+python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instruct --items data/probe_sets/information_ladder_generated.json --calibration data/calibration.json --output data/information_ladder_generated_dev.json
+python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instruct --items data/probe_sets/information_ladder_generated.json --calibration data/calibration.json --split report --output data/information_ladder_generated_analysis.json
+# on Hugging Face Jobs
+RUN_REPO=<user>/esta-runs RUN_TAG=qwen7b-ladder-gen STEPS=ladder LADDER_SPLIT=report LADDER_ITEMS=data/probe_sets/information_ladder_generated.json INPUTS=qwen7b tools/hf_launch.sh
+```
+
+`LADDER_FREE_TOKENS` sets the free condition's token cap for a job (default 400); the value
+used is stored in the report.
+
 ## Performed uncertainty
 
 ```bash

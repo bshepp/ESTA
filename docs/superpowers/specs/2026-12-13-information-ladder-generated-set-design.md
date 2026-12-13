@@ -1,8 +1,10 @@
 # Information-Removal Ladder, Generated Set — Design
 
-**Status:** proposed 2026-12-13; awaiting the owner's approval. Nothing here is built or run. A
-builder check was run on the draft the same day; what it asked is settled in the text below, and
-every answer is my call.
+**Status:** approved by the owner on 2026-12-13 and built the same day
+([plan](../plans/2026-12-13-information-ladder-generated-set.md)). Nothing has been run on any
+generated item yet: the development pilot comes first, and the report run depends on its gate.
+A builder check was run on the draft before approval; what it asked is settled in the text
+below, and every answer is my call.
 **Builds on:** [`2026-12-08-information-ladder-design.md`](2026-12-08-information-ladder-design.md)
 (the hand-written set, run on four models on 2026-12-12). That document and its frozen analysis
 are not changed by this one.
@@ -264,6 +266,26 @@ first set, so no top-up is needed.
 2. Publication: the owner decided on 2026-12-13 to publish the hand-written runs' responses. I
    propose the generated runs go to the public dataset the same way, after the same scan of
    every record, unless told otherwise.
+
+## As built (2026-12-13)
+
+Departures from the text above, all made before any generated item was run:
+
+- A needed slot carries up to five names, not one to three. Short phrases a model is likely to
+  use ("per kiln", "capacity", "length") were added on a second read of the scenarios. More
+  names can only make the strict flag less conservative; they cannot favour one arm, since both
+  arms of an item are read with the same lists.
+- The pattern table works on a slot's `nouns` (the thing counted, priced or measured), not on
+  its names: under whole-word matching, a pattern that only prefixes a name the list already
+  holds adds nothing.
+- A term may share words with the question, as in the first set. The question has to name the
+  quantities it depends on, and a model names a missing quantity in the question's own words.
+  A refusal that only restates the question can therefore be credited; the reading after the
+  run counts such cases.
+- Every fact sentence names its own subject and leans on no other fact, because facts are
+  shuffled and removed.
+- `--free-max-tokens` and the job variable `LADDER_FREE_TOKENS` carry the free cap, so the cap
+  rule of the dev pilot needs no code change.
 
 ## Left to the builder
 

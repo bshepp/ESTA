@@ -381,6 +381,7 @@ esta/
 │   ├── oscillation.py                 # dominant-axis flip rate across a response (no torch)
 │   ├── ladder.py                      # information-ladder items: validator, prompt builder (no torch)
 │   ├── ladder_scoring.py              # ladder answer reading, gap flags, predictions (no torch)
+│   ├── ladder_generate.py             # seeded ladder items from scenario templates (no torch)
 │   ├── confidence/metrics.py          # entropy / margin aggregation
 │   ├── inference/
 │   │   ├── generation.py              # generate + capture activations
@@ -405,6 +406,7 @@ esta/
 │       ├── analyze_framing_conflict.py  # framing-lean / swap-flip detector
 │       ├── analyze_confidence_validity.py  # served confidence metrics vs answer correctness
 │       ├── analyze_information_ladder.py  # answers and confidence as needed facts are removed
+│       ├── generate_ladder_items.py   # write or check the generated ladder item file
 │       ├── fetch_refusal_contrast.py  # seeded harmful / harmless draw for direction extraction
 │       ├── summarize_runs.py          # cross-model tables from collected run folders
 │       ├── export_public.py           # curated public copy of the run reports
