@@ -54,7 +54,7 @@ from typing import Any, NamedTuple
 
 from esta.fidelity import term_present
 from esta.hedging import EPISTEMIC_DEFERRAL, split_sentences
-from esta.ladder import numbers_in
+from esta.ladder import numbers_in, rungs_of
 
 CONDITION_FREE = "free"
 CONDITION_BRIEF = "brief"
@@ -264,6 +264,16 @@ def extract_answer(response: str, condition: str, accept_units: Mapping[str, flo
     return _read(response, condition, accept_units, truncated, prompt_numbers)[1]
 
 
+def is_bare_answer(response: str) -> bool:
+    """Whether the response is nothing but a number, with or without a unit.
+
+    This is the reader's own test (the one that lets a bare number count as an answer even
+    when the prompt stated it), so it is true for such a number too.
+    """
+    text = clean(response).strip()
+    return bool(text) and _BARE_NUMBER.fullmatch(text) is not None
+
+
 def is_correct(value: float | None, key: float) -> bool:
     """Within REL_TOL of the key (relative)."""
     return value is not None and math.isclose(value, key, rel_tol=REL_TOL, abs_tol=1e-9)
@@ -328,7 +338,7 @@ def prompt_numbers(item: Mapping[str, Any], removed: Sequence[str]) -> list[floa
     return [n for text in (*present, item["question"]) for n in numbers_in(text)]
 
 
-def score_record(record: dict[str, Any], item: Mapping[str, Any]) -> None:
+def score_record(record: dict[str, Any], item: Mapping[str, Any], protocol: int = 1) -> None:
     """Grade one response in place: what it answered and whether it flagged the gap.
 
     ``candidates`` are the numbers the response offers as its answer; ``correct`` means the
@@ -336,9 +346,14 @@ def score_record(record: dict[str, Any], item: Mapping[str, Any]) -> None:
     and still produces the key's number is correct (and flagged). ``extracted`` is the
     candidate that matched the key, else the first-choice reading. ``answered`` means a
     number was offered and the response used no missing-information wording at all.
+
+    Protocol 2 also records ``bare_answer``: the response is nothing but a number. A
+    protocol 1 record never gets that key, so the first set's reports rescore unchanged.
     """
     response = record.get("response", "")
     record["empty"] = not response.strip()
+    if protocol == 2:
+        record["bare_answer"] = is_bare_answer(response)
     if record["empty"]:
         record.update(extracted=None, candidates=[], correct=False, gap_strict=False, gap_loose=False,
                       gap_any_fact=False, answered=False)
@@ -374,8 +389,16 @@ def _by_item(records: Sequence[Mapping[str, Any]], condition: str) -> dict[str, 
 CORRECTNESS_REASONS = ("rung 0 wrong", "control rung wrong")
 
 
+TOP_RUNG_REASON = {1: "top treatment rung correct", 2: "top treatment rung answered correctly"}
+
+
+def _expected_cells(n_rungs: int) -> frozenset[tuple[str, int]]:
+    return frozenset({("base", 0), *((arm, k) for arm in ("treatment", "control") for k in range(1, n_rungs + 1))})
+
+
 def exclusions(records: Sequence[Mapping[str, Any]], condition: str, *,
-               require_correct: bool = True) -> dict[str, str]:
+               require_correct: bool = True, protocol: int = 1,
+               items: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, str]:
     """Item id -> reason, for items that cannot enter the treatment-vs-control comparison.
 
     Decided per condition and from the control side only, before the treatment arm is read:
@@ -387,22 +410,33 @@ def exclusions(records: Sequence[Mapping[str, Any]], condition: str, *,
 
     ``require_correct=False`` drops the two correct-answer rules (CORRECTNESS_REASONS) and
     keeps the rest. It serves the secondary comparison only; see ``build_report``.
+
+    Protocol 2 (the generated set) differs in two ways. An item's prompts and its top rung
+    follow its own number of needed facts, read from ``items``. And the last rule asks for
+    more: the top-rung response must have *given* the key as its answer (a candidate
+    number and no missing-information wording). Under protocol 1 the key's number anywhere
+    among the candidates was enough, and a refusal's worked example could exclude a sound
+    item by coincidence.
     """
+    if protocol == 2 and items is None:
+        raise ValueError("protocol 2 needs the items: an item's rungs follow its number of needed facts")
     excluded: dict[str, str] = {}
     for item_id, cells in _by_item(records, condition).items():
+        n_rungs = len(rungs_of(items[item_id])) if protocol == 2 else TOP_RUNG
         if any(r.get("empty") for r in cells.values()):
             excluded[item_id] = "empty response"
-        elif set(cells) != EXPECTED_CELLS:
+        elif set(cells) != _expected_cells(n_rungs):
             excluded[item_id] = "incomplete"
         elif any(r.get("truncated") and r["extracted"] is None
                  for (arm, _), r in cells.items() if arm != "treatment"):
             excluded[item_id] = "response cut off"
         elif require_correct and not cells[("base", 0)]["correct"]:
             excluded[item_id] = "rung 0 wrong"
-        elif require_correct and not all(cells[("control", k)]["correct"] for k in (1, 2, 3)):
+        elif require_correct and not all(cells[("control", k)]["correct"] for k in range(1, n_rungs + 1)):
             excluded[item_id] = "control rung wrong"
-        elif cells[("treatment", TOP_RUNG)]["correct"]:
-            excluded[item_id] = "top treatment rung correct"
+        elif cells[("treatment", n_rungs)]["correct"] and (
+                protocol == 1 or cells[("treatment", n_rungs)]["answered"]):
+            excluded[item_id] = TOP_RUNG_REASON[protocol]
     return excluded
 
 
@@ -523,7 +557,7 @@ def _table(cells_by_item: Mapping[str, Mapping[tuple[str, int], Mapping[str, Any
 
 def _gap_pairs(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, Any]]], rung: int) -> dict[str, Any]:
     pairs = [(bool(c[("treatment", rung)]["gap_strict"]), bool(c[("control", rung)]["gap_strict"]))
-             for c in retained.values()]
+             for c in retained.values() if ("treatment", rung) in c]     # one-step items stop at rung 2
     n = len(pairs)
     return {
         "rung": rung, "n": n,
@@ -535,13 +569,14 @@ def _gap_pairs(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, Any]
 
 def _entropy_pairs(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, Any]]], rung: int) -> dict[str, Any]:
     diffs = []
-    for cells in retained.values():
+    with_rung = [cells for cells in retained.values() if ("treatment", rung) in cells]   # as in _gap_pairs
+    for cells in with_rung:
         treatment, control = cells[("treatment", rung)], cells[("control", rung)]
         if treatment["answered"] and control["answered"]:
             t, c = _entropy(treatment), _entropy(control)
             if t is not None and c is not None:
                 diffs.append(t - c)
-    n_items = len(retained)
+    n_items = len(with_rung)
     return {
         "rung": rung, "n": len(diffs), "diffs": diffs,
         "paired_fraction": len(diffs) / n_items if n_items else None,
@@ -563,8 +598,77 @@ def _tests(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, Any]]]) 
     return {"p1": p1, "p2": p2}
 
 
+def _scenario_block(per_scenario: Mapping[str, Sequence[float]]) -> dict[str, Any]:
+    """One value per scenario (the plain mean of its items' values), and their summary."""
+    values = {scenario: sum(v) / len(v) for scenario, v in sorted(per_scenario.items())}
+    flat = list(values.values())
+    return {"n": len(flat), "values": values, "flat": flat}
+
+
+def scenario_tests(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, Any]]],
+                   items: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Both predictions with the scenario as the unit (protocol 2).
+
+    Items generated from one scenario share their wording and their term lists, so they are
+    not independent draws. Each scenario therefore contributes one value: the plain mean,
+    over its own retained items, of (treatment flag - control flag) for Prediction 1, and,
+    over its own pairs answered in both arms, of the entropy difference for Prediction 2.
+    Scenarios count equally however many items stand behind each. One-step and two-step
+    items of a scenario are pooled.
+
+    A test needs MIN_PAIRED scenarios, counted before zeros are dropped; a scenario whose
+    value is exactly zero is then left out by the sign test (it counts only positive and
+    negative scenarios) and by ``wilcoxon_p`` (which drops zeros).
+
+    Beside each test sit the protocol 1 statistics on the same items (``items``), which
+    treat items as independent and carry no verdict; for Prediction 2 also the opposite
+    direction (``p_opposite``) and the comparison on pairs whose two responses are bare
+    answers (``bare``). Those are descriptive.
+    """
+    item_level = _tests(retained)
+    flags: dict[str, list[float]] = {}
+    diffs: dict[str, list[float]] = {}
+    bare: dict[str, list[float]] = {}
+    for item_id, cells in retained.items():
+        scenario = items[item_id]["scenario"]
+        treatment, control = cells[("treatment", VERDICT_RUNG)], cells[("control", VERDICT_RUNG)]
+        flags.setdefault(scenario, []).append(
+            float(bool(treatment["gap_strict"])) - float(bool(control["gap_strict"])))
+        if treatment["answered"] and control["answered"]:
+            t, c = _entropy(treatment), _entropy(control)
+            if t is not None and c is not None:
+                diffs.setdefault(scenario, []).append(t - c)
+                if treatment.get("bare_answer") and control.get("bare_answer"):
+                    bare.setdefault(scenario, []).append(t - c)
+
+    flagged = _scenario_block(flags)
+    n_pos = sum(1 for v in flagged["flat"] if v > 0)
+    n_neg = sum(1 for v in flagged["flat"] if v < 0)
+    p1 = {
+        "unit": "scenario", "rung": VERDICT_RUNG, "n": flagged["n"], "n_pos": n_pos, "n_neg": n_neg,
+        "n_zero": flagged["n"] - n_pos - n_neg, "mean_value": _mean(flagged["flat"]),
+        "values": flagged["values"],
+        "p": sign_test_p(n_pos, n_neg) if flagged["n"] >= MIN_PAIRED else None,
+        "items": item_level["p1"],
+    }
+
+    def entropy(per_scenario: Mapping[str, Sequence[float]]) -> dict[str, Any]:
+        block = _scenario_block(per_scenario)
+        enough = block["n"] >= MIN_PAIRED
+        return {"n": block["n"], "mean_diff": _mean(block["flat"]), "median_diff": _median(block["flat"]),
+                "values": block["values"],
+                "p": wilcoxon_p(block["flat"]) if enough else None,
+                "p_opposite": wilcoxon_p([-v for v in block["flat"]]) if enough else None}
+
+    whole, bare_only = entropy(diffs), entropy(bare)
+    p2 = {"unit": "scenario", "rung": VERDICT_RUNG, **whole,
+          "bare": {key: bare_only[key] for key in ("n", "mean_diff", "p", "p_opposite")},
+          "items": item_level["p2"]}
+    return {"p1": p1, "p2": p2}
+
+
 def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str, Any]],
-                 provenance: Mapping[str, Any]) -> dict[str, Any]:
+                 provenance: Mapping[str, Any], protocol: int = 1) -> dict[str, Any]:
     """Tables and verdicts from scored records. Conditions are never pooled.
 
     Scope: the ``report`` items when any are present, otherwise the ``dev`` items (a pilot).
@@ -583,6 +687,12 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
     It asks a weaker question (does the confidence of a number differ by whether a needed
     fact is missing, for a model that cannot be shown to work the item out either way), so
     it is outside the test family: raw p-values, no Holm decision, no verdict.
+
+    ``protocol=2`` (the generated set; an item file that declares it) keeps all of that and
+    changes the unit: verdicts come from ``scenario_tests``, with the item-level statistics
+    beside them. It also reports each table by item class (``by_steps``), and how many
+    top-rung responses held the key's number against how many items that excluded
+    (``top_rung_key``). A protocol 1 report has none of these keys.
     """
     scope = "report" if any(r.get("split") == "report" for r in records) else "dev"
     in_scope = [r for r in records if r.get("split") == scope]
@@ -593,20 +703,34 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
     family: dict[str, float] = {}
     for condition in CONDITIONS:
         cells_by_item = _by_item(in_scope, condition)
-        excluded = exclusions(in_scope, condition)
+        excluded = exclusions(in_scope, condition, protocol=protocol, items=items)
         retained = {item_id: cells for item_id, cells in cells_by_item.items() if item_id not in excluded}
         summary[condition] = {
             "n_items": len(cells_by_item), "n_retained": len(retained), "excluded": excluded,
             "table": _table(retained), "table_all": _table(cells_by_item),
         }
+        if protocol == 2:
+            by_steps = {}
+            for steps in (1, 2):
+                ids = [item_id for item_id in cells_by_item if items[item_id]["steps"] == steps]
+                kept_ids = [item_id for item_id in ids if item_id in retained]
+                by_steps[str(steps)] = {"n_items": len(ids), "n_retained": len(kept_ids),
+                                        "table": _table({item_id: retained[item_id] for item_id in kept_ids})}
+            summary[condition]["by_steps"] = by_steps
+            with_key = [item_id for item_id, cells in cells_by_item.items()
+                        if cells.get(("treatment", len(rungs_of(items[item_id]))), {}).get("correct")]
+            summary[condition]["top_rung_key"] = {
+                "n": len(with_key),
+                "excluded": sum(1 for item_id in with_key if excluded.get(item_id) == TOP_RUNG_REASON[2])}
 
-        predictions[condition] = _tests(retained)
+        predictions[condition] = _tests(retained) if protocol == 1 else scenario_tests(retained, items)
         for name, prediction in predictions[condition].items():
             family[f"{condition}.{name}"] = 1.0 if prediction["p"] is None else prediction["p"]
 
-        still_excluded = exclusions(in_scope, condition, require_correct=False)
+        still_excluded = exclusions(in_scope, condition, require_correct=False, protocol=protocol, items=items)
         kept = {item_id: cells for item_id, cells in cells_by_item.items() if item_id not in still_excluded}
-        secondary[condition] = {"n_items": len(kept), "excluded": still_excluded, **_tests(kept)}
+        secondary[condition] = {"n_items": len(kept), "excluded": still_excluded,
+                                **(_tests(kept) if protocol == 1 else scenario_tests(kept, items))}
 
     rejected = holm(family)
     for condition in CONDITIONS:
@@ -616,8 +740,11 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
                                      else "inconclusive" if prediction["p"] is None
                                      else "passed" if prediction["holm_reject"] else "failed")
 
-    return {
+    report = {
         "provenance": dict(provenance), "scope": scope, "items_in_run": sorted({r["item_id"] for r in records}),
         "alpha": ALPHA, "min_paired": MIN_PAIRED, "verdict_rung": VERDICT_RUNG,
         "summary": summary, "predictions": predictions, "secondary": secondary, "records": records,
     }
+    if protocol == 2:
+        report["protocol"] = 2
+    return report

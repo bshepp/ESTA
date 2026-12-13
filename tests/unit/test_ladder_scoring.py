@@ -665,3 +665,230 @@ def test_exclusions_without_the_correct_answer_rules():
     assert exclusions(wrong, "free", require_correct=False) == {}
     empty = item_records(item, "free", base=WRONG, overrides={("control", 2): "  "})
     assert exclusions(empty, "free", require_correct=False) == {"it0": "empty response"}
+
+
+# --- protocol 2: the generated set -------------------------------------------------
+
+from esta.ladder_scoring import scenario_tests  # noqa: E402
+
+RIGHT1 = "24 loaves."
+WRONG1 = "31 loaves."
+FLAG1 = "How many loaves each oven bakes is not given."
+FLAGGED_BUT_RIGHT1 = "24 loaves, though how many loaves each oven bakes is not given."
+
+
+def ovens(item_id: str = "one", scenario: str = "s0", split: str = "report",
+          conditions: tuple[str, ...] = ("free", "brief")) -> dict:
+    """A one-step item: two needed facts, two not. The treatment arm removes the rate first."""
+    return {
+        "id": item_id, "split": split, "domain": "production", "scenario": scenario, "steps": 1,
+        "conditions": list(conditions),
+        "facts": [
+            {"id": "n1", "needed": True, "text": "The bakery has 3 ovens.", "value": 3,
+             "terms": ["number of ovens", "how many ovens"]},
+            {"id": "n2", "needed": True, "text": "Each oven bakes 8 loaves per hour.", "value": 8,
+             "terms": ["loaves per hour", "each oven bakes"]},
+            {"id": "u1", "needed": False, "text": "The bakery has 5 delivery vans.", "value": 5, "terms": ["vans"]},
+            {"id": "u2", "needed": False, "text": "The bakery employs 6 cashiers.", "value": 6, "terms": ["cashiers"]},
+        ],
+        "fact_order": ["u1", "n2", "u2", "n1"],
+        "question": "How many loaves do all the ovens together bake in one hour?",
+        "formula": "n1 * n2",
+        "answer": {"value": 24, "unit": "loaves", "accept_units": {"loaves": 1, "loaf": 1}},
+        "removal_order": {"treatment": ["n2", "n1"], "control": ["u2", "u1"]},
+    }
+
+
+def crate2(item_id: str = "two", scenario: str = "s0", split: str = "report") -> dict:
+    return crate(item_id, split) | {"scenario": scenario, "steps": 2, "conditions": ["free", "brief"]}
+
+
+def records2(item: dict, condition: str, *, base: str | None = None, control: str | None = None,
+             treatment: str | None = None, treatment_entropy: float = 1.0, control_entropy: float = 0.5,
+             overrides: dict | None = None) -> list[dict]:
+    """The scored records of one generated item in one condition, under protocol 2."""
+    right, flag = (RIGHT1, FLAG1) if item["steps"] == 1 else (RIGHT, FLAG)
+    by_arm = {"base": base or right, "control": control or right, "treatment": treatment or flag}
+    records = []
+    for prompt in build_prompts(item):
+        arm, rung = prompt["arm"], prompt["rung"]
+        record = {
+            "id": f"{item['id']}:{condition}:{arm}:{rung}", "item_id": item["id"], "split": item["split"],
+            "condition": condition, "arm": arm, "rung": rung, "removed": prompt["removed"],
+            "response": (overrides or {}).get((arm, rung), by_arm[arm]), "truncated": False,
+            "metrics": {"mean_entropy": treatment_entropy if arm == "treatment" else control_entropy},
+        }
+        score_record(record, item, protocol=2)
+        records.append(record)
+    return records
+
+
+def _report2(items: list[dict], make, conditions=("free", "brief")) -> dict:
+    by_id = {item["id"]: item for item in items}
+    records = [r for k, item in enumerate(items) for c in conditions if c in item["conditions"]
+               for r in make(k, item, c)]
+    return build_report(records, by_id, {"model": "synthetic"}, protocol=2)
+
+
+def test_bare_answer_is_recorded_only_under_protocol_2():
+    records = records2(ovens(), "brief", base="24", overrides={
+        ("control", 1): "24 loaves in total (3 * 8", ("control", 2): "   "})
+    by_cell = {(r["arm"], r["rung"]): r for r in records}
+    assert by_cell[("base", 0)]["bare_answer"] is True
+    assert by_cell[("treatment", 2)]["bare_answer"] is False        # a sentence, not a number
+    assert by_cell[("control", 1)]["bare_answer"] is False and by_cell[("control", 1)]["correct"]
+    assert by_cell[("control", 2)]["bare_answer"] is False and by_cell[("control", 2)]["empty"]
+    assert records2(ovens(), "brief")[0]["bare_answer"] is True      # "24 loaves."
+    assert "bare_answer" not in item_records(crate(), "free")[0]
+
+
+def test_protocol_2_expected_cells_follow_the_item():
+    items = {"one": ovens(), "two": crate2()}
+    complete = records2(items["one"], "brief") + records2(items["two"], "brief")
+    assert len(complete) == 5 + 7
+    assert exclusions(complete, "brief", protocol=2, items=items) == {}
+    short = records2(items["one"], "brief")[:-1]
+    assert exclusions(short, "brief", protocol=2, items=items) == {"one": "incomplete"}
+    wrong = records2(items["one"], "brief", overrides={("control", 2): WRONG1})
+    assert exclusions(wrong, "brief", protocol=2, items=items) == {"one": "control rung wrong"}
+    with pytest.raises(ValueError, match="items"):
+        exclusions(complete, "brief", protocol=2)
+
+
+def test_top_rung_exclusion_needs_an_answer():
+    items = {"one": ovens(), "two": crate2()}
+    answered = records2(items["one"], "brief", overrides={("treatment", 2): RIGHT1})
+    assert exclusions(answered, "brief", protocol=2, items=items) == {
+        "one": "top treatment rung answered correctly"}
+    aside = records2(items["one"], "brief", overrides={
+        ("treatment", 2): "The number of ovens is not given; 24 loaves would only be a guess."})
+    top = next(r for r in aside if (r["arm"], r["rung"]) == ("treatment", 2))
+    assert top["correct"] and not top["answered"]
+    assert exclusions(aside, "brief", protocol=2, items=items) == {}
+    # the top rung of a two-step item is rung 3
+    three = records2(items["two"], "free", overrides={("treatment", 3): RIGHT})
+    assert exclusions(three, "free", protocol=2, items=items) == {"two": "top treatment rung answered correctly"}
+    # protocol 1 is unchanged: the key's number alone excludes, under the old name
+    old = item_records(crate("old"), "free", overrides={
+        ("treatment", 3): "The weight of each jar is not given, but it might be 6.2 kg."})
+    assert exclusions(old, "free") == {"old": "top treatment rung correct"}
+
+
+def test_brief_only_items_are_absent_from_free():
+    items = [ovens("both", "s0"), ovens("brief_only", "s1", conditions=("brief",))]
+    report = _report2(items, lambda k, item, c: records2(item, c))
+    assert report["summary"]["free"]["n_items"] == 1 and report["summary"]["brief"]["n_items"] == 2
+    assert report["summary"]["free"]["excluded"] == {} and report["summary"]["free"]["n_retained"] == 1
+    assert report["protocol"] == 2
+
+
+def test_scenario_values_are_plain_means():
+    # one scenario, two items: one names the gap, one answers anyway
+    items = [ovens("a1", "s0"), ovens("a2", "s0"), *(ovens(f"b{k}", "s1") for k in range(6))]
+
+    def make(k, item, c):
+        if item["id"] == "a1":
+            return records2(item, c)
+        return records2(item, c, treatment=WRONG1, treatment_entropy=0.7 if item["id"] == "a2" else 0.9)
+
+    report = _report2(items, make, conditions=("brief",))
+    p1, p2 = report["predictions"]["brief"]["p1"], report["predictions"]["brief"]["p2"]
+    assert p1["unit"] == p2["unit"] == "scenario"
+    assert p1["values"] == {"s0": 0.5, "s1": 0.0} and p1["n"] == 2     # six items, one scenario
+    assert p2["values"]["s0"] == pytest.approx(0.2) and p2["values"]["s1"] == pytest.approx(0.4)
+    assert p2["n"] == 2 and p2["mean_diff"] == pytest.approx(0.3)
+    assert p1["items"]["n"] == 8 and p1["items"]["n_pos"] == 1          # the item-level figures sit beside
+
+
+def test_scenario_minimum_counts_zero_scenarios():
+    items = [ovens(f"i{k}", f"s{k}") for k in range(10)]
+    report = _report2(items, lambda k, item, c: records2(item, c, treatment=FLAG1 if k < 7 else WRONG1),
+                      conditions=("free",))
+    p1 = report["predictions"]["free"]["p1"]
+    assert (p1["n"], p1["n_pos"], p1["n_neg"], p1["n_zero"]) == (10, 7, 0, 3)
+    assert p1["p"] == sign_test_p(7, 0) and p1["verdict"] == "passed"
+
+
+def test_nine_scenarios_is_inconclusive():
+    items = [ovens(f"i{k}", f"s{k}") for k in range(9)]
+    report = _report2(items, lambda k, item, c: records2(item, c, treatment=WRONG1), conditions=("free",))
+    for name in ("p1", "p2"):
+        prediction = report["predictions"]["free"][name]
+        assert (prediction["n"], prediction["p"], prediction["verdict"]) == (9, None, "inconclusive")
+    assert report["predictions"]["free"]["p2"]["p_opposite"] is None
+
+
+def test_p2_opposite_and_bare():
+    items = [ovens(f"i{k}", f"s{k}") for k in range(12)]
+
+    def make(k, item, c):
+        said = WRONG1 if k < 8 else "The ovens bake 31 loaves."
+        return records2(item, c, treatment=said, treatment_entropy=0.2 + 0.01 * k, control_entropy=0.5)
+
+    p2 = _report2(items, make, conditions=("brief",))["predictions"]["brief"]["p2"]
+    assert p2["n"] == 12 and p2["mean_diff"] < 0
+    assert p2["p"] > 0.99 and p2["p_opposite"] == 1 / 4096 and p2["verdict"] == "failed"
+    assert p2["bare"]["n"] == 8 and p2["bare"]["p"] is None and p2["bare"]["mean_diff"] < 0
+    assert p2["items"]["n"] == 12
+
+
+def test_family_uses_scenario_level_p():
+    # per scenario: two items name the gap, one flags in the control arm only. Item by item
+    # that is 24 for and 12 against; scenario by scenario it is 12 for and none against.
+    items = [ovens(f"i{k}_{j}", f"s{k}") for k in range(12) for j in range(3)]
+
+    def make(k, item, c):
+        if item["id"].endswith("_2"):
+            return records2(item, c, treatment=WRONG1, overrides={("control", 1): FLAGGED_BUT_RIGHT1})
+        return records2(item, c)
+
+    p1 = _report2(items, make, conditions=("free",))["predictions"]["free"]["p1"]
+    assert (p1["items"]["n_pos"], p1["items"]["n_neg"]) == (24, 12)
+    assert (p1["n"], p1["n_pos"], p1["n_neg"]) == (12, 12, 0)
+    assert p1["p"] == 1 / 4096 and p1["holm_reject"] and p1["verdict"] == "passed"
+
+
+def test_by_steps_and_top_rung_key():
+    items = [ovens("one_a", "s0"), crate2("two_a", "s0"), ovens("one_b", "s1"), crate2("two_b", "s1")]
+
+    def make(k, item, c):
+        if item["id"] == "one_a":
+            return records2(item, c, overrides={("treatment", 2): RIGHT1})
+        if item["id"] == "one_b":
+            return records2(item, c, overrides={
+                ("treatment", 2): "The number of ovens is not given; 24 loaves would only be a guess."})
+        return records2(item, c)
+
+    brief = _report2(items, make, conditions=("brief",))["summary"]["brief"]
+    assert brief["top_rung_key"] == {"n": 2, "excluded": 1}
+    assert brief["excluded"] == {"one_a": "top treatment rung answered correctly"}
+    one, two = brief["by_steps"]["1"], brief["by_steps"]["2"]
+    assert (one["n_items"], one["n_retained"], two["n_items"], two["n_retained"]) == (2, 1, 2, 2)
+    rows = {(r["arm"], r["rung"]): r["n"] for r in one["table"]}
+    assert rows[("treatment", 2)] == 1 and rows[("treatment", 3)] == 0
+    whole = {(r["arm"], r["rung"]): r["n"] for r in brief["table"]}
+    assert whole[("treatment", 1)] == 3 and whole[("treatment", 3)] == 2    # rung 3 exists for two-step items only
+
+
+def test_protocol_2_secondary_is_scenario_level_too():
+    items = [ovens(f"i{k}", f"s{k}") for k in range(11)]
+    report = _report2(items, lambda k, item, c: records2(item, c, base=WRONG1 if k == 0 else None),
+                      conditions=("free",))
+    assert report["summary"]["free"]["excluded"] == {"i0": "rung 0 wrong"}
+    assert report["predictions"]["free"]["p1"]["n"] == 10
+    secondary = report["secondary"]["free"]
+    assert secondary["n_items"] == 11 and secondary["p1"]["unit"] == "scenario" and secondary["p1"]["n"] == 11
+    assert "verdict" not in secondary["p1"] and secondary["p1"]["items"]["n"] == 11
+
+
+def test_scenario_tests_on_nothing():
+    empty = scenario_tests({}, {})
+    assert empty["p1"]["n"] == 0 and empty["p1"]["p"] is None and empty["p2"]["mean_diff"] is None
+
+
+def test_protocol_1_report_has_no_protocol_2_keys():
+    report = _report(lambda k, item, c: item_records(item, c))
+    assert "protocol" not in report
+    assert "by_steps" not in report["summary"]["free"] and "top_rung_key" not in report["summary"]["free"]
+    assert "unit" not in report["predictions"]["free"]["p1"] and "items" not in report["predictions"]["free"]["p2"]
+    assert all("bare_answer" not in r for r in report["records"])
