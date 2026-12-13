@@ -42,7 +42,7 @@ tensors, third-party prompt samples, or model responses to refusal prompts).
 
 SAE-based feature attribution has not been started. The token-confidence block has been checked against answer correctness on 500 TriviaQA questions per model: mean entropy ranks wrong answers above right ones with AUROC 0.78–0.88 for short answers and 0.63–0.78 for free-form ones. That is a ranking signal on trivia only; `calibrated_confidence` is always `null`.
 
-**Proposed, not started:** an [information-removal ladder](docs/superpowers/specs/2026-12-05-information-removal-ladder-proposal.md) — the same question asked with the facts its answer depends on removed one step at a time, against a control matched on length, to test whether the confidence block moves within a question and not only across questions. The same document records a possible second arm: unrelated context added in front of an answerable question, persona-shaped text against neutral text at matched length.
+**Built, not yet run:** an [information-removal ladder](docs/superpowers/specs/2026-12-08-information-ladder-design.md) — the same question asked with the facts its answer depends on removed one step at a time, against a control that removes the same number of facts the answer does not need. It tests whether the confidence block moves within a question and not only across questions, and whether the model says what is missing. Sixty hand-written items (ten for development, fifty reported; rules in [data/probe_sets/README.md](data/probe_sets/README.md)), the scorer and `esta.scripts.analyze_information_ladder` are in the repository; the predictions and exclusion rules were fixed before any run, and no result is reported yet. The original [proposal](docs/superpowers/specs/2026-12-05-information-removal-ladder-proposal.md) also records a possible second arm, not designed: unrelated context added in front of an answerable question, persona-shaped text against neutral text at matched length.
 
 **Proposed, not started:** an [alignment hedging differential](docs/superpowers/specs/2026-12-08-alignment-hedging-differential-proposal.md) — the same benign prompts given to a base model, its instruct twin, and the instruct model with the refusal direction projected out, to measure where in training hedging is added. It measures where hedging appears, not whether it is warranted.
 
@@ -379,6 +379,8 @@ esta/
 │   ├── conflict.py                    # conflict-state projection (no torch)
 │   ├── lean.py                        # framing-lean signals (no torch)
 │   ├── oscillation.py                 # dominant-axis flip rate across a response (no torch)
+│   ├── ladder.py                      # information-ladder items: validator, prompt builder (no torch)
+│   ├── ladder_scoring.py              # ladder answer reading, gap flags, predictions (no torch)
 │   ├── confidence/metrics.py          # entropy / margin aggregation
 │   ├── inference/
 │   │   ├── generation.py              # generate + capture activations
@@ -402,6 +404,7 @@ esta/
 │       ├── extract_narrative_directions.py  # topic + lean axes for a contested topic
 │       ├── analyze_framing_conflict.py  # framing-lean / swap-flip detector
 │       ├── analyze_confidence_validity.py  # served confidence metrics vs answer correctness
+│       ├── analyze_information_ladder.py  # answers and confidence as needed facts are removed
 │       ├── fetch_refusal_contrast.py  # seeded harmful / harmless draw for direction extraction
 │       ├── summarize_runs.py          # cross-model tables from collected run folders
 │       ├── export_public.py           # curated public copy of the run reports

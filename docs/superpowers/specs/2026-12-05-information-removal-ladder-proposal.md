@@ -1,6 +1,8 @@
 # Information-Removal Ladder — Proposed Study
 
-**Status:** proposed; not designed in detail, not scheduled, nothing built or run
+**Status:** designed and built on 2026-12-08, not yet run — the binding document is now
+[the design](2026-12-08-information-ladder-design.md), which differs from this proposal where the
+two disagree. The second arm recorded at the end of this document is still only proposed.
 **Phase:** none — a validation study of the Phase 1 `confidence` block and the Phase 2 hedge instrument
 **Date:** 2026-12-05
 **Schema impact:** none (`SCHEMA_VERSION` stays `0.1.1`)
