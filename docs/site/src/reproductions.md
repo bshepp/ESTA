@@ -33,6 +33,21 @@ python -m esta.scripts.analyze_confidence_validity --model Qwen/Qwen2.5-7B-Instr
 python -m esta.scripts.analyze_confidence_validity --rescore data/confidence_validity_analysis.json --output data/confidence_validity_rescored.json
 ```
 
+## Information ladder
+
+```bash
+# the 10 development items (the default split); the 50 reported items run only when asked for by name
+python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instruct --calibration data/calibration.json --output data/information_ladder_dev.json
+python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instruct --calibration data/calibration.json --split report --output data/information_ladder_analysis.json
+python -m esta.scripts.analyze_information_ladder --rescore data/information_ladder_analysis.json --output data/information_ladder_rescored.json
+# on Hugging Face Jobs (see the pattern below)
+RUN_REPO=<user>/esta-runs RUN_TAG=qwen7b-ladder STEPS=ladder LADDER_SPLIT=report INPUTS=qwen7b tools/hf_launch.sh
+```
+
+The reported run used the code at commit `3437a4d`, where the scorer and the 50 items were frozen.
+A rescore records the SHA-256 of the item file and says if it differs from the one the responses
+were generated from.
+
 ## Performed uncertainty
 
 ```bash

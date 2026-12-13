@@ -30,7 +30,8 @@ EXEMPT = {"index", "sources", "reproductions"}
 NAV = (("index", "Overview"), ("refusal-probe", "Refusal probe"),
        ("performed-uncertainty", "Performed uncertainty"), ("response-fidelity", "Response fidelity"),
        ("conflict-state", "Conflict state"), ("framing-conflict", "Framing conflict"),
-       ("confidence-validity", "Confidence validity"), ("cross-model", "Other models"),
+       ("confidence-validity", "Confidence validity"), ("information-ladder", "Information ladder"),
+       ("cross-model", "Other models"),
        ("sources", "Sources"), ("reproductions", "Reproductions"))
 
 _H2 = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)

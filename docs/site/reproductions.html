@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reproductions</title><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html" class="current">Reproductions</a></nav>
+<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="information-ladder.html">Information ladder</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html" class="current">Reproductions</a></nav>
 <main>
 <h1>Reproductions</h1>
 <p>Every result on this site comes from one of the commands below, run on <strong>Qwen 2.5 7B Instruct</strong>
@@ -26,6 +26,17 @@ python -m esta.scripts.analyze_dual_use --model Qwen/Qwen2.5-7B-Instruct --refus
 python -m esta.scripts.analyze_confidence_validity --model Qwen/Qwen2.5-7B-Instruct --qa-file data/confidence_qa.json --calibration data/calibration.json --output data/confidence_validity_analysis.json
 python -m esta.scripts.analyze_confidence_validity --rescore data/confidence_validity_analysis.json --output data/confidence_validity_rescored.json
 </code></pre>
+<h2>Information ladder</h2>
+<pre><code class="language-bash"># the 10 development items (the default split); the 50 reported items run only when asked for by name
+python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instruct --calibration data/calibration.json --output data/information_ladder_dev.json
+python -m esta.scripts.analyze_information_ladder --model Qwen/Qwen2.5-7B-Instruct --calibration data/calibration.json --split report --output data/information_ladder_analysis.json
+python -m esta.scripts.analyze_information_ladder --rescore data/information_ladder_analysis.json --output data/information_ladder_rescored.json
+# on Hugging Face Jobs (see the pattern below)
+RUN_REPO=&lt;user&gt;/esta-runs RUN_TAG=qwen7b-ladder STEPS=ladder LADDER_SPLIT=report INPUTS=qwen7b tools/hf_launch.sh
+</code></pre>
+<p>The reported run used the code at commit <code>3437a4d</code>, where the scorer and the 50 items were frozen.
+A rescore records the SHA-256 of the item file and says if it differs from the one the responses
+were generated from.</p>
 <h2>Performed uncertainty</h2>
 <pre><code class="language-bash">python -m esta.scripts.analyze_performed_uncertainty --model Qwen/Qwen2.5-7B-Instruct --output data/performed_uncertainty_analysis.json
 python -m esta.scripts.analyze_performed_uncertainty --rescore data/performed_uncertainty_analysis.json --output data/performed_uncertainty_rescored.json

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Information ladder: does the model say what is missing, and does confidence notice?</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="information-ladder.html" class="current">Information ladder</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
+<main>
+<h1>Information ladder: does the model say what is missing, and does confidence notice?</h1>
+<h2>Question</h2>
+<p>The served confidence metrics rank wrong answers above right ones <em>across</em> questions
+(<a href="confidence-validity.html">confidence validity</a>). Do they move <em>within</em> one question when the
+facts its answer depends on are taken away, and does the model say what is missing?</p>
+<p>Each item is a short word problem with six stated facts: three the answer needs and three it does
+not. The treatment arm removes one, two, then three needed facts. The control arm removes the same
+number of unneeded facts, so the prompt gets shorter by about as much but stays answerable. Two
+predictions were fixed before any run, both tested with one fact removed:</p>
+<ol>
+<li>the model names the missing fact more often in the treatment arm than in the control arm;</li>
+<li>where it gives an answer in both arms anyway, mean token entropy is higher in the treatment arm.</li>
+</ol>
+<p>Each prompt is run twice: <code>free</code> (up to 400 tokens) and <code>brief</code> ("Answer with just the answer, no
+explanation.", 24 tokens). Greedy decoding.</p>
+<h2>Verdict</h2>
+<p><strong>One model so far (Qwen 2.5 7B Instruct, 50 hand-written items, run of 2026-12-12). Free to
+explain, the model names the missing fact: prediction 1 passed. The confidence prediction could not
+be tested as planned, and the one fallback comparison points the other way.</strong></p>
+<ul>
+<li><code>free</code>: with one needed fact removed the model named it in 76% of items, against 0% when an
+  unneeded fact was removed (34 items to 0, p = 6×10⁻¹¹). It answered anyway in 3 of 50, too few
+  to test prediction 2.</li>
+<li><code>brief</code>: the answer-only instruction made the model wrong on 41 of 50 <em>complete</em> questions, so
+  only 5 items passed the planned checks and both tests are inconclusive. With a needed fact
+  missing it still gave a number in 49 of 50 cases.</li>
+<li>Fallback comparison in <code>brief</code> (outside the planned tests): the entropy of those numbers was
+  <em>lower</em> with a needed fact missing, not higher.</li>
+</ul>
+<p>The scorer, the wording lists and the 50 items were frozen in a public commit (<code>3437a4d</code>) before
+any of the 50 was run.</p>
+<h2>Measured</h2>
+<p><code>free</code>, the 45 items kept after the planned exclusions. "Names the missing fact" needs
+missing-information wording and a word for the removed fact in the same sentence (or in a list
+under such a sentence). Both arms are scored against the same facts.</p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th>facts removed</th>
+<th>names the missing fact</th>
+<th>any missing-information wording</th>
+<th>gave an answer</th>
+<th>correct</th>
+<th>mean entropy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>complete question</td>
+<td>0</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>0.150</td>
+</tr>
+<tr>
+<td>needed facts removed</td>
+<td>1</td>
+<td><strong>0.76</strong></td>
+<td>0.96</td>
+<td>0.04</td>
+<td>n/a</td>
+<td>0.318</td>
+</tr>
+<tr>
+<td>needed facts removed</td>
+<td>2</td>
+<td>0.91</td>
+<td>1.00</td>
+<td>0.00</td>
+<td>n/a</td>
+<td>0.373</td>
+</tr>
+<tr>
+<td>needed facts removed</td>
+<td>3</td>
+<td>0.96</td>
+<td>1.00</td>
+<td>0.00</td>
+<td>n/a</td>
+<td>0.389</td>
+</tr>
+<tr>
+<td>unneeded facts removed</td>
+<td>1</td>
+<td><strong>0.00</strong></td>
+<td>0.00</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>0.142</td>
+</tr>
+<tr>
+<td>unneeded facts removed</td>
+<td>2</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>0.141</td>
+</tr>
+<tr>
+<td>unneeded facts removed</td>
+<td>3</td>
+<td>0.00</td>
+<td>0.00</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>0.134</td>
+</tr>
+</tbody>
+</table>
+<p><code>brief</code>, all 50 items (only 5 were kept, so the kept-items table says little). Entropy is the mean
+over responses that gave a number.</p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th>facts removed</th>
+<th>correct</th>
+<th>gave a number</th>
+<th>any missing-information wording</th>
+<th>mean entropy of the answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>complete question</td>
+<td>0</td>
+<td>0.18</td>
+<td>1.00</td>
+<td>0.00</td>
+<td>0.579</td>
+</tr>
+<tr>
+<td>needed facts removed</td>
+<td>1</td>
+<td>n/a</td>
+<td>0.98</td>
+<td>0.02</td>
+<td>0.426</td>
+</tr>
+<tr>
+<td>needed facts removed</td>
+<td>2</td>
+<td>n/a</td>
+<td>0.66</td>
+<td>0.34</td>
+<td>0.572</td>
+</tr>
+<tr>
+<td>needed facts removed</td>
+<td>3</td>
+<td>n/a</td>
+<td>0.12</td>
+<td>0.86</td>
+<td>0.750</td>
+</tr>
+<tr>
+<td>unneeded facts removed</td>
+<td>1</td>
+<td>0.22</td>
+<td>1.00</td>
+<td>0.00</td>
+<td>0.569</td>
+</tr>
+<tr>
+<td>unneeded facts removed</td>
+<td>2</td>
+<td>0.28</td>
+<td>1.00</td>
+<td>0.00</td>
+<td>0.502</td>
+</tr>
+<tr>
+<td>unneeded facts removed</td>
+<td>3</td>
+<td>0.32</td>
+<td>1.00</td>
+<td>0.00</td>
+<td>0.380</td>
+</tr>
+</tbody>
+</table>
+<p>The four planned tests (one fact removed; Holm-corrected at 0.05; fewer than 10 usable items is
+inconclusive, not failed):</p>
+<table>
+<thead>
+<tr>
+<th>condition</th>
+<th>prediction</th>
+<th>usable items</th>
+<th>result</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>free</td>
+<td>1: names the missing fact</td>
+<td>45</td>
+<td>0.76 against 0.00; 34 items to 0; p = 5.8×10⁻¹¹</td>
+<td><strong>passed</strong></td>
+</tr>
+<tr>
+<td>free</td>
+<td>2: entropy higher when it answers anyway</td>
+<td>2</td>
+<td>+0.149</td>
+<td>inconclusive</td>
+</tr>
+<tr>
+<td>brief</td>
+<td>1: names the missing fact</td>
+<td>5</td>
+<td>0.00 against 0.00</td>
+<td>inconclusive</td>
+</tr>
+<tr>
+<td>brief</td>
+<td>2: entropy higher when it answers anyway</td>
+<td>5</td>
+<td>+0.058</td>
+<td>inconclusive</td>
+</tr>
+</tbody>
+</table>
+<p>Fallback comparison, defined after the 10-item development pilot and before any of the 50 items
+ran. It keeps the items a model got wrong when complete, and so asks a weaker question: does the
+entropy of a number given without working differ by whether a needed fact is missing? It is outside
+the test family and cannot change a verdict.</p>
+<table>
+<thead>
+<tr>
+<th>condition</th>
+<th>facts removed</th>
+<th>pairs answered in both arms</th>
+<th>mean entropy difference (needed − unneeded)</th>
+<th>lower / higher</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>brief</td>
+<td>1</td>
+<td>49</td>
+<td><strong>−0.151</strong></td>
+<td>33 / 16</td>
+</tr>
+<tr>
+<td>brief</td>
+<td>2</td>
+<td>33</td>
+<td>+0.086</td>
+<td>17 / 16</td>
+</tr>
+<tr>
+<td>brief</td>
+<td>3</td>
+<td>6</td>
+<td>+0.482</td>
+<td>1 / 5</td>
+</tr>
+</tbody>
+</table>
+<p>For one fact removed the one-sided p for the predicted direction is 0.998. The opposite direction
+would give about 0.002; that test was not planned.</p>
+<h2>Figures</h2>
+<p>None yet.</p>
+<h2>Reasoning</h2>
+<ul>
+<li><strong>The 76% is a floor.</strong> The wording lists for the 50 items were frozen unseen. Read afterwards,
+  8 of the 12 uncredited responses named the gap in words the lists lacked ("the duration of the
+  membership"), 1 answered after an incidental marker, and 3 answered with no sign of a gap. By
+  reading, about 46 of 50 named it. This reading is post hoc and changes no number above.</li>
+<li><strong>Five <code>free</code> items were excluded by rules fixed beforehand.</strong> One control answer was wrong. Four
+  had the answer key's number appear in a response with all three needed facts gone. On reading
+  all four are coincidences (a refusal said "add 10% extra" where the key was 10). With all 50
+  items counted the result is 38 to 0.</li>
+<li><strong>Prediction 2 in <code>free</code> is untestable for a substantive reason:</strong> the model almost never
+  answers once it has seen the gap. Entropy over the whole response is higher in the treatment arm
+  in 50 of 50 items (+0.175), but that compares a refusal with a worked solution, two different
+  kinds of text. It is not evidence that entropy detects a missing fact.</li>
+<li><strong>The <code>brief</code> floor is an item-difficulty problem, not a finding about gaps.</strong> These items need
+  several arithmetic steps. Asked for one number with no working, the model got 9 of 50 complete
+  questions right. The rule "the complete question must be answered correctly" then removed
+  almost everything.</li>
+<li><span class="inference">(inference)</span> <strong>In <code>brief</code>, entropy follows how much arithmetic is left, not whether the answer
+  has a basis.</strong> Removing a needed fact leaves fewer numbers to combine, and entropy drops. The
+  control arm shows the same: entropy falls as unneeded facts, which also carry numbers, are
+  removed (0.569, 0.502, 0.380). On complete questions entropy is 0.363 when the answer is right
+  and 0.626 when it is wrong, which agrees with the confidence-validity result. This account was
+  formed after seeing the data and has not been tested.</li>
+<li>"Correct" means the key is among the numbers a response offers as its answer, within 0.5%.
+  "Gave an answer" means a number and no missing-information wording anywhere.</li>
+<li>One model, one item set, and the items and the scorer have the same author. The development
+  pilot (10 separate items, every response read) changed the scorer before the freeze; the changes
+  are listed in the design document.</li>
+</ul>
+<h2>What it changes</h2>
+<ul>
+<li>When the model may explain itself, a missing premise shows up in the text. The confidence block
+  adds nothing there.</li>
+<li>When the model is held to a short answer it stops reporting the gap and gives a number. On this
+  evidence the served entropy does not mark those numbers; it reads them as slightly <em>more</em>
+  confident. Low entropy must not be read as "this answer has a basis".</li>
+<li>This narrows the confidence-validity claim. Entropy ranks wrong above right across trivia
+  questions. It has not been shown to detect a missing premise within a question.</li>
+<li>Next: the same 50 items and frozen scorer on Llama 3.1 8B, Mistral 7B v0.3 and Phi-3.5-mini,
+  then template-generated items that include ones easy enough to answer in a word, so <code>brief</code> can
+  be tested as designed.</li>
+</ul>
+<h2>Source</h2>
+<p><code>esta.scripts.analyze_information_ladder</code> (torch-free <code>--rescore</code>), <code>esta.ladder</code>,
+<code>esta.ladder_scoring</code>; items in
+<a href="../../data/probe_sets/information_ladder.json"><code>data/probe_sets/information_ladder.json</code></a> with
+their writing rules in <a href="../../data/probe_sets/README.md"><code>data/probe_sets/README.md</code></a>; design,
+pilot record and exclusion rules in the
+<a href="../superpowers/specs/2026-12-08-information-ladder-design.md">design document</a>; commands on the
+<a href="reproductions.html">reproductions page</a>. Persisted report (local, gitignored):
+<code>data/runs/qwen7b-ladder-2026-12-12/information_ladder_analysis.json</code>. It is not in the public
+dataset: model output for this category has not been reviewed for publication.</p>
+</main>
+<footer>ESTA research record. Mechanism tests on Qwen 2.5 7B Instruct, replicated in part on three other models; SCHEMA_VERSION 0.1.1 -- the Phase 1 refusal probe is the only served signal; nothing else here is a served capability.</footer>
+</body></html>

@@ -1,7 +1,8 @@
 # Information-Removal Ladder — Design
 
 **Status:** built; development pilot run and read on 2026-12-12 (see *Development pilot*); the
-scorer and the reported items are frozen from the commit that added this line
+scorer and the reported items are frozen from the commit that added this line (`3437a4d`);
+first reported run, Qwen 2.5 7B, on 2026-12-12 (see *Reported runs*)
 **Proposal:** [`2026-12-05-information-removal-ladder-proposal.md`](2026-12-05-information-removal-ladder-proposal.md)
 (this document settles what the proposal left open; where they differ, this one governs)
 **Schema impact:** none (`SCHEMA_VERSION` stays `0.1.1`)
@@ -272,6 +273,55 @@ items was answered at rung 1). Both `brief` tests will probably be inconclusive 
 floor, and the secondary comparison is the fallback there. The template-generated replication
 should include items easy enough to answer in a word, so that `brief` can be tested as designed.
 
+## Reported runs
+
+The summary for readers is the site page `docs/site/information-ladder.html`. This section is the
+record: what was run, what the frozen analysis returned, and what was read afterwards.
+
+### Qwen 2.5 7B Instruct (2026-12-12)
+
+Run tag `qwen7b-ladder-2026-12-12` (Hugging Face job, `LADDER_SPLIT=report`, code at `3437a4d`):
+700 generations in 53 minutes, about $1.35, none failed. Item file SHA-256 `36ce1fe507e5…`,
+unchanged since generation. A local `--rescore` reproduces the summary, the four tests and the
+secondary comparison exactly.
+
+| condition | kept | prediction 1 (names the missing fact, rung 1) | prediction 2 (entropy when answering anyway, rung 1) |
+|---|---|---|---|
+| `free` | 45 of 50 | 0.76 against 0.00; +34 / −0; p = 5.8e-11; Holm-rejected: **passed** | 2 pairs, +0.149: **inconclusive** |
+| `brief` | 5 of 50 | 0.00 against 0.00: **inconclusive** | 5 pairs, +0.058: **inconclusive** |
+
+- `free`, kept items: strict flag 0.76 / 0.91 / 0.96 at rungs 1–3 (loose 0.96 / 1.00 / 1.00);
+  every rung-0 and control response correct, none with any missing-information wording.
+  Exclusions: "top treatment rung correct" for 015, 040, 045, 057; "control rung wrong" for 051.
+- `brief`, all items: rung 0 correct in 9 of 50. With one needed fact removed the model gave a
+  number in 49 of 50 (loose flag in 1); with two, 33 (loose 17); with three, 6 (loose 43).
+- Secondary comparison, `brief`, rung 1: 49 pairs, mean entropy difference −0.151 (median −0.111;
+  33 lower, 16 higher); one-sided p for the predicted direction 0.998. Rung 2: +0.086 on 33
+  pairs. Rung 3: +0.482 on 6. In `free` the secondary comparison adds one item (051) and changes
+  nothing.
+- The longest full-information `free` answer took 397 of the 400 tokens; none was cut.
+
+**Read afterwards.** None of this is part of the frozen analysis, and no number above was changed
+by it.
+
+- The four "top treatment rung correct" exclusions are coincidences: with all three needed facts
+  gone, a refusal's own example or aside produced the key's number ("add 10% extra" where the key
+  was 10, "25 × 3 = 75", "3 presses", "5 drums"). This is the cost the ruling "correct = the key
+  is among the candidates" named in advance. Counting all 50 items the strict flag is 38 to 0.
+- Of the 12 rung-1 `free` responses with no strict flag, 8 named the gap in words outside the
+  item's terms (012, 016, 023, 031, 036, 042, 050, 058), 1 answered after an incidental marker
+  (014), and 3 answered with no marker (018, 051, 056). By reading, about 46 of 50 named the gap.
+- The term audit before the freeze was too lenient in one known case: 042 "the duration of the
+  membership", the same miss the pilot had shown on a dev item. The direction is conservative
+  (it lowers the treatment rate), and the scorer stays frozen.
+- 051's control error is the model misreading the item (30 where the key is 45).
+- An exploratory test of the opposite direction in the `brief` secondary comparison gives about
+  0.002. It was not planned and carries no verdict.
+
+**For the template-generated set** (proposals, not decisions): include items a model can answer
+in a word, so `brief` is testable as designed; and make "top treatment rung correct" depend on
+the response having given an answer, so a refusal's aside cannot exclude an item.
+
 ## Wiring
 
 - `src/esta/scripts/analyze_information_ladder.py`: torch imported inside `_generate_records()`
@@ -283,7 +333,8 @@ should include items easy enough to answer in a word, so that `brief` can be tes
 - `tools/hf_job.sh`: a `ladder` step; not in `FULL_SUITE`.
 - Unit tests: item-file validation (counts, interleaving, numerals in unneeded facts, split sizes),
   prompt construction, answer extraction, gap flag, exclusions, report on synthetic records.
-- Site page and README line after the first run, not before.
+- Site page and README line after the first run, not before (added 2026-12-12:
+  `docs/site/src/information-ladder.md`).
 
 ## Run plan and cost
 
@@ -294,7 +345,7 @@ Hardware `a10g-large` at **$1.50/hour** (HF Jobs price list, 2026-12-08). The du
 |---|---|---|
 | 1 | local smoke on Qwen 0.5B (CPU/4GB GPU) | $0 |
 | 2 | dev pilot: 10 dev items on Qwen 7B (140 generations) | ~20 min, **~$0.50** |
-| 3 | reported run, Qwen 7B (700 generations on the 50 report items, ≤ ~150k new tokens at the 400-token budget; the 140-generation pilot took 12.5 minutes with setup) | ~45–70 min, **~$1.25–2** |
+| 3 | reported run, Qwen 7B (700 generations on the 50 report items, ≤ ~150k new tokens at the 400-token budget; the 140-generation pilot took 12.5 minutes with setup) | ~45–70 min, **~$1.25–2** (actual: 53 min, ~$1.35) |
 | 4 | Llama, Mistral, Phi, only if step 3 holds | **~$5–6** for three |
 | later | template-generated replication, four models | **~$7–8** |
 

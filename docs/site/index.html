@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ESTA — research record</title><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html" class="current">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
+<nav><a href="index.html" class="current">Overview</a> | <a href="refusal-probe.html">Refusal probe</a> | <a href="performed-uncertainty.html">Performed uncertainty</a> | <a href="response-fidelity.html">Response fidelity</a> | <a href="conflict-state.html">Conflict state</a> | <a href="framing-conflict.html">Framing conflict</a> | <a href="confidence-validity.html">Confidence validity</a> | <a href="information-ladder.html">Information ladder</a> | <a href="cross-model.html">Other models</a> | <a href="sources.html">Sources</a> | <a href="reproductions.html">Reproductions</a></nav>
 <main>
 <h1>ESTA — research record</h1>
 <p><strong>Question:</strong> can the internal state under which an open-weights LLM generates a response be
@@ -51,6 +51,11 @@ Mistral 7B v0.3 and Phi-3.5-mini at a layer fixed in advance (half depth).</p>
 <td><a href="confidence-validity.html">Confidence validity</a></td>
 <td>served entropy metrics rank wrong above right; not calibrated</td>
 <td>mean entropy AUROC 0.78–0.88 for short TriviaQA answers and 0.63–0.78 for free-form ones, on four models; <code>calibrated_confidence</code> stays <code>null</code></td>
+</tr>
+<tr>
+<td><a href="information-ladder.html">Information ladder</a></td>
+<td>names the missing fact when free to explain; confidence does not mark a baseless short answer (one model)</td>
+<td>Qwen, 50 items: with one needed fact removed it names the gap in 76% of items against 0% in the control (p = 6×10⁻¹¹); told to answer in a word it gives a number in 49 of 50, and those numbers have <em>lower</em> entropy, not higher</td>
 </tr>
 <tr>
 <td><a href="cross-model.html">Other models</a></td>
