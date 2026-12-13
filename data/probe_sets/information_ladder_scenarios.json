@@ -492,7 +492,7 @@
      ],
      "two": [
       11,
-      24
+      19
      ]
     }
    ],
@@ -2170,10 +2170,10 @@
     },
     {
      "id": "b",
-     "text": "{v} friends share the cost of the boat equally.",
+     "text": "{v} friends pay for the boat in equal shares.",
      "kind": "count",
      "names": [
-      "share the cost"
+      "equal shares"
      ],
      "nouns": [
       "friends"
@@ -2950,9 +2950,9 @@
      ]
     },
     {
-     "text": "The market opens {v} days a month.",
+     "text": "The market square has {v} lamp posts.",
      "names": [
-      "market opens"
+      "lamp posts"
      ],
      "range": [
       13,
@@ -3081,7 +3081,7 @@
      ],
      "two": [
       11,
-      24
+      19
      ]
     }
    ],
@@ -3118,19 +3118,19 @@
      ]
     },
     {
-     "text": "The pianist's next recital is in {v} weeks.",
+     "text": "The recital hall has {v} rows of seats.",
      "names": [
-      "recital"
+      "recital hall"
      ],
      "range": [
-      3,
-      8
+      11,
+      24
      ]
     },
     {
-     "text": "The metronome is set to {v} beats a minute.",
+     "text": "The practice book has {v} pages.",
      "names": [
-      "metronome"
+      "practice book"
      ],
      "range": [
       61,
@@ -3168,7 +3168,7 @@
    },
    "two_step": {
     "formula": "(a + b) * c",
-    "question": "How many minutes does the pianist practise this month in all, counting scales and pieces on every day she practises?",
+    "question": "How many minutes does the pianist practise this month in all, counting scales and pieces on every day of practice?",
     "unit": "minutes",
     "accept_units": {
      "minutes": 1,
@@ -3807,11 +3807,11 @@
       "legs"
      ],
      "one": [
-      3,
+      5,
       9
      ],
      "two": [
-      4,
+      5,
       12
      ]
     },
@@ -3882,9 +3882,9 @@
      ]
     },
     {
-     "text": "The start is {v} meters above sea level.",
+     "text": "The race raised {v} dollars for charity.",
      "names": [
-      "sea level"
+      "charity"
      ],
      "range": [
       110,
@@ -4053,9 +4053,9 @@
      ]
     },
     {
-     "text": "The canal is {v} meters wide.",
+     "text": "The boat carries {v} life jackets.",
      "names": [
-      "meters wide"
+      "life jackets"
      ],
      "range": [
       12,
@@ -4335,9 +4335,9 @@
      ]
     },
     {
-     "text": "The ceiling is {v} meters high.",
+     "text": "The hall has {v} radiators.",
      "names": [
-      "ceiling"
+      "radiators"
      ],
      "range": [
       3,
@@ -4603,8 +4603,8 @@
      ],
      "nouns": [],
      "two": [
-      2,
-      4
+      3,
+      6
      ]
     }
    ],
@@ -4731,11 +4731,11 @@
      ],
      "nouns": [],
      "one": [
-      2,
+      3,
       9
      ],
      "two": [
-      2,
+      3,
       6
      ]
     },

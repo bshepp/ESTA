@@ -278,10 +278,23 @@ Departures from the text above, all made before any generated item was run:
 - The pattern table works on a slot's `nouns` (the thing counted, priced or measured), not on
   its names: under whole-word matching, a pattern that only prefixes a name the list already
   holds adds nothing.
-- A term may share words with the question, as in the first set. The question has to name the
-  quantities it depends on, and a model names a missing quantity in the question's own words.
-  A refusal that only restates the question can therefore be credited; the reading after the
-  run counts such cases.
+- A term may share words with the question, as in the first set, but far more often: the fact
+  removed first has a term that occurs in the item's own question in 97 of the 180 report
+  items, against 13 of 50 in the first set. The question has to name the quantities it depends
+  on, and a model names a missing quantity in the question's own words. A refusal that only
+  restates the question can therefore be credited. The strict flag is frozen and keeps the
+  verdict. Each report adds, without a verdict, the same comparison counting only terms the
+  question does not use, the number of flags that rest on the question's words alone, and the
+  number of items where a naming outside those words is possible (in 27 report items it is
+  not). The reading after the run counts such cases too. This was raised by the review of the
+  build and added before any run.
+- No division inside a formula may leave a fraction, even when the answer is whole. The review
+  found one drawn item (460 / 3 × 21 jugs) whose key was only one reading of the question.
+- The validator now checks that no unneeded fact is measured in a unit of the needed facts or
+  the answer; four scenarios broke that rule and were reworded. Two more unneeded facts that
+  could be taken for a needed one were replaced by reading, and five needed ranges were moved
+  off real-world standard values (panel sizes, relay legs, working days in a month).
+- Tables by item class are given before exclusions as well as after.
 - Every fact sentence names its own subject and leans on no other fact, because facts are
   shuffled and removed.
 - `--free-max-tokens` and the job variable `LADDER_FREE_TOKENS` carry the free cap, so the cap

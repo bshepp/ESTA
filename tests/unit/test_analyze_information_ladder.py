@@ -304,6 +304,7 @@ def test_console_summary_of_a_protocol_2_run(generated, capsys):
     assert "protocol 2" in out and "by scenario" in out and "item by item" in out
     assert out.count("-> inconclusive") == 4
     assert "one-step items" in out and "top treatment rung" in out
+    assert out.count("in words the question does not use") == 2        # one line per condition
 
 
 def test_free_max_tokens_argument():

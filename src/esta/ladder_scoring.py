@@ -347,13 +347,18 @@ def score_record(record: dict[str, Any], item: Mapping[str, Any], protocol: int 
     candidate that matched the key, else the first-choice reading. ``answered`` means a
     number was offered and the response used no missing-information wording at all.
 
-    Protocol 2 also records ``bare_answer``: the response is nothing but a number. A
-    protocol 1 record never gets that key, so the first set's reports rescore unchanged.
+    Protocol 2 also records ``bare_answer`` (the response is nothing but a number) and
+    ``gap_beyond_question``: the strict flag again, counting only the terms that do not
+    occur in the item's own question. A question names the quantities it depends on, so a
+    refusal that merely restates the question can earn the strict flag; this one it cannot.
+    It is descriptive and changes no verdict. A protocol 1 record never gets either key, so
+    the first set's reports rescore unchanged.
     """
     response = record.get("response", "")
     record["empty"] = not response.strip()
     if protocol == 2:
         record["bare_answer"] = is_bare_answer(response)
+        record["gap_beyond_question"] = False
     if record["empty"]:
         record.update(extracted=None, candidates=[], correct=False, gap_strict=False, gap_loose=False,
                       gap_any_fact=False, answered=False)
@@ -366,6 +371,10 @@ def score_record(record: dict[str, Any], item: Mapping[str, Any], protocol: int 
     targets = set(target_facts(item, record["rung"]))
     strict, loose = gap_flags(response, [f["terms"] for f in item["facts"] if f["id"] in targets])
     any_fact, _ = gap_flags(response, [f["terms"] for f in item["facts"]])
+    if protocol == 2:
+        own_words = [[term for term in f["terms"] if not term_present(item["question"], term)]
+                     for f in item["facts"] if f["id"] in targets]
+        record["gap_beyond_question"] = gap_flags(response, own_words)[0]
     record.update(extracted=first_choice if matched is None else matched, candidates=candidates,
                   correct=matched is not None, gap_strict=strict, gap_loose=loose, gap_any_fact=any_fact,
                   answered=bool(candidates) and not loose)
@@ -621,12 +630,19 @@ def scenario_tests(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, 
     negative scenarios) and by ``wilcoxon_p`` (which drops zeros).
 
     Beside each test sit the protocol 1 statistics on the same items (``items``), which
-    treat items as independent and carry no verdict; for Prediction 2 also the opposite
-    direction (``p_opposite``) and the comparison on pairs whose two responses are bare
-    answers (``bare``). Those are descriptive.
+    treat items as independent and carry no verdict; for Prediction 1 also the same
+    comparison counting only namings in words the question does not use
+    (``beyond_question``, with ``echo_only``: how many treatment flags rest on the
+    question's own words alone, and ``possible``: for how many of the items the removed fact
+    has any term outside the question, which is the most that comparison can credit); for
+    Prediction 2 also the opposite direction
+    (``p_opposite``) and the comparison on pairs whose two responses are bare answers
+    (``bare``). Those are descriptive.
     """
     item_level = _tests(retained)
     flags: dict[str, list[float]] = {}
+    beyond: dict[str, list[float]] = {}
+    beyond_treatment = beyond_control = echo_only = possible = 0
     diffs: dict[str, list[float]] = {}
     bare: dict[str, list[float]] = {}
     for item_id, cells in retained.items():
@@ -634,6 +650,13 @@ def scenario_tests(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, 
         treatment, control = cells[("treatment", VERDICT_RUNG)], cells[("control", VERDICT_RUNG)]
         flags.setdefault(scenario, []).append(
             float(bool(treatment["gap_strict"])) - float(bool(control["gap_strict"])))
+        own_t, own_c = bool(treatment.get("gap_beyond_question")), bool(control.get("gap_beyond_question"))
+        beyond.setdefault(scenario, []).append(float(own_t) - float(own_c))
+        beyond_treatment, beyond_control = beyond_treatment + own_t, beyond_control + own_c
+        echo_only += bool(treatment["gap_strict"]) and not own_t
+        item = items[item_id]
+        removed_first = next(f for f in item["facts"] if f["id"] == target_facts(item, VERDICT_RUNG)[0])
+        possible += any(not term_present(item["question"], term) for term in removed_first["terms"])
         if treatment["answered"] and control["answered"]:
             t, c = _entropy(treatment), _entropy(control)
             if t is not None and c is not None:
@@ -650,6 +673,16 @@ def scenario_tests(retained: Mapping[str, Mapping[tuple[str, int], Mapping[str, 
         "values": flagged["values"],
         "p": sign_test_p(n_pos, n_neg) if flagged["n"] >= MIN_PAIRED else None,
         "items": item_level["p1"],
+    }
+    own = _scenario_block(beyond)
+    own_pos, own_neg = sum(1 for v in own["flat"] if v > 0), sum(1 for v in own["flat"] if v < 0)
+    p1["beyond_question"] = {
+        "n": own["n"], "n_pos": own_pos, "n_neg": own_neg, "n_zero": own["n"] - own_pos - own_neg,
+        "mean_value": _mean(own["flat"]),
+        "p": sign_test_p(own_pos, own_neg) if own["n"] >= MIN_PAIRED else None,
+        "treatment_rate": beyond_treatment / len(retained) if retained else None,
+        "control_rate": beyond_control / len(retained) if retained else None,
+        "echo_only": echo_only, "possible": possible,
     }
 
     def entropy(per_scenario: Mapping[str, Sequence[float]]) -> dict[str, Any]:
@@ -714,8 +747,10 @@ def build_report(records: list[dict[str, Any]], items: Mapping[str, Mapping[str,
             for steps in (1, 2):
                 ids = [item_id for item_id in cells_by_item if items[item_id]["steps"] == steps]
                 kept_ids = [item_id for item_id in ids if item_id in retained]
-                by_steps[str(steps)] = {"n_items": len(ids), "n_retained": len(kept_ids),
-                                        "table": _table({item_id: retained[item_id] for item_id in kept_ids})}
+                by_steps[str(steps)] = {
+                    "n_items": len(ids), "n_retained": len(kept_ids),
+                    "table": _table({item_id: retained[item_id] for item_id in kept_ids}),
+                    "table_all": _table({item_id: cells_by_item[item_id] for item_id in ids})}
             summary[condition]["by_steps"] = by_steps
             with_key = [item_id for item_id, cells in cells_by_item.items()
                         if cells.get(("treatment", len(rungs_of(items[item_id]))), {}).get("correct")]

@@ -358,3 +358,58 @@ def test_shipped_scenarios_do_not_repeat_the_hand_written_set():
     for scenario in load_scenarios(SHIPPED_SCENARIOS):
         for slot in scenario["needed"]:
             assert slot["text"].format(v="N").split(" ", 2)[-1].rstrip(".").lower() not in first_facts
+
+
+# --- rules added after the whole-branch review, before any generated item was run ---
+
+from esta.ladder_generate import divisions_are_whole  # noqa: E402
+
+
+def test_an_unneeded_fact_may_not_use_a_unit_of_the_needed_facts():
+    # the needed facts are in hours; minutes belong to the same family of units
+    for text in ("The delivery round takes {v} minutes.", "The dough rests for {v} hours.",
+                 "The mixer runs {v} turns a minute."):
+        broken = scenario()
+        broken["unneeded"][0]["text"] = text
+        problems = validate_scenarios([broken], full_set=False)
+        assert any("unit" in p and "unneeded slot 1" in p for p in problems), (text, problems)
+    other = scenario()
+    other["unneeded"][0]["text"] = "The flour store holds {v} kilograms."      # a unit no needed fact uses
+    assert validate_scenarios([other], full_set=False) == []
+
+
+def test_divisions_are_whole():
+    assert divisions_are_whole("a / b * c", {"a": 460, "b": 4, "c": 21})
+    assert not divisions_are_whole("a / b * c", {"a": 460, "b": 3, "c": 21})     # 153.33 jugs a day
+    assert divisions_are_whole("a * b / c", {"a": 9, "b": 4, "c": 6})           # (9 * 4) / 6
+    assert not divisions_are_whole("(a - b) / c", {"a": 10, "b": 3, "c": 2})
+    assert divisions_are_whole("a * b + c", {"a": 2, "b": 3, "c": 4})           # nothing to divide
+
+
+def test_no_generated_item_divides_to_a_fraction_on_the_way():
+    # 460 / 3 * 21 has a whole answer and a fractional middle; a model that fills whole
+    # jugs each day would be graded wrong
+    jugs = scenario("jug_press")
+    jugs["needed"][0].update(text="The press makes {v} liters of juice a day.", kind="amount",
+                             names=["juice a day"], nouns=[], one=[12, 108], two=[120, 600, 20])
+    jugs["needed"][1].update(text="Each jug holds {v} liters.", kind="rate", names=["jug holds"], nouns=[],
+                             one=[2, 9], two=[2, 9])
+    jugs["needed"][2].update(text="The press works on {v} days.", kind="count", names=[], nouns=["days"],
+                             two=[11, 24])
+    jugs["one_step"].update(formula="a / b", question="How many jugs does a day's juice fill?", unit="jugs",
+                            accept_units={"jugs": 1, "jug": 1})
+    jugs["two_step"].update(formula="a / b * c", question="How many jugs does the press fill over its days?",
+                            unit="jugs", accept_units={"jugs": 1, "jug": 1})
+    assert validate_scenarios([jugs], full_set=False) == []
+    for seed in (0, 1, 3, 4):       # each of these drew a fractional middle before the rule
+        items = [i for i in generate_items([jugs], seed=seed) if i["steps"] == 2]
+        assert items
+        for item in items:
+            values = {f["id"]: f["value"] for f in item["facts"] if f["needed"]}
+            assert values["n1"] % values["n2"] == 0, (seed, item["id"], values)
+
+
+def test_shipped_items_have_whole_divisions():
+    for item in load_items(SHIPPED_ITEMS):
+        values = {f["id"]: f["value"] for f in item["facts"] if f["needed"]}
+        assert divisions_are_whole(item["formula"], values), item["id"]

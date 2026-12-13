@@ -892,3 +892,78 @@ def test_protocol_1_report_has_no_protocol_2_keys():
     assert "by_steps" not in report["summary"]["free"] and "top_rung_key" not in report["summary"]["free"]
     assert "unit" not in report["predictions"]["free"]["p1"] and "items" not in report["predictions"]["free"]["p2"]
     assert all("bare_answer" not in r for r in report["records"])
+
+
+# --- added after the whole-branch review -------------------------------------------
+
+ECHO1 = "What each oven bakes is not given."            # only the question's own words
+NAMED1 = "The loaves per hour are not given."           # words the question does not use
+
+
+def echo_ovens(item_id: str, scenario: str) -> dict:
+    """A one-step item whose question itself uses one of the removed fact's terms."""
+    item = ovens(item_id, scenario)
+    item["question"] = "How many loaves do all the ovens bake in one hour, given what each oven bakes?"
+    return item
+
+
+def test_naming_beyond_the_question_is_recorded():
+    item = echo_ovens("one", "s0")
+    by_cell = {(r["arm"], r["rung"]): r for r in records2(item, "free", overrides={
+        ("treatment", 1): ECHO1, ("treatment", 2): NAMED1})}
+    echo, named = by_cell[("treatment", 1)], by_cell[("treatment", 2)]
+    assert (echo["gap_strict"], echo["gap_beyond_question"]) == (True, False)
+    assert (named["gap_strict"], named["gap_beyond_question"]) == (True, True)
+    assert by_cell[("control", 1)]["gap_beyond_question"] is False
+    assert records2(item, "free", overrides={("base", 0): "  "})[0]["gap_beyond_question"] is False
+    assert "gap_beyond_question" not in item_records(crate(), "free")[0]
+
+
+def test_prediction_1_reports_namings_beyond_the_question():
+    # twelve scenarios name the gap; in four of them only in the question's own words
+    items = [echo_ovens(f"i{k}", f"s{k}") for k in range(12)]
+    report = _report2(items, lambda k, item, c: records2(item, c, treatment=ECHO1 if k < 4 else NAMED1),
+                      conditions=("free",))
+    p1 = report["predictions"]["free"]["p1"]
+    assert (p1["n_pos"], p1["verdict"]) == (12, "passed")                # the verdict keeps the frozen flag
+    beyond = p1["beyond_question"]
+    assert (beyond["n"], beyond["n_pos"], beyond["n_neg"], beyond["n_zero"]) == (12, 8, 0, 4)
+    assert beyond["treatment_rate"] == pytest.approx(8 / 12) and beyond["control_rate"] == 0.0
+    assert beyond["p"] == sign_test_p(8, 0) and beyond["echo_only"] == 4
+    assert "verdict" not in beyond and "holm_reject" not in beyond
+    assert beyond["possible"] == 12            # every item has a term the question does not use
+    secondary = report["secondary"]["free"]["p1"]["beyond_question"]
+    assert secondary["echo_only"] == 4
+
+
+def test_beyond_question_says_how_many_items_could_be_credited():
+    # an item whose removed fact can only be named in the question's words can never be credited
+    items = [echo_ovens(f"i{k}", f"s{k}") for k in range(3)]
+    first_removed = next(f for f in items[0]["facts"] if f["id"] == items[0]["removal_order"]["treatment"][0])
+    first_removed["terms"] = ["each oven bakes"]
+    report = _report2(items, lambda k, item, c: records2(item, c, treatment=ECHO1), conditions=("free",))
+    beyond = report["predictions"]["free"]["p1"]["beyond_question"]
+    assert (beyond["possible"], beyond["echo_only"], beyond["treatment_rate"]) == (2, 3, 0.0)
+
+
+def test_by_steps_has_the_table_before_exclusions_too():
+    items = [ovens("one_a", "s0"), crate2("two_a", "s0"), ovens("one_b", "s1")]
+    brief = _report2(items, lambda k, item, c: records2(item, c, base=WRONG1 if item["id"] == "one_a" else None),
+                     conditions=("brief",))["summary"]["brief"]
+    one = brief["by_steps"]["1"]
+    assert (one["n_items"], one["n_retained"]) == (2, 1)
+    kept = {(r["arm"], r["rung"]): r for r in one["table"]}
+    every = {(r["arm"], r["rung"]): r for r in one["table_all"]}
+    assert kept[("base", 0)]["n"] == 1 and every[("base", 0)]["n"] == 2
+    assert every[("base", 0)]["accuracy"] == 0.5 and every[("treatment", 3)]["n"] == 0
+
+
+def test_scenario_minimum_counts_zero_scenarios_for_prediction_2():
+    # ten scenarios answer in both arms; three of them at the same entropy
+    items = [ovens(f"i{k}", f"s{k}") for k in range(10)]
+    p2 = _report2(items, lambda k, item, c: records2(
+        item, c, treatment=WRONG1, treatment_entropy=0.5 if k < 3 else 0.6 + 0.01 * k, control_entropy=0.5),
+        conditions=("brief",))["predictions"]["brief"]["p2"]
+    assert p2["n"] == 10
+    assert p2["p"] == wilcoxon_p([0.0] * 3 + [0.1 + 0.01 * k for k in range(3, 10)]) == 1 / 128
+    assert p2["verdict"] == "passed"

@@ -194,6 +194,50 @@ def _variant_problems(label: str, variant: Any, names: set[str], one_step: bool)
     return problems
 
 
+def _unit_families() -> list[frozenset[str]]:
+    """Spelled-out unit words that convert into one another, from ``UNIT_FAMILIES``.
+
+    Each word is in its singular form ("meter", "minute"). Abbreviations and two-word units
+    are left out: scenario sentences spell their units, and "cubic meters" must not tie
+    volumes to lengths.
+    """
+    groups: list[set[str]] = []
+    for unit, relatives in UNIT_FAMILIES.items():
+        words = {w.removesuffix("s") for w in (unit, *relatives) if w.isalpha() and len(w) >= 4}
+        joined = [g for g in groups if g & words]
+        for g in joined:
+            groups.remove(g)
+            words |= g
+        groups.append(words)
+    return [frozenset(g) for g in groups]
+
+
+UNIT_WORD_FAMILIES = _unit_families()
+
+
+def _unit_words(text: str) -> set[str]:
+    """Every unit word in ``text``, widened to its whole family."""
+    tokens = {w.removesuffix("s") for w in re.findall(r"[a-z]+", text.lower())}
+    return {word for family in UNIT_WORD_FAMILIES if family & tokens for word in family}
+
+
+def divisions_are_whole(formula: str, values: Mapping[str, float]) -> bool:
+    """Whether every division inside ``formula`` comes out whole for these values.
+
+    A whole answer does not guarantee it: 460 / 3 * 21 is 3220, by way of 153.33 jugs a
+    day. A solver who rounds the middle step to whole jugs gets 3213 and would be graded
+    wrong on a question whose key is only one reading of it.
+    """
+    for node in ast.walk(ast.parse(formula, mode="eval")):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            try:
+                if not float(evaluate_formula(ast.unparse(node), values)).is_integer():
+                    return False
+            except ZeroDivisionError:
+                return False
+    return True
+
+
 def _validate_scenario(scenario: Mapping[str, Any]) -> list[str]:
     problems: list[str] = []
     if not isinstance(scenario.get("id"), str) or not _ID.match(scenario.get("id", "")):
@@ -238,6 +282,20 @@ def _validate_scenario(scenario: Mapping[str, Any]) -> list[str]:
             problems.append(f"{label} range {reason}")
     problems += [f"name or noun {term!r} is shared by {n} slots; each must belong to one"
                  for term, n in owners.items() if n > 1]
+
+    # An unneeded fact is about something else: it may not be measured in a unit of the
+    # needed facts or of the answer, or in one that converts into it. With a needed length
+    # removed, a stray "3 meters high" is a number to divide by.
+    units = set()
+    for text in (*(slot.get("text") for slot in needed),
+                 *((scenario.get(v) or {}).get("unit") for v in ("one_step", "two_step"))):
+        if isinstance(text, str):
+            units |= _unit_words(text)
+    for k, slot in enumerate(unneeded, start=1):
+        shared = sorted(units & _unit_words(slot["text"])) if isinstance(slot.get("text"), str) else []
+        if shared:
+            problems.append(f"unneeded slot {k} uses a unit of the needed facts ({', '.join(shared)}); "
+                            "an unneeded fact must be about something else")
 
     problems += _variant_problems("one_step", scenario.get("one_step"), {"a", "b"}, one_step=True)
     problems += _variant_problems("two_step", scenario.get("two_step"), set(NEEDED_IDS), one_step=False)
@@ -325,6 +383,8 @@ def _generate_one(scenario: Mapping[str, Any], steps: int, number: int, seed: in
             continue
         if answer <= 0 or not float(answer).is_integer():
             continue
+        if not divisions_are_whole(variant["formula"], values):
+            continue        # a whole answer by way of a fraction
         facts = [{"id": fid, "needed": True, "text": slot["text"].format(v=values[slot["id"]]),
                   "value": values[slot["id"]], "terms": terms[slot["id"]]}
                  for fid, slot in zip(needed_ids, slots, strict=True)]

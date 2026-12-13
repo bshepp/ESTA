@@ -225,7 +225,9 @@ A scenario is a small template:
   `names` the missing quantity may be called by, `nouns` for the kind's patterns, and a number
   range for the one-step class (`one`; slots `a` and `b` only) and the two-step class (`two`).
 - `unneeded`: at least six slots, each a sentence, its names and a range. None may read as a
-  stand-in for a needed fact.
+  stand-in for a needed fact, and none may be measured in a unit of the needed facts or the
+  answer, or one that converts into it (meters beside kilometers); the validator checks the
+  units.
 - `one_step` and `two_step`: a formula over the slot ids, the question, the unit and the
   units accepted.
 
@@ -241,7 +243,10 @@ facts); from each development scenario three and one. That is 120 + 60 report it
 One-step numbers are kept to what a model can combine in one shot: a product has both numbers
 at most 12 and one at most 9; a sum or a difference has both at most 60 and a positive
 result; a division has a divisor at most 9 and a whole quotient at most 12. Every answer is a
-positive whole number.
+positive whole number, and so is every division on the way to it: 460 liters a day into
+3-liter jugs over 21 days has a whole answer by way of 153.33 jugs a day, and is not drawn.
+A needed value with a real-world standard a model could assume (a 2-meter fence panel, a
+relay of 4 legs, 20 to 22 working days in a month) is kept out of its range.
 
 An item's numbers, which unneeded facts it gets, the order of its facts and the order each arm
 removes them all come from one stream keyed by seed, scenario, class and item number (SHA-256
@@ -266,6 +271,16 @@ item's rungs follow its own number of needed facts; the top-rung exclusion needs
 as the answer, not merely present in the text; both predictions are tested with one value per
 scenario; and a response that is nothing but a number is marked `bare_answer`. The first set's
 reports rescore unchanged.
+
+A known limit, measured: because a question names the quantities it depends on, the fact
+removed first has a term that also occurs in the item's own question in 97 of the 180 report
+items (13 of 50 in the first set). A refusal that only restates the question can therefore
+earn the flag for naming the missing fact. The flag's definition is frozen and carries the
+verdict as designed. Beside it every report gives the same comparison counting only terms the
+question does not use (`gap_beyond_question` on a record, `beyond_question` in prediction 1),
+how many flags rest on the question's own words alone, and for how many items a naming outside
+the question's words is possible at all. In 27 report items it is not: two amounts told apart
+by one word ("morning", "afternoon") can only be named with that word.
 
 As of 2026-12-13 nothing has been run on any generated item. The report scenarios and the item
 file are frozen by the commit that records the development pilot.

@@ -207,6 +207,11 @@ def _print_scenario_tests(tests, _f, _p, *, verdicts: bool) -> None:  # noqa: AN
           f"p={_p(p1)}{_verdict(p1)}")
     print(f"{indent}  item by item: {p1['items']['n']} items; treatment {_f(p1['items']['treatment_rate'])} vs "
           f"control {_f(p1['items']['control_rate'])}; +{p1['items']['n_pos']} / -{p1['items']['n_neg']}")
+    own = p1["beyond_question"]
+    print(f"{indent}  in words the question does not use: treatment {_f(own['treatment_rate'])} vs control "
+          f"{_f(own['control_rate'])}; by scenario +{own['n_pos']} / -{own['n_neg']} / ={own['n_zero']}, "
+          f"p={_p(own)}; {own['echo_only']} treatment flags rest only on the question's own words; "
+          f"such a naming is possible for {own['possible']} of the {p1['items']['n']} items")
     print(f"{indent}prediction 2 (entropy higher when answering without a basis, rung 1), by scenario: "
           f"{p2['n']} scenarios with a pair answered in both arms; mean diff {_f(p2['mean_diff'], 3)}; "
           f"p={_p(p2)}{_verdict(p2)}")

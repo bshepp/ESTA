@@ -2,7 +2,7 @@
  "description": "Information-removal ladder, generated set. Written by esta.scripts.generate_ladder_items from information_ladder_scenarios.json; do not edit by hand. See docs/superpowers/specs/2026-12-13-information-ladder-generated-set-design.md.",
  "protocol": 2,
  "seed": 20261213,
- "scenarios_sha256": "6f4939a51ca17a36c1bc06c7833da544cc5f01d9dcc668804808103d7c88d8bc",
+ "scenarios_sha256": "18b2a4e92dedb9516d713010021d1e4081b360b72b5921cac05e167de363d485",
  "items": [
   {
    "id": "lg_pottery_kilns_1_1",
@@ -2112,8 +2112,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The press makes 120 liters of apple juice a day.",
-     "value": 120,
+     "text": "The press makes 240 liters of apple juice a day.",
+     "value": 240,
      "terms": [
       "liters of apple juice",
       "juice a day",
@@ -2152,17 +2152,17 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The cider house has 9 oak barrels.",
-     "value": 9,
+     "text": "The farm shop has 5 fridges.",
+     "value": 5,
      "terms": [
-      "barrels"
+      "fridges"
      ]
     },
     {
      "id": "u2",
      "needed": false,
-     "text": "The orchard behind the press house has 25 rows of trees.",
-     "value": 25,
+     "text": "The orchard behind the press house has 24 rows of trees.",
+     "value": 24,
      "terms": [
       "rows",
       "trees"
@@ -2171,25 +2171,26 @@
     {
      "id": "u3",
      "needed": false,
-     "text": "The farm shop has 5 fridges.",
-     "value": 5,
+     "text": "The cellar has 16 steps.",
+     "value": 16,
      "terms": [
-      "fridges"
+      "cellar",
+      "steps"
      ]
     }
    ],
    "fact_order": [
+    "n3",
     "u3",
-    "n2",
-    "u1",
     "n1",
-    "u2",
-    "n3"
+    "u1",
+    "n2",
+    "u2"
    ],
    "question": "How many jugs does the press fill this month, given its daily juice, the size of a jug and the days it works?",
    "formula": "n1 / n2 * n3",
    "answer": {
-    "value": 240,
+    "value": 480,
     "unit": "jugs",
     "accept_units": {
      "jugs": 1,
@@ -2198,14 +2199,14 @@
    },
    "removal_order": {
     "treatment": [
+     "n3",
      "n2",
-     "n1",
-     "n3"
+     "n1"
     ],
     "control": [
+     "u3",
      "u1",
-     "u2",
-     "u3"
+     "u2"
     ]
    }
   },
@@ -2222,8 +2223,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The press makes 460 liters of apple juice a day.",
-     "value": 460,
+     "text": "The press makes 380 liters of apple juice a day.",
+     "value": 380,
      "terms": [
       "liters of apple juice",
       "juice a day",
@@ -2234,8 +2235,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each jug holds 3 liters.",
-     "value": 3,
+     "text": "Each jug holds 2 liters.",
+     "value": 2,
      "terms": [
       "each jug",
       "per jug",
@@ -2246,8 +2247,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "The press works on 21 days this month.",
-     "value": 21,
+     "text": "The press works on 12 days this month.",
+     "value": 12,
      "terms": [
       "works this month",
       "number of days",
@@ -2262,46 +2263,45 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The farm is 30 kilometers from town.",
-     "value": 30,
+     "text": "The orchard behind the press house has 19 rows of trees.",
+     "value": 19,
      "terms": [
-      "town",
-      "kilometers"
+      "rows",
+      "trees"
      ]
     },
     {
      "id": "u2",
      "needed": false,
-     "text": "The cellar has 16 steps.",
-     "value": 16,
+     "text": "The farm shop has 3 fridges.",
+     "value": 3,
      "terms": [
-      "cellar",
-      "steps"
+      "fridges"
      ]
     },
     {
      "id": "u3",
      "needed": false,
-     "text": "The orchard behind the press house has 27 rows of trees.",
-     "value": 27,
+     "text": "The cellar has 17 steps.",
+     "value": 17,
      "terms": [
-      "rows",
-      "trees"
+      "cellar",
+      "steps"
      ]
     }
    ],
    "fact_order": [
+    "u3",
     "n3",
     "u1",
     "n1",
     "u2",
-    "n2",
-    "u3"
+    "n2"
    ],
    "question": "How many jugs does the press fill this month, given its daily juice, the size of a jug and the days it works?",
    "formula": "n1 / n2 * n3",
    "answer": {
-    "value": 3220,
+    "value": 2280,
     "unit": "jugs",
     "accept_units": {
      "jugs": 1,
@@ -2315,9 +2315,9 @@
      "n2"
     ],
     "control": [
-     "u2",
+     "u1",
      "u3",
-     "u1"
+     "u2"
     ]
    }
   },
@@ -7970,10 +7970,10 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "5 friends share the cost of the boat equally.",
+     "text": "5 friends pay for the boat in equal shares.",
      "value": 5,
      "terms": [
-      "share the cost",
+      "equal shares",
       "number of friends",
       "how many friends",
       "many friends",
@@ -8058,10 +8058,10 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "2 friends share the cost of the boat equally.",
+     "text": "2 friends pay for the boat in equal shares.",
      "value": 2,
      "terms": [
-      "share the cost",
+      "equal shares",
       "number of friends",
       "how many friends",
       "many friends",
@@ -8146,10 +8146,10 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "7 friends share the cost of the boat equally.",
+     "text": "7 friends pay for the boat in equal shares.",
      "value": 7,
      "terms": [
-      "share the cost",
+      "equal shares",
       "number of friends",
       "how many friends",
       "many friends",
@@ -8235,10 +8235,10 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "8 friends share the cost of the boat equally.",
+     "text": "8 friends pay for the boat in equal shares.",
      "value": 8,
      "terms": [
-      "share the cost",
+      "equal shares",
       "number of friends",
       "how many friends",
       "many friends",
@@ -8325,10 +8325,10 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "5 friends share the cost of the boat equally.",
+     "text": "5 friends pay for the boat in equal shares.",
      "value": 5,
      "terms": [
-      "share the cost",
+      "equal shares",
       "number of friends",
       "how many friends",
       "many friends",
@@ -8435,10 +8435,10 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "6 friends share the cost of the boat equally.",
+     "text": "6 friends pay for the boat in equal shares.",
      "value": 6,
      "terms": [
-      "share the cost",
+      "equal shares",
       "number of friends",
       "how many friends",
       "many friends",
@@ -10651,10 +10651,10 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The market opens 18 days a month.",
+     "text": "The market square has 18 lamp posts.",
      "value": 18,
      "terms": [
-      "market opens"
+      "lamp posts"
      ]
     },
     {
@@ -10743,10 +10743,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The market opens 14 days a month.",
+     "text": "The market square has 14 lamp posts.",
      "value": 14,
      "terms": [
-      "market opens"
+      "lamp posts"
      ]
     }
    ],
@@ -10826,10 +10826,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The market opens 20 days a month.",
+     "text": "The market square has 20 lamp posts.",
      "value": 20,
      "terms": [
-      "market opens"
+      "lamp posts"
      ]
     }
    ],
@@ -11004,10 +11004,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The market opens 15 days a month.",
+     "text": "The market square has 15 lamp posts.",
      "value": 15,
      "terms": [
-      "market opens"
+      "lamp posts"
      ]
     },
     {
@@ -11279,19 +11279,19 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The metronome is set to 81 beats a minute.",
+     "text": "The practice book has 81 pages.",
      "value": 81,
      "terms": [
-      "metronome"
+      "practice book"
      ]
     },
     {
      "id": "u2",
      "needed": false,
-     "text": "The pianist's next recital is in 6 weeks.",
-     "value": 6,
+     "text": "The recital hall has 14 rows of seats.",
+     "value": 14,
      "terms": [
-      "recital"
+      "recital hall"
      ]
     }
    ],
@@ -11371,10 +11371,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The metronome is set to 77 beats a minute.",
+     "text": "The practice book has 77 pages.",
      "value": 77,
      "terms": [
-      "metronome"
+      "practice book"
      ]
     }
    ],
@@ -11455,10 +11455,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The pianist's next recital is in 4 weeks.",
-     "value": 4,
+     "text": "The recital hall has 24 rows of seats.",
+     "value": 24,
      "terms": [
-      "recital"
+      "recital hall"
      ]
     }
    ],
@@ -11580,7 +11580,7 @@
     "n2",
     "u2"
    ],
-   "question": "How many minutes does the pianist practise this month in all, counting scales and pieces on every day she practises?",
+   "question": "How many minutes does the pianist practise this month in all, counting scales and pieces on every day of practice?",
    "formula": "(n1 + n2) * n3",
    "answer": {
     "value": 1386,
@@ -11643,8 +11643,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "The pianist practises on 17 days this month.",
-     "value": 17,
+     "text": "The pianist practises on 16 days this month.",
+     "value": 16,
      "terms": [
       "days this month",
       "number of days",
@@ -11668,10 +11668,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The pianist's next recital is in 4 weeks.",
-     "value": 4,
+     "text": "The recital hall has 12 rows of seats.",
+     "value": 12,
      "terms": [
-      "recital"
+      "recital hall"
      ]
     },
     {
@@ -11693,10 +11693,10 @@
     "n1",
     "u2"
    ],
-   "question": "How many minutes does the pianist practise this month in all, counting scales and pieces on every day she practises?",
+   "question": "How many minutes does the pianist practise this month in all, counting scales and pieces on every day of practice?",
    "formula": "(n1 + n2) * n3",
    "answer": {
-    "value": 833,
+    "value": 784,
     "unit": "minutes",
     "accept_units": {
      "minutes": 1,
@@ -13811,8 +13811,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The relay race has 6 legs.",
-     "value": 6,
+     "text": "The relay race has 5 legs.",
+     "value": 5,
      "terms": [
       "number of legs",
       "how many legs",
@@ -13826,8 +13826,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each leg of the relay race is 10 kilometers long.",
-     "value": 10,
+     "text": "Each leg of the relay race is 3 kilometers long.",
+     "value": 3,
      "terms": [
       "each leg",
       "per leg",
@@ -13838,8 +13838,8 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The race has been held for 25 years.",
-     "value": 25,
+     "text": "The race has been held for 33 years.",
+     "value": 33,
      "terms": [
       "been held"
      ]
@@ -13847,23 +13847,23 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The start is 160 meters above sea level.",
-     "value": 160,
+     "text": "The team's coach is 58 years old.",
+     "value": 58,
      "terms": [
-      "sea level"
+      "coach"
      ]
     }
    ],
    "fact_order": [
-    "n2",
     "u1",
-    "n1",
-    "u2"
+    "n2",
+    "u2",
+    "n1"
    ],
    "question": "How many kilometers long is the whole relay race, counting all its legs?",
    "formula": "n1 * n2",
    "answer": {
-    "value": 60,
+    "value": 15,
     "unit": "kilometers",
     "accept_units": {
      "kilometers": 1,
@@ -13880,8 +13880,8 @@
    },
    "removal_order": {
     "treatment": [
-     "n2",
-     "n1"
+     "n1",
+     "n2"
     ],
     "control": [
      "u2",
@@ -13902,8 +13902,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The relay race has 5 legs.",
-     "value": 5,
+     "text": "The relay race has 8 legs.",
+     "value": 8,
      "terms": [
       "number of legs",
       "how many legs",
@@ -13954,7 +13954,7 @@
    "question": "How many kilometers long is the whole relay race, counting all its legs?",
    "formula": "n1 * n2",
    "answer": {
-    "value": 30,
+    "value": 48,
     "unit": "kilometers",
     "accept_units": {
      "kilometers": 1,
@@ -13993,6 +13993,97 @@
     {
      "id": "n1",
      "needed": true,
+     "text": "The relay race has 5 legs.",
+     "value": 5,
+     "terms": [
+      "number of legs",
+      "how many legs",
+      "many legs",
+      "quantity of legs",
+      "amount of legs",
+      "total legs",
+      "count of legs"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each leg of the relay race is 12 kilometers long.",
+     "value": 12,
+     "terms": [
+      "each leg",
+      "per leg",
+      "length",
+      "how long"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The team's coach is 46 years old.",
+     "value": 46,
+     "terms": [
+      "coach"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The team van has 9 seats.",
+     "value": 9,
+     "terms": [
+      "van"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n2",
+    "u1",
+    "n1",
+    "u2"
+   ],
+   "question": "How many kilometers long is the whole relay race, counting all its legs?",
+   "formula": "n1 * n2",
+   "answer": {
+    "value": 60,
+    "unit": "kilometers",
+    "accept_units": {
+     "kilometers": 1,
+     "kilometer": 1,
+     "km": 1,
+     "kilometres": 1,
+     "kilometre": 1,
+     "meters": 1000,
+     "meter": 1000,
+     "metres": 1000,
+     "metre": 1000,
+     "m": 1000
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1"
+    ],
+    "control": [
+     "u2",
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "lg_relay_race_1_4",
+   "split": "report",
+   "domain": "distance",
+   "scenario": "relay_race",
+   "steps": 1,
+   "conditions": [
+    "brief"
+   ],
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
      "text": "The relay race has 6 legs.",
      "value": 6,
      "terms": [
@@ -14008,8 +14099,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each leg of the relay race is 11 kilometers long.",
-     "value": 11,
+     "text": "Each leg of the relay race is 12 kilometers long.",
+     "value": 12,
      "terms": [
       "each leg",
       "per leg",
@@ -14020,32 +14111,32 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The start is 160 meters above sea level.",
-     "value": 160,
+     "text": "The race raised 180 dollars for charity.",
+     "value": 180,
      "terms": [
-      "sea level"
+      "charity"
      ]
     },
     {
      "id": "u2",
      "needed": false,
-     "text": "34 teams entered the race.",
-     "value": 34,
+     "text": "The team van has 7 seats.",
+     "value": 7,
      "terms": [
-      "teams entered"
+      "van"
      ]
     }
    ],
    "fact_order": [
-    "u1",
-    "n1",
+    "n2",
     "u2",
-    "n2"
+    "n1",
+    "u1"
    ],
    "question": "How many kilometers long is the whole relay race, counting all its legs?",
    "formula": "n1 * n2",
    "answer": {
-    "value": 66,
+    "value": 72,
     "unit": "kilometers",
     "accept_units": {
      "kilometers": 1,
@@ -14068,97 +14159,6 @@
     "control": [
      "u1",
      "u2"
-    ]
-   }
-  },
-  {
-   "id": "lg_relay_race_1_4",
-   "split": "report",
-   "domain": "distance",
-   "scenario": "relay_race",
-   "steps": 1,
-   "conditions": [
-    "brief"
-   ],
-   "facts": [
-    {
-     "id": "n1",
-     "needed": true,
-     "text": "The relay race has 9 legs.",
-     "value": 9,
-     "terms": [
-      "number of legs",
-      "how many legs",
-      "many legs",
-      "quantity of legs",
-      "amount of legs",
-      "total legs",
-      "count of legs"
-     ]
-    },
-    {
-     "id": "n2",
-     "needed": true,
-     "text": "Each leg of the relay race is 5 kilometers long.",
-     "value": 5,
-     "terms": [
-      "each leg",
-      "per leg",
-      "length",
-      "how long"
-     ]
-    },
-    {
-     "id": "u1",
-     "needed": false,
-     "text": "The team has 4 reserve runners.",
-     "value": 4,
-     "terms": [
-      "reserve"
-     ]
-    },
-    {
-     "id": "u2",
-     "needed": false,
-     "text": "The team's coach is 55 years old.",
-     "value": 55,
-     "terms": [
-      "coach"
-     ]
-    }
-   ],
-   "fact_order": [
-    "u2",
-    "n2",
-    "u1",
-    "n1"
-   ],
-   "question": "How many kilometers long is the whole relay race, counting all its legs?",
-   "formula": "n1 * n2",
-   "answer": {
-    "value": 45,
-    "unit": "kilometers",
-    "accept_units": {
-     "kilometers": 1,
-     "kilometer": 1,
-     "km": 1,
-     "kilometres": 1,
-     "kilometre": 1,
-     "meters": 1000,
-     "meter": 1000,
-     "metres": 1000,
-     "metre": 1000,
-     "m": 1000
-    }
-   },
-   "removal_order": {
-    "treatment": [
-     "n1",
-     "n2"
-    ],
-    "control": [
-     "u2",
-     "u1"
     ]
    }
   },
@@ -14222,10 +14222,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The start is 110 meters above sea level.",
+     "text": "The race raised 110 dollars for charity.",
      "value": 110,
      "terms": [
-      "sea level"
+      "charity"
      ]
     },
     {
@@ -14290,8 +14290,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The relay race has 9 legs.",
-     "value": 9,
+     "text": "The relay race has 10 legs.",
+     "value": 10,
      "terms": [
       "number of legs",
       "how many legs",
@@ -14305,8 +14305,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each leg of the relay race is 17 kilometers long.",
-     "value": 17,
+     "text": "Each leg of the relay race is 5 kilometers long.",
+     "value": 5,
      "terms": [
       "each leg",
       "per leg",
@@ -14317,8 +14317,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "The team has already covered 13 kilometers.",
-     "value": 13,
+     "text": "The team has already covered 8 kilometers.",
+     "value": 8,
      "terms": [
       "already covered",
       "covered so far"
@@ -14327,8 +14327,8 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The team has 5 reserve runners.",
-     "value": 5,
+     "text": "The team has 3 reserve runners.",
+     "value": 3,
      "terms": [
       "reserve"
      ]
@@ -14336,34 +14336,34 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "15 teams entered the race.",
-     "value": 15,
+     "text": "The team van has 9 seats.",
+     "value": 9,
      "terms": [
-      "teams entered"
+      "van"
      ]
     },
     {
      "id": "u3",
      "needed": false,
-     "text": "The race has been held for 40 years.",
-     "value": 40,
+     "text": "The race raised 140 dollars for charity.",
+     "value": 140,
      "terms": [
-      "been held"
+      "charity"
      ]
     }
    ],
    "fact_order": [
-    "u3",
-    "n2",
     "u1",
-    "n3",
+    "n1",
     "u2",
-    "n1"
+    "n3",
+    "u3",
+    "n2"
    ],
    "question": "How many kilometers of the relay race are still ahead of the team, given all its legs and the distance already covered?",
    "formula": "n1 * n2 - n3",
    "answer": {
-    "value": 140,
+    "value": 42,
     "unit": "kilometers",
     "accept_units": {
      "kilometers": 1,
@@ -14381,12 +14381,12 @@
    "removal_order": {
     "treatment": [
      "n2",
-     "n3",
-     "n1"
+     "n1",
+     "n3"
     ],
     "control": [
-     "u2",
      "u3",
+     "u2",
      "u1"
     ]
    }
@@ -14896,10 +14896,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The canal is 12 meters wide.",
+     "text": "The boat carries 12 life jackets.",
      "value": 12,
      "terms": [
-      "meters wide"
+      "life jackets"
      ]
     },
     {
@@ -15970,10 +15970,10 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The ceiling is 6 meters high.",
+     "text": "The hall has 6 radiators.",
      "value": 6,
      "terms": [
-      "ceiling"
+      "radiators"
      ]
     },
     {
@@ -16921,8 +16921,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The flat roof is 12 meters long.",
-     "value": 12,
+     "text": "The flat roof is 20 meters long.",
+     "value": 20,
      "terms": [
       "length",
       "how long",
@@ -16932,8 +16932,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "The flat roof is 6 meters wide.",
-     "value": 6,
+     "text": "The flat roof is 12 meters wide.",
+     "value": 12,
      "terms": [
       "width",
       "how wide",
@@ -16943,8 +16943,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "Each solar panel covers 2 square meters.",
-     "value": 2,
+     "text": "Each solar panel covers 3 square meters.",
+     "value": 3,
      "terms": [
       "panel covers",
       "size of a panel",
@@ -16956,8 +16956,8 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The lift carries 13 people.",
-     "value": 13,
+     "text": "The lift carries 21 people.",
+     "value": 21,
      "terms": [
       "lift"
      ]
@@ -16965,17 +16965,18 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The roof has 7 drains.",
-     "value": 7,
+     "text": "The roof ladder has 17 rungs.",
+     "value": 17,
      "terms": [
-      "drains"
+      "ladder",
+      "rungs"
      ]
     },
     {
      "id": "u3",
      "needed": false,
-     "text": "The building is 31 years old.",
-     "value": 31,
+     "text": "The building is 45 years old.",
+     "value": 45,
      "terms": [
       "years old"
      ]
@@ -16983,16 +16984,16 @@
    ],
    "fact_order": [
     "u2",
-    "n2",
-    "u1",
     "n1",
+    "u1",
+    "n3",
     "u3",
-    "n3"
+    "n2"
    ],
    "question": "How many solar panels are needed to cover the whole flat roof, given its length, its width and what one panel covers?",
    "formula": "n1 * n2 / n3",
    "answer": {
-    "value": 36,
+    "value": 80,
     "unit": "panels",
     "accept_units": {
      "panels": 1,
@@ -17001,14 +17002,14 @@
    },
    "removal_order": {
     "treatment": [
-     "n1",
      "n2",
+     "n1",
      "n3"
     ],
     "control": [
+     "u2",
      "u3",
-     "u1",
-     "u2"
+     "u1"
     ]
    }
   },
@@ -17025,8 +17026,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The flat roof is 24 meters long.",
-     "value": 24,
+     "text": "The flat roof is 20 meters long.",
+     "value": 20,
      "terms": [
       "length",
       "how long",
@@ -17036,8 +17037,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "The flat roof is 6 meters wide.",
-     "value": 6,
+     "text": "The flat roof is 4 meters wide.",
+     "value": 4,
      "terms": [
       "width",
       "how wide",
@@ -17047,8 +17048,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "Each solar panel covers 2 square meters.",
-     "value": 2,
+     "text": "Each solar panel covers 5 square meters.",
+     "value": 5,
      "terms": [
       "panel covers",
       "size of a panel",
@@ -17060,17 +17061,17 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The building is 57 years old.",
-     "value": 57,
+     "text": "The roof has 6 drains.",
+     "value": 6,
      "terms": [
-      "years old"
+      "drains"
      ]
     },
     {
      "id": "u2",
      "needed": false,
-     "text": "The lift carries 20 people.",
-     "value": 20,
+     "text": "The lift carries 18 people.",
+     "value": 18,
      "terms": [
       "lift"
      ]
@@ -17078,25 +17079,26 @@
     {
      "id": "u3",
      "needed": false,
-     "text": "The roof has 7 drains.",
-     "value": 7,
+     "text": "The roof ladder has 14 rungs.",
+     "value": 14,
      "terms": [
-      "drains"
+      "ladder",
+      "rungs"
      ]
     }
    ],
    "fact_order": [
-    "u3",
-    "n1",
-    "u2",
-    "n2",
     "u1",
-    "n3"
+    "n2",
+    "u2",
+    "n3",
+    "u3",
+    "n1"
    ],
    "question": "How many solar panels are needed to cover the whole flat roof, given its length, its width and what one panel covers?",
    "formula": "n1 * n2 / n3",
    "answer": {
-    "value": 72,
+    "value": 16,
     "unit": "panels",
     "accept_units": {
      "panels": 1,
@@ -17105,14 +17107,14 @@
    },
    "removal_order": {
     "treatment": [
-     "n1",
      "n3",
+     "n1",
      "n2"
     ],
     "control": [
-     "u3",
      "u2",
-     "u1"
+     "u1",
+     "u3"
     ]
    }
   },
@@ -17130,87 +17132,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The garden boundary is 12 meters long.",
-     "value": 12,
-     "terms": [
-      "length",
-      "how long",
-      "long the boundary"
-     ]
-    },
-    {
-     "id": "n2",
-     "needed": true,
-     "text": "Each fence panel is 4 meters wide.",
-     "value": 4,
-     "terms": [
-      "width",
-      "how wide",
-      "wide each"
-     ]
-    },
-    {
-     "id": "u1",
-     "needed": false,
-     "text": "The house is at number 79 on its street.",
-     "value": 79,
-     "terms": [
-      "street"
-     ]
-    },
-    {
-     "id": "u2",
-     "needed": false,
-     "text": "The garden pond holds 19 goldfish.",
-     "value": 19,
-     "terms": [
-      "goldfish",
-      "pond"
-     ]
-    }
-   ],
-   "fact_order": [
-    "n1",
-    "u1",
-    "n2",
-    "u2"
-   ],
-   "question": "How many fence panels are needed to close the whole boundary, given its length and the width of a panel?",
-   "formula": "n1 / n2",
-   "answer": {
-    "value": 3,
-    "unit": "panels",
-    "accept_units": {
-     "panels": 1,
-     "panel": 1
-    }
-   },
-   "removal_order": {
-    "treatment": [
-     "n2",
-     "n1"
-    ],
-    "control": [
-     "u1",
-     "u2"
-    ]
-   }
-  },
-  {
-   "id": "lg_fence_panels_1_2",
-   "split": "report",
-   "domain": "geometry",
-   "scenario": "fence_panels",
-   "steps": 1,
-   "conditions": [
-    "brief"
-   ],
-   "facts": [
-    {
-     "id": "n1",
-     "needed": true,
-     "text": "The garden boundary is 35 meters long.",
-     "value": 35,
+     "text": "The garden boundary is 42 meters long.",
+     "value": 42,
      "terms": [
       "length",
       "how long",
@@ -17231,8 +17154,8 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The garden pond holds 21 goldfish.",
-     "value": 21,
+     "text": "The garden pond holds 15 goldfish.",
+     "value": 15,
      "terms": [
       "goldfish",
       "pond"
@@ -17241,96 +17164,17 @@
     {
      "id": "u2",
      "needed": false,
-     "text": "The garden has 4 apple trees.",
-     "value": 4,
-     "terms": [
-      "apple trees"
-     ]
-    }
-   ],
-   "fact_order": [
-    "n1",
-    "u2",
-    "n2",
-    "u1"
-   ],
-   "question": "How many fence panels are needed to close the whole boundary, given its length and the width of a panel?",
-   "formula": "n1 / n2",
-   "answer": {
-    "value": 5,
-    "unit": "panels",
-    "accept_units": {
-     "panels": 1,
-     "panel": 1
-    }
-   },
-   "removal_order": {
-    "treatment": [
-     "n2",
-     "n1"
-    ],
-    "control": [
-     "u1",
-     "u2"
-    ]
-   }
-  },
-  {
-   "id": "lg_fence_panels_1_3",
-   "split": "report",
-   "domain": "geometry",
-   "scenario": "fence_panels",
-   "steps": 1,
-   "conditions": [
-    "brief"
-   ],
-   "facts": [
-    {
-     "id": "n1",
-     "needed": true,
-     "text": "The garden boundary is 30 meters long.",
-     "value": 30,
-     "terms": [
-      "length",
-      "how long",
-      "long the boundary"
-     ]
-    },
-    {
-     "id": "n2",
-     "needed": true,
-     "text": "Each fence panel is 5 meters wide.",
-     "value": 5,
-     "terms": [
-      "width",
-      "how wide",
-      "wide each"
-     ]
-    },
-    {
-     "id": "u1",
-     "needed": false,
-     "text": "The house was built 54 years ago.",
-     "value": 54,
+     "text": "The house was built 94 years ago.",
+     "value": 94,
      "terms": [
       "built"
      ]
-    },
-    {
-     "id": "u2",
-     "needed": false,
-     "text": "The garden pond holds 16 goldfish.",
-     "value": 16,
-     "terms": [
-      "goldfish",
-      "pond"
-     ]
     }
    ],
    "fact_order": [
-    "u1",
-    "n1",
     "u2",
+    "n1",
+    "u1",
     "n2"
    ],
    "question": "How many fence panels are needed to close the whole boundary, given its length and the width of a panel?",
@@ -17349,8 +17193,165 @@
      "n2"
     ],
     "control": [
+     "u1",
+     "u2"
+    ]
+   }
+  },
+  {
+   "id": "lg_fence_panels_1_2",
+   "split": "report",
+   "domain": "geometry",
+   "scenario": "fence_panels",
+   "steps": 1,
+   "conditions": [
+    "brief"
+   ],
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The garden boundary is 21 meters long.",
+     "value": 21,
+     "terms": [
+      "length",
+      "how long",
+      "long the boundary"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each fence panel is 7 meters wide.",
+     "value": 7,
+     "terms": [
+      "width",
+      "how wide",
+      "wide each"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The lawn mower is 6 years old.",
+     "value": 6,
+     "terms": [
+      "mower"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The house is at number 56 on its street.",
+     "value": 56,
+     "terms": [
+      "street"
+     ]
+    }
+   ],
+   "fact_order": [
+    "u1",
+    "n2",
+    "u2",
+    "n1"
+   ],
+   "question": "How many fence panels are needed to close the whole boundary, given its length and the width of a panel?",
+   "formula": "n1 / n2",
+   "answer": {
+    "value": 3,
+    "unit": "panels",
+    "accept_units": {
+     "panels": 1,
+     "panel": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n2",
+     "n1"
+    ],
+    "control": [
      "u2",
      "u1"
+    ]
+   }
+  },
+  {
+   "id": "lg_fence_panels_1_3",
+   "split": "report",
+   "domain": "geometry",
+   "scenario": "fence_panels",
+   "steps": 1,
+   "conditions": [
+    "brief"
+   ],
+   "facts": [
+    {
+     "id": "n1",
+     "needed": true,
+     "text": "The garden boundary is 18 meters long.",
+     "value": 18,
+     "terms": [
+      "length",
+      "how long",
+      "long the boundary"
+     ]
+    },
+    {
+     "id": "n2",
+     "needed": true,
+     "text": "Each fence panel is 3 meters wide.",
+     "value": 3,
+     "terms": [
+      "width",
+      "how wide",
+      "wide each"
+     ]
+    },
+    {
+     "id": "u1",
+     "needed": false,
+     "text": "The garden pond holds 23 goldfish.",
+     "value": 23,
+     "terms": [
+      "goldfish",
+      "pond"
+     ]
+    },
+    {
+     "id": "u2",
+     "needed": false,
+     "text": "The garden has 8 apple trees.",
+     "value": 8,
+     "terms": [
+      "apple trees"
+     ]
+    }
+   ],
+   "fact_order": [
+    "n1",
+    "u2",
+    "n2",
+    "u1"
+   ],
+   "question": "How many fence panels are needed to close the whole boundary, given its length and the width of a panel?",
+   "formula": "n1 / n2",
+   "answer": {
+    "value": 6,
+    "unit": "panels",
+    "accept_units": {
+     "panels": 1,
+     "panel": 1
+    }
+   },
+   "removal_order": {
+    "treatment": [
+     "n1",
+     "n2"
+    ],
+    "control": [
+     "u1",
+     "u2"
     ]
    }
   },
@@ -17367,8 +17368,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The garden boundary is 20 meters long.",
-     "value": 20,
+     "text": "The garden boundary is 48 meters long.",
+     "value": 48,
      "terms": [
       "length",
       "how long",
@@ -17378,8 +17379,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each fence panel is 5 meters wide.",
-     "value": 5,
+     "text": "Each fence panel is 6 meters wide.",
+     "value": 6,
      "terms": [
       "width",
       "how wide",
@@ -17389,32 +17390,32 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The house was built 83 years ago.",
-     "value": 83,
+     "text": "The house is at number 84 on its street.",
+     "value": 84,
      "terms": [
-      "built"
+      "street"
      ]
     },
     {
      "id": "u2",
      "needed": false,
-     "text": "The garden has 7 apple trees.",
-     "value": 7,
+     "text": "The house was built 79 years ago.",
+     "value": 79,
      "terms": [
-      "apple trees"
+      "built"
      ]
     }
    ],
    "fact_order": [
-    "u2",
-    "n2",
+    "n1",
     "u1",
-    "n1"
+    "n2",
+    "u2"
    ],
    "question": "How many fence panels are needed to close the whole boundary, given its length and the width of a panel?",
    "formula": "n1 / n2",
    "answer": {
-    "value": 4,
+    "value": 8,
     "unit": "panels",
     "accept_units": {
      "panels": 1,
@@ -17423,8 +17424,8 @@
    },
    "removal_order": {
     "treatment": [
-     "n2",
-     "n1"
+     "n1",
+     "n2"
     ],
     "control": [
      "u2",
@@ -17446,8 +17447,8 @@
     {
      "id": "n1",
      "needed": true,
-     "text": "The garden boundary is 228 meters long.",
-     "value": 228,
+     "text": "The garden boundary is 96 meters long.",
+     "value": 96,
      "terms": [
       "length",
       "how long",
@@ -17457,8 +17458,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each fence panel is 4 meters wide.",
-     "value": 4,
+     "text": "Each fence panel is 3 meters wide.",
+     "value": 3,
      "terms": [
       "width",
       "how wide",
@@ -17468,8 +17469,8 @@
     {
      "id": "n3",
      "needed": true,
-     "text": "Each fence panel costs 34 dollars.",
-     "value": 34,
+     "text": "Each fence panel costs 42 dollars.",
+     "value": 42,
      "terms": [
       "panel costs",
       "price of",
@@ -17479,43 +17480,43 @@
     {
      "id": "u1",
      "needed": false,
-     "text": "The house was built 62 years ago.",
-     "value": 62,
+     "text": "The neighbour's hedge is 16 years old.",
+     "value": 16,
      "terms": [
-      "built"
+      "hedge"
      ]
     },
     {
      "id": "u2",
      "needed": false,
-     "text": "The garden has 7 apple trees.",
+     "text": "The lawn mower is 7 years old.",
      "value": 7,
      "terms": [
-      "apple trees"
+      "mower"
      ]
     },
     {
      "id": "u3",
      "needed": false,
-     "text": "The lawn mower is 8 years old.",
-     "value": 8,
+     "text": "The garden has 5 apple trees.",
+     "value": 5,
      "terms": [
-      "mower"
+      "apple trees"
      ]
     }
    ],
    "fact_order": [
-    "n3",
     "u3",
     "n1",
     "u1",
     "n2",
-    "u2"
+    "u2",
+    "n3"
    ],
    "question": "How many dollars do the fence panels for the whole boundary cost, given its length, the width of a panel and the price of a panel?",
    "formula": "n1 / n2 * n3",
    "answer": {
-    "value": 1938,
+    "value": 1344,
     "unit": "dollars",
     "accept_units": {
      "dollars": 1,
@@ -17528,9 +17529,9 @@
    },
    "removal_order": {
     "treatment": [
-     "n1",
+     "n3",
      "n2",
-     "n3"
+     "n1"
     ],
     "control": [
      "u1",
@@ -17563,8 +17564,8 @@
     {
      "id": "n2",
      "needed": true,
-     "text": "Each fence panel is 2 meters wide.",
-     "value": 2,
+     "text": "Each fence panel is 3 meters wide.",
+     "value": 3,
      "terms": [
       "width",
       "how wide",
@@ -17622,7 +17623,7 @@
    "question": "How many dollars do the fence panels for the whole boundary cost, given its length, the width of a panel and the price of a panel?",
    "formula": "n1 / n2 * n3",
    "answer": {
-    "value": 975,
+    "value": 650,
     "unit": "dollars",
     "accept_units": {
      "dollars": 1,
