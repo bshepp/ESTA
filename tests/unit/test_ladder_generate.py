@@ -260,8 +260,18 @@ def test_generation_fails_loudly_when_a_scenario_cannot_be_satisfied():
     impossible = scenario("too_big")
     impossible["needed"][0]["one"] = [13, 20]
     impossible["needed"][1]["one"] = [13, 20]
-    with pytest.raises(ValueError, match="too_big"):
+    with pytest.raises(ValueError, match="too_big.*2000 by the number rules") as error:
         generate_items([impossible])
+    assert "validator" not in str(error.value)
+
+
+def test_generation_failure_names_the_rule_the_item_validator_applied():
+    unasked = scenario("no_question_mark")
+    unasked["one_step"]["question"] = "Say how many loaves the ovens bake in one hour."
+    with pytest.raises(ValueError, match="no_question_mark.*by the item validator") as error:
+        generate_items([unasked])
+    assert "question must be a sentence ending in '?'" in str(error.value)
+    assert "ranges" not in str(error.value)
 
 
 def test_render_and_check_round_trip(tmp_path, capsys):

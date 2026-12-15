@@ -220,6 +220,13 @@ def _print_scenario_tests(tests, _f, _p, *, verdicts: bool) -> None:  # noqa: AN
           f"item by item: {p2['items']['n']} paired items, mean diff {_f(p2['items']['mean_diff'], 3)}")
 
 
+def _positive_int(text: str) -> int:
+    value = int(text)       # argparse reports a ValueError as a usage error
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more; got {value}")
+    return value
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Information-removal ladder: confidence within a fixed question.")
     p.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
@@ -231,7 +238,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help="Which items to run. dev items tune the gap markers and are never reported. "
                         "report items are frozen once run, so they must be asked for by name.")
     p.add_argument("--limit", type=int, default=None, help="Use only the first N selected items.")
-    p.add_argument("--free-max-tokens", type=int, default=FREE_MAX_TOKENS,
+    p.add_argument("--free-max-tokens", type=_positive_int, default=FREE_MAX_TOKENS,
                    help="Token cap of the free condition. Fixed per item set before its report items are run; "
                         "the value used is stored in the report.")
     p.add_argument("--output", type=Path, default=Path("data/information_ladder_analysis.json"))

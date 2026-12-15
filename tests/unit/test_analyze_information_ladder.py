@@ -310,3 +310,10 @@ def test_console_summary_of_a_protocol_2_run(generated, capsys):
 def test_free_max_tokens_argument():
     assert ail.parse_args([]).free_max_tokens == 400
     assert ail.parse_args(["--free-max-tokens", "600"]).free_max_tokens == 600
+
+
+@pytest.mark.parametrize("value", ["0", "-5", "many"])
+def test_free_max_tokens_must_be_a_positive_whole_number(value, capsys):
+    with pytest.raises(SystemExit):
+        ail.parse_args(["--free-max-tokens", value])
+    assert "--free-max-tokens" in capsys.readouterr().err

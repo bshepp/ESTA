@@ -368,22 +368,29 @@ def _generate_one(scenario: Mapping[str, Any], steps: int, number: int, seed: in
     unneeded_ids = [f"u{k}" for k in range(1, len(slots) + 1)]
     formula = re.sub(r"\b[abc]\b", lambda m: f"n{NEEDED_IDS.index(m.group()) + 1}", variant["formula"])
 
+    rejected: Counter[str] = Counter()      # why draws failed, for the error below
+    complaints: Counter[str] = Counter()
     for _ in range(MAX_DRAWS):
         values = {slot["id"]: _draw(stream, slot[range_key]) for slot in slots}
         picks = stream.permutation(range(len(scenario["unneeded"])))[:len(slots)]
         extras = [(scenario["unneeded"][k], _draw(stream, scenario["unneeded"][k]["range"])) for k in picks]
         key = tuple(values[slot["id"]] for slot in slots)
         if key in seen:
+            rejected["as numbers already used"] += 1
             continue
         if steps == 1 and not one_step_numbers_ok(variant["formula"], values["a"], values["b"]):
+            rejected["by the number rules"] += 1
             continue
         try:
             answer = evaluate_formula(variant["formula"], values)
         except ZeroDivisionError:
+            rejected["by the number rules"] += 1
             continue
         if answer <= 0 or not float(answer).is_integer():
+            rejected["by the number rules"] += 1
             continue
         if not divisions_are_whole(variant["formula"], values):
+            rejected["by the number rules"] += 1
             continue        # a whole answer by way of a fraction
         facts = [{"id": fid, "needed": True, "text": slot["text"].format(v=values[slot["id"]]),
                   "value": values[slot["id"]], "terms": terms[slot["id"]]}
@@ -402,8 +409,11 @@ def _generate_one(scenario: Mapping[str, Any], steps: int, number: int, seed: in
                        "accept_units": dict(variant["accept_units"])},
             "removal_order": {"treatment": list(needed_ids), "control": list(unneeded_ids)},
         }
-        if validate_items([item], protocol=PROTOCOL):
-            continue        # a number stated twice, or an answer equal to a stated number
+        problems = validate_items([item], protocol=PROTOCOL)
+        if problems:        # usually a number stated twice, or an answer equal to a stated number
+            rejected["by the item validator"] += 1
+            complaints.update(problems)
+            continue
 
         # The numbers stand; now the orders, which no validation rule can reject.
         opens_with_needed = stream.below(2) == 0
@@ -414,8 +424,11 @@ def _generate_one(scenario: Mapping[str, Any], steps: int, number: int, seed: in
                                  "control": stream.permutation(unneeded_ids)}
         seen.add(key)
         return item
-    raise ValueError(f"scenario {scenario['id']!r}: no valid {steps}-step item in {MAX_DRAWS} draws; "
-                     "its ranges cannot satisfy the number rules")
+    message = (f"scenario {scenario['id']!r}: no valid {steps}-step item in {MAX_DRAWS} draws; rejected "
+               + ", ".join(f"{n} {why}" for why, n in rejected.most_common()))
+    if complaints:
+        message += f". Most frequent validator problem: {complaints.most_common(1)[0][0]}"
+    raise ValueError(message)
 
 
 def generate_items(scenarios: Sequence[Mapping[str, Any]], seed: int = DEFAULT_SEED) -> list[dict[str, Any]]:
